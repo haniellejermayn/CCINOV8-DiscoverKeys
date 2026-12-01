@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T06:47:58.109518+00:00",
+  "title": "Design System: DiscoverKeys",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Teal Action",
+        "tonalRamp": [
+          "oklch(15.00% 0.0859 200.11)",
+          "oklch(26.43% 0.0859 200.11)",
+          "oklch(37.86% 0.0859 200.11)",
+          "oklch(49.29% 0.0859 200.11)",
+          "oklch(60.71% 0.0859 200.11)",
+          "oklch(72.14% 0.0859 200.11)",
+          "oklch(83.57% 0.0859 200.11)",
+          "oklch(95.00% 0.0859 200.11)"
+        ]
+      },
+      "accent-muted": {
+        "role": "primary",
+        "displayName": "Pale Teal Identity",
+        "tonalRamp": [
+          "oklch(15.00% 0.0882 200.15)",
+          "oklch(26.43% 0.0882 200.15)",
+          "oklch(37.86% 0.0882 200.15)",
+          "oklch(49.29% 0.0882 200.15)",
+          "oklch(60.71% 0.0882 200.15)",
+          "oklch(72.14% 0.0882 200.15)",
+          "oklch(83.57% 0.0882 200.15)",
+          "oklch(95.00% 0.0882 200.15)"
+        ]
+      },
+      "text-accent": {
+        "role": "primary",
+        "displayName": "Deep Teal Anchor",
+        "tonalRamp": [
+          "oklch(15.00% 0.0726 200.04)",
+          "oklch(26.43% 0.0726 200.04)",
+          "oklch(37.86% 0.0726 200.04)",
+          "oklch(49.29% 0.0726 200.04)",
+          "oklch(60.71% 0.0726 200.04)",
+          "oklch(72.14% 0.0726 200.04)",
+          "oklch(83.57% 0.0726 200.04)",
+          "oklch(95.00% 0.0726 200.04)"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "On Accent",
+        "tonalRamp": [
+          "oklch(15.00% 0.0000 89.88)",
+          "oklch(26.43% 0.0000 89.88)",
+          "oklch(37.86% 0.0000 89.88)",
+          "oklch(49.29% 0.0000 89.88)",
+          "oklch(60.71% 0.0000 89.88)",
+          "oklch(72.14% 0.0000 89.88)",
+          "oklch(83.57% 0.0000 89.88)",
+          "oklch(95.00% 0.0000 89.88)"
+        ]
+      },
+      "background-surface": {
+        "role": "neutral",
+        "displayName": "White Reading Field",
+        "tonalRamp": [
+          "oklch(15.00% 0.0000 89.88)",
+          "oklch(26.43% 0.0000 89.88)",
+          "oklch(37.86% 0.0000 89.88)",
+          "oklch(49.29% 0.0000 89.88)",
+          "oklch(60.71% 0.0000 89.88)",
+          "oklch(72.14% 0.0000 89.88)",
+          "oklch(83.57% 0.0000 89.88)",
+          "oklch(95.00% 0.0000 89.88)"
+        ]
+      },
+      "background-body": {
+        "role": "neutral",
+        "displayName": "Soft Gray Ground",
+        "tonalRamp": [
+          "oklch(15.00% 0.0000 89.88)",
+          "oklch(26.43% 0.0000 89.88)",
+          "oklch(37.86% 0.0000 89.88)",
+          "oklch(49.29% 0.0000 89.88)",
+          "oklch(60.71% 0.0000 89.88)",
+          "oklch(72.14% 0.0000 89.88)",
+          "oklch(83.57% 0.0000 89.88)",
+          "oklch(95.00% 0.0000 89.88)"
+        ]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Black Ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0000 0.00)",
+          "oklch(26.43% 0.0000 0.00)",
+          "oklch(37.86% 0.0000 0.00)",
+          "oklch(49.29% 0.0000 0.00)",
+          "oklch(60.71% 0.0000 0.00)",
+          "oklch(72.14% 0.0000 0.00)",
+          "oklch(83.57% 0.0000 0.00)",
+          "oklch(95.00% 0.0000 0.00)"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0000 89.88)",
+          "oklch(26.43% 0.0000 89.88)",
+          "oklch(37.86% 0.0000 89.88)",
+          "oklch(49.29% 0.0000 89.88)",
+          "oklch(60.71% 0.0000 89.88)",
+          "oklch(72.14% 0.0000 89.88)",
+          "oklch(83.57% 0.0000 89.88)",
+          "oklch(95.00% 0.0000 89.88)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Fine Divider",
+        "tonalRamp": [
+          "oklch(15.00% 0.0000 0.00)",
+          "oklch(26.43% 0.0000 0.00)",
+          "oklch(37.86% 0.0000 0.00)",
+          "oklch(49.29% 0.0000 0.00)",
+          "oklch(60.71% 0.0000 0.00)",
+          "oklch(72.14% 0.0000 0.00)",
+          "oklch(83.57% 0.0000 0.00)",
+          "oklch(95.00% 0.0000 0.00)"
+        ]
+      },
+      "border-emphasized": {
+        "role": "neutral",
+        "displayName": "Field Edge",
+        "tonalRamp": [
+          "oklch(15.00% 0.0000 89.88)",
+          "oklch(26.43% 0.0000 89.88)",
+          "oklch(37.86% 0.0000 89.88)",
+          "oklch(49.29% 0.0000 89.88)",
+          "oklch(60.71% 0.0000 89.88)",
+          "oklch(72.14% 0.0000 89.88)",
+          "oklch(83.57% 0.0000 89.88)",
+          "oklch(95.00% 0.0000 89.88)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Discovery h1."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Partner record headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Ordinary text."
+      },
+      "supporting": {
+        "displayName": "Supporting",
+        "purpose": "Metadata and local-demo hints."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Native control labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "save-notice",
+        "value": "0 0.5rem 1.5rem color-mix(in srgb, var(--color-text-primary) 16%, transparent)",
+        "purpose": "Floating local-save confirmation only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "filter-clause",
+        "value": "280ms cubic-bezier(0.16,1,0.3,1)",
+        "purpose": "Small translate/blur resolution; 0ms with reduced motion."
+      },
+      {
+        "name": "confirmation",
+        "value": "320ms cubic-bezier(0.16,1,0.3,1)",
+        "purpose": "Blur resolution; 0ms with reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "desktop-navigation",
+        "value": "768px"
+      },
+      {
+        "name": "end-panel",
+        "value": "1240px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Native Astryx primary visual excerpt; runtime behavior remains library-owned.",
+      "html": "<button class=\"ds-button-primary\">Collab</button>",
+      "css": ".ds-button-primary{font-family:Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:1rem;line-height:1.5;display:inline-flex;align-items:center;background:var(--color-accent, #0b777c);color:var(--color-on-accent, #ffffff);border:0;border-radius:var(--radius-element,0.625rem);padding:0.5rem 0.75rem;font-weight:500;cursor:pointer;transition:filter 125ms,transform 125ms}.ds-button-primary:hover{filter:brightness(.95)}.ds-button-primary:focus-visible{outline:2px solid var(--color-accent, #0b777c);outline-offset:3px;}.ds-button-primary:active{transform:scale(.98)}@media(prefers-reduced-motion:reduce){.ds-button-primary{transition:none}.ds-button-primary:active{transform:none}}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Native Astryx secondary visual excerpt; runtime behavior remains library-owned.",
+      "html": "<button class=\"ds-button-secondary\">Filters</button>",
+      "css": ".ds-button-secondary{font-family:Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:1rem;line-height:1.5;display:inline-flex;align-items:center;background:var(--color-background-body, #f1f1f1);color:var(--color-text-primary, #000000);border:0;border-radius:var(--radius-element,0.625rem);padding:0.5rem 0.75rem;font-weight:500;cursor:pointer;transition:filter 125ms,transform 125ms}.ds-button-secondary:hover{filter:brightness(.95)}.ds-button-secondary:focus-visible{outline:2px solid var(--color-accent, #0b777c);outline-offset:3px;}.ds-button-secondary:active{transform:scale(.98)}@media(prefers-reduced-motion:reduce){.ds-button-secondary{transition:none}.ds-button-secondary:active{transform:none}}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Native Astryx ghost visual excerpt; runtime behavior remains library-owned.",
+      "html": "<button class=\"ds-button-ghost\">View profile</button>",
+      "css": ".ds-button-ghost{font-family:Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:1rem;line-height:1.5;display:inline-flex;align-items:center;background:transparent;color:var(--color-text-primary, #000000);border:0;border-radius:var(--radius-element,0.625rem);padding:0.5rem 0.75rem;font-weight:500;cursor:pointer;transition:filter 125ms,transform 125ms}.ds-button-ghost:hover{filter:brightness(.95)}.ds-button-ghost:focus-visible{outline:2px solid var(--color-accent, #0b777c);outline-offset:3px;}.ds-button-ghost:active{transform:scale(.98)}@media(prefers-reduced-motion:reduce){.ds-button-ghost{transition:none}.ds-button-ghost:active{transform:none}}"
+    },
+    {
+      "name": "Partner Search",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "Native labeled search field visual excerpt.",
+      "html": "<label class=\"ds-search-label\">Search partners<input class=\"ds-search\" type=\"search\" placeholder=\"Search partners, industries, opportunities\u2026\"></label>",
+      "css": ".ds-search-label{font-family:Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:1rem;line-height:1.5;display:grid;gap:.5rem;color:var(--color-text-secondary, #474747)}.ds-search{font-family:Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:1rem;line-height:1.5;background:var(--color-background-surface, #ffffff);color:var(--color-text-primary, #000000);border:1px solid var(--color-border-emphasized, #d4d4d4);border-radius:var(--radius-element,.625rem);padding:.5rem .75rem;min-width:0}.ds-search:hover{border-color:var(--color-text-secondary, #474747)}.ds-search:focus-visible{outline:2px solid var(--color-accent, #0b777c);outline-offset:3px;}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Teal rail with a white active destination.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Workspace\"><a class=\"ds-nav-link\" href=\"#Dashboard\">Dashboard</a><a class=\"ds-nav-link ds-nav-current\" aria-current=\"page\" href=\"#Discover\">Discover</a></nav>",
+      "css": ".ds-nav{font-family:Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:1rem;line-height:1.5;display:grid;gap:.5rem;padding:1.5rem;background:var(--color-text-accent, #055d61);color:var(--color-on-accent, #ffffff)}.ds-nav-link{display:flex;align-items:center;min-height:2.75rem;padding:0 .75rem;color:inherit;text-decoration:none;opacity:.78;border-radius:var(--radius-element,.625rem)}.ds-nav-link:hover{background:color-mix(in srgb,var(--color-on-accent, #ffffff) 12%,transparent)}.ds-nav-link:focus-visible{outline:2px solid currentColor;outline-offset:4px}.ds-nav-current{background:var(--color-on-accent, #ffffff);color:var(--color-text-accent, #055d61);opacity:1;font-weight:600}"
+    },
+    {
+      "name": "Scope Tag",
+      "kind": "chip",
+      "refersTo": "scope-chip",
+      "description": "Static partner scope; not a status badge.",
+      "html": "<span class=\"ds-tag\">Silver Tier Package</span>",
+      "css": ".ds-tag{font-family:Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:1rem;line-height:1.5;display:inline-block;background:var(--color-background-body, #f1f1f1);color:var(--color-text-secondary, #474747);border-radius:var(--radius-element,.625rem);padding:.25rem .5rem}"
+    },
+    {
+      "name": "Open Partner Record",
+      "kind": "custom",
+      "refersTo": "partner-record",
+      "description": "A row, deliberately without a card frame.",
+      "html": "<article class=\"ds-record\"><button class=\"ds-record-name\">Apex Cloud Solutions</button><p class=\"ds-record-meta\">Technology &amp; Software</p><p>Hackathon 2026 Title Sponsor</p><p class=\"ds-record-meta\">Silver Tier Package \u00b7 Keynote Speaker</p></article>",
+      "css": ".ds-record{font-family:Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:1rem;line-height:1.5;color:var(--color-text-primary, #000000);padding:1.5rem 0;border-bottom:1px solid var(--color-border, #00000014)}.ds-record:hover{background:color-mix(in srgb,var(--color-background-body, #f1f1f1) 42%,transparent)}.ds-record-name{font:inherit;font-size:1.125rem;font-weight:600;letter-spacing:-.02em;background:none;border:0;padding:0;color:inherit;cursor:pointer}.ds-record-name:hover{text-decoration:underline;text-underline-offset:.2em}.ds-record-name:focus-visible{outline:2px solid var(--color-accent, #0b777c);outline-offset:3px;}.ds-record-meta{color:var(--color-text-secondary, #474747);font-size:.875rem;line-height:1.5}"
+    },
+    {
+      "name": "Focused Filter Stack",
+      "kind": "custom",
+      "refersTo": "filter-stack",
+      "description": "The first clause carries focus through tonal emphasis.",
+      "html": "<section class=\"ds-stack\" aria-label=\"Your filter stack\"><p class=\"ds-clause ds-clause-active\">Companies</p><p class=\"ds-clause\">Any industry</p><p class=\"ds-clause\">All verification levels</p></section>",
+      "css": ".ds-stack{font-family:Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:1rem;line-height:1.5;background:var(--color-background-surface, #ffffff);padding:1rem;border-radius:var(--radius-container,.75rem);display:grid;gap:.5rem}.ds-clause{margin:0;padding:.5rem 0;animation:ds-enter 280ms cubic-bezier(.16,1,.3,1)}.ds-clause-active{padding-inline:.75rem;border-radius:var(--radius-element,.625rem);background:var(--color-text-primary, #000000);color:var(--color-background-surface, #ffffff);font-weight:600}@keyframes ds-enter{from{transform:translateY(.35rem);filter:blur(.09375rem)}to{transform:translateY(0);filter:blur(0)}}@media(prefers-reduced-motion:reduce){.ds-clause{animation-duration:0ms}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Partnership directory",
+    "overview": "A university partnership directory: deep teal navigation, a white reading field, Figtree typography, open records and plain-language status. DiscoverKeys makes a relevant campus partnership legible as a relationship record with an obvious next action.\n\nThe interface is spacious around partner evidence and direct around controls. Tonal panels group refinement and conversation; record dividers and consistent alignment do the work of repeated card frames. The same shell and readable hierarchy carry discovery, collaborations, messages, documents, reviews and profiles.",
+    "keyCharacteristics": [
+      "Deep teal navigation with a white selected destination.",
+      "Open partner records with visible industry, opportunity and scope.",
+      "Readable body and secondary text, with compact native controls.",
+      "A focused filter stack and explicit local-save feedback."
+    ],
+    "rules": [
+      {
+        "name": "The Reading Field Rule",
+        "body": "Keep partner evidence on the white reading field; use teal to anchor navigation and deliberate actions.",
+        "section": "colors"
+      },
+      {
+        "name": "The Open Record Rule",
+        "body": "Keep dense collections in aligned rows with fine dividers rather than individually framed cards.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do reuse Astryx controls and the generated DiscoverKeys theme.",
+      "Do keep names, industry, scope and next actions visible in partner records.",
+      "Do preserve the separate header, content and panel regions at each width.",
+      "Do retain reduced-motion behavior, dialog focus management and destination-heading focus.",
+      "Do state that saves and requests belong to this browser\u2019s demo."
+    ],
+    "donts": [
+      "Don\u2019t use badges for categories or status; badges are for counts.",
+      "Don\u2019t turn directory collections into grids of decorative cards.",
+      "Don\u2019t imply that demo messages, requests or documents reach real partners.",
+      "Don\u2019t replace canonical scope matching with literal package-label matching."
+    ]
+  }
+}
