@@ -29,3 +29,23 @@ The same navigation rail, clear typography, teal accent, open records, and expli
 All six catalog challengers were declined on audience identification and product clarity; the chosen directory adopts their disciplines, not their visual costumes: decisive typography, meaningful focus, precise chronology, persistent navigation, rigorous alignment and useful density.
 
 Risks: avoid undifferentiated repeated records; prioritize scope and industry so entries remain distinguishable. Preserve sample facts and label any added demo details.
+
+## THESIS
+
+DiscoverKeys makes a relevant campus partnership legible as a relationship record with an obvious next action.
+
+## OWN-WORLD
+
+A university partnership directory: deep teal navigation, a white reading field, Figtree typography, open records and plain-language status. The page remains a working directory at every width, rather than becoming a visual catalog.
+
+## STORY
+
+Enter the workspace, find a partner by industry and scope, inspect its profile, save or compose an introduction, then follow the request into conversations and documents. The first viewport demonstrates discovery immediately.
+
+## FORM
+
+A fixed navigation rail and independently scrolling header/content/detail frame on desktop. At small widths, the rail and partner details become structured dialogs. Every record keeps its name, industry, scope and actions visible. Filter clauses form the reference-inspired focus stack; confirmations explicitly state local saving.
+
+## Seed and decision
+
+Seed b128db82, direction scope, Operate mode, assigned grounded candidate 6 of seven. Network-enabled rerun returned six catalog challengers. The user chose Partnership directory through the structured chat question. Code-first was separately approved. `.impeccable/direction-options.json` preserves the offered cards and declined challenger judgments.

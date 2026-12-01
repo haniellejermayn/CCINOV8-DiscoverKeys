@@ -1,4 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type ComponentProps,
+} from "react";
 import * as stylex from "@stylexjs/stylex";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import {
@@ -19,7 +28,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Switch } from "@astryxdesign/core/Switch";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Dialog as CoreDialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import {
   Compass,
@@ -87,6 +96,40 @@ const nav = [
 ] as const;
 const icons = { Technology: Code2, Media: Camera, Environmental: Leaf };
 const uid = () => crypto.randomUUID();
+// DialogHeader is a Layout region; every dialog uses the documented header/content frame.
+function Dialog({ children, ...props }: ComponentProps<typeof CoreDialog>) {
+  const flatten = (nodes: ReactNode): ReactNode[] =>
+    Children.toArray(nodes).flatMap((node) =>
+      isValidElement<{ children?: ReactNode }>(node) && node.type === Fragment
+        ? flatten(node.props.children)
+        : [node],
+    );
+  const parts = flatten(children);
+  const header = parts.find(
+    (node) => isValidElement(node) && node.type === DialogHeader,
+  );
+  const body = parts.filter((node) => node !== header);
+  return (
+    <CoreDialog {...props} padding={0}>
+      <Layout
+        padding={0}
+        header={header ? <VStack padding={4}>{header}</VStack> : undefined}
+      >
+        <LayoutContent padding={0}>{body}</LayoutContent>
+      </Layout>
+    </CoreDialog>
+  );
+}
+function matchesFormat(p: Partner, category: string) {
+  return p.formats.some((scope) => {
+    const canonical = /(?:silver|bronze) tier package/i.test(scope)
+      ? "Tier Sponsorships"
+      : /keynote speakers?/i.test(scope)
+        ? "Keynote Speaker"
+        : scope;
+    return canonical === category;
+  });
+}
 function Copy({
   children,
   muted = false,
@@ -184,6 +227,19 @@ export default function App() {
   const [view, setView] = useState("All");
   const [resetOpen, setResetOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const appRef = useRef<HTMLElement>(null);
+  const [navigationSequence, setNavigationSequence] = useState(0);
+  useEffect(() => {
+    if (!navigationSequence) return;
+    const frame = requestAnimationFrame(() => {
+      const heading = appRef.current?.querySelector<HTMLElement>("h1");
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [page, navigationSequence]);
   useEffect(() => {
     const resize = () => {
       setMobile(window.innerWidth < 768);
@@ -213,6 +269,7 @@ export default function App() {
     notify(error || success);
   }
   function go(p: Page) {
+    setNavigationSequence((n) => n + 1);
     setPage(p);
     location.hash = encodeURI(p);
     setMenu(false);
@@ -228,7 +285,7 @@ export default function App() {
         (industry === "All industries" || p.industry === industry) &&
         (!verified || p.verified) &&
         (!savedOnly || data.saved.includes(p.id)) &&
-        (!formats.length || formats.some((f) => p.formats.includes(f))) &&
+        (!formats.length || formats.some((f) => matchesFormat(p, f))) &&
         `${p.name} ${p.industry} ${p.description} ${p.formats.join(" ")}`
           .toLowerCase()
           .includes(query.toLowerCase()),
@@ -311,6 +368,7 @@ export default function App() {
           href="#account"
           onClick={(e) => {
             e.preventDefault();
+            setMenu(false);
             setAuth("login");
           }}
           {...stylex.props(s.railLink)}
@@ -1119,7 +1177,7 @@ export default function App() {
                 ? membership
                 : profile;
   return (
-    <VStack xstyle={s.root}>
+    <VStack ref={appRef} xstyle={s.root}>
       <AppShell
         height="fill"
         variant="surface"
@@ -1145,7 +1203,13 @@ export default function App() {
           </Layout>
         )}
       </AppShell>
-      <Dialog isOpen={menu} onOpenChange={setMenu} width="19rem" padding={0}>
+      <Dialog
+        isOpen={menu}
+        onOpenChange={setMenu}
+        width="19rem"
+        maxHeight="90dvh"
+        padding={0}
+      >
         <DialogHeader title="Navigation" onOpenChange={setMenu} />
         {rail}
       </Dialog>

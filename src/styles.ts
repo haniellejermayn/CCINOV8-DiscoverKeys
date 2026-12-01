@@ -31,8 +31,8 @@ export const s = stylex.create({
     scrollbarColor: "var(--color-neutral) var(--color-background-surface)",
   },
   rail: {
-    height: "100%",
-    width: "15rem",
+    height: { default: "100%", "@media(max-width: 767px)": "auto" },
+    width: { default: "15rem", "@media(max-width: 767px)": "100%" },
     backgroundColor: "var(--color-text-accent)",
     color: "var(--color-on-accent)",
     padding: "var(--spacing-6)",
