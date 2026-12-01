@@ -1,0 +1,265 @@
+export type Partner = {
+  id: string;
+  name: string;
+  type: "Company" | "Student organization";
+  industry: string;
+  description: string;
+  formats: string[];
+  rating: number;
+  reviews: number;
+  verified: boolean;
+  initials: string;
+};
+// Names, visible descriptions, scores and scopes transcribed from the user's Canva.
+// Details not shown in Canva are explicitly presented in the UI as illustrative demo data.
+export const partners: Partner[] = [
+  {
+    id: "apex",
+    name: "Apex Cloud Solutions",
+    type: "Company",
+    industry: "Technology & Software",
+    description: "Hackathon 2026 Title Sponsor",
+    formats: ["Silver Tier Package", "Keynote Speaker"],
+    rating: 4.9,
+    reviews: 0,
+    verified: false,
+    initials: "AC",
+  },
+  {
+    id: "wenfrys",
+    name: "WenFry’s",
+    type: "Company",
+    industry: "Food & Beverage",
+    description: "Finals Week Break Station",
+    formats: ["In-Kind Products", "Product Sampling"],
+    rating: 4.9,
+    reviews: 0,
+    verified: false,
+    initials: "W",
+  },
+  {
+    id: "saige",
+    name: "Saige Systems",
+    type: "Company",
+    industry: "Technology & Software",
+    description: "Tech Talks Summit 2026",
+    formats: ["Bronze Tier Package", "2 Keynote Speakers"],
+    rating: 4.9,
+    reviews: 0,
+    verified: false,
+    initials: "SS",
+  },
+  {
+    id: "confidently",
+    name: "Confidently U Inc.",
+    type: "Company",
+    industry: "Media & Creatives",
+    description: "Connect with Bianca Rice about your next collaboration.",
+    formats: ["Workshops", "Tier Sponsorships"],
+    rating: 4.9,
+    reviews: 0,
+    verified: false,
+    initials: "CU",
+  },
+  {
+    id: "bytebuilders",
+    name: "ByteBuilders Society",
+    type: "Student organization",
+    industry: "Technology & Software",
+    description:
+      "A student-led technology organization focused on coding, web development, and digital innovation.",
+    formats: [
+      "Hackathon Title",
+      "In-Kind Products",
+      "Workshops",
+      "Tier Sponsorships",
+    ],
+    rating: 4.9,
+    reviews: 24,
+    verified: true,
+    initials: "BB",
+  },
+  {
+    id: "spotlight",
+    name: "Spotlight Media Guild",
+    type: "Student organization",
+    industry: "Media & Creatives",
+    description:
+      "Creates digital content and covers student events through photography and video production.",
+    formats: ["Workshops", "Cash Grants", "Tier Sponsorships"],
+    rating: 4.9,
+    reviews: 20,
+    verified: true,
+    initials: "SM",
+  },
+  {
+    id: "greensteps",
+    name: "GreenSteps Initiative",
+    type: "Student organization",
+    industry: "Environmental & Sustainability",
+    description:
+      "Promotes sustainable habits through campus campaigns, recycling drives, and community projects.",
+    formats: ["Workshops", "In-Kind Products", "Tier Sponsorships"],
+    rating: 4.9,
+    reviews: 18,
+    verified: true,
+    initials: "GI",
+  },
+  {
+    id: "creativhive",
+    name: "CreativHive",
+    type: "Student organization",
+    industry: "Media & Creatives",
+    description:
+      "Brings together student artists, designers, photographers, and content creators.",
+    formats: ["Tier Sponsorships", "Workshops", "In-Kind Products"],
+    rating: 4.8,
+    reviews: 56,
+    verified: true,
+    initials: "CH",
+  },
+];
+export type Collab = {
+  id: string;
+  partnerId: string;
+  program: string;
+  scope: string;
+  status: "Pending Review" | "Under Partner Review" | "Accepted" | "Completed";
+  message: string;
+  createdAt: string;
+};
+export type Message = {
+  id: string;
+  partnerId: string;
+  body: string;
+  mine: boolean;
+  time: string;
+};
+export type Doc = {
+  id: string;
+  name: string;
+  partnerId: string;
+  status: "In review" | "Signed" | "Draft";
+  date: string;
+  content: string;
+};
+export type Review = {
+  id: string;
+  partnerId: string;
+  rating: number;
+  body: string;
+  author: string;
+};
+export type DemoState = {
+  version: 1;
+  saved: string[];
+  collabs: Collab[];
+  messages: Message[];
+  docs: Doc[];
+  reviews: Review[];
+  profile: {
+    name: string;
+    role: string;
+    organization: string;
+    email: string;
+    bio: string;
+  };
+  member: boolean;
+};
+export const seed: DemoState = {
+  version: 1,
+  saved: [],
+  collabs: [
+    {
+      id: "c1",
+      partnerId: "apex",
+      program: "Hackathon 2026 Title Sponsor",
+      scope: "Silver Tier Package · Keynote Speaker",
+      status: "Pending Review",
+      message: "Hackathon 2026 contractual sponsorship",
+      createdAt: "2026-11-18",
+    },
+    {
+      id: "c2",
+      partnerId: "wenfrys",
+      program: "Finals Week Break Station",
+      scope: "In-Kind (Php 5000 value) · Product Sampling",
+      status: "Accepted",
+      message: "Finals week partnership",
+      createdAt: "2026-11-16",
+    },
+    {
+      id: "c3",
+      partnerId: "saige",
+      program: "Tech Talks Summit 2026",
+      scope: "Bronze Tier Package · 2 Keynote Speakers",
+      status: "Under Partner Review",
+      message: "Tech Talks partnership",
+      createdAt: "2026-11-15",
+    },
+  ],
+  messages: [
+    {
+      id: "m1",
+      partnerId: "confidently",
+      body: "We reviewed your proposal…",
+      mine: false,
+      time: "18m ago",
+    },
+  ],
+  docs: [
+    {
+      id: "d1",
+      name: "Hackathon 2026 — MOA",
+      partnerId: "apex",
+      status: "In review",
+      date: "2026-11-20",
+      content:
+        "Illustrative local demo document.\n\nSubmit Signed MOA to Apex Cloud\nHackathon 2026 contractual sponsorship\nDue Nov. 20, 2026\n\nReplace this sample with your approved agreement before real use.",
+    },
+  ],
+  reviews: [],
+  profile: {
+    name: "Claudia Alves",
+    role: "Director of Corporate Partnerships",
+    organization: "AUD Student Council",
+    email: "",
+    bio: "",
+  },
+  member: false,
+};
+const KEY = "discoverkeys-demo-v1";
+export function loadState(): { state: DemoState; error: string } {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return { state: structuredClone(seed), error: "" };
+    const d = JSON.parse(raw);
+    if (
+      d.version !== 1 ||
+      !Array.isArray(d.collabs) ||
+      !Array.isArray(d.saved) ||
+      !Array.isArray(d.messages) ||
+      !Array.isArray(d.docs) ||
+      !Array.isArray(d.reviews) ||
+      !d.profile ||
+      typeof d.profile.name !== "string"
+    )
+      throw Error();
+    return { state: d, error: "" };
+  } catch {
+    return {
+      state: structuredClone(seed),
+      error:
+        "Saved demo data could not be read. The original sample data is loaded.",
+    };
+  }
+}
+export function persist(state: DemoState): string {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return "";
+  } catch {
+    return "Your browser could not save this change. Keep this tab open or allow local storage.";
+  }
+}
+export const byId = (id: string) => partners.find((p) => p.id === id)!;

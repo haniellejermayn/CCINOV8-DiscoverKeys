@@ -1,0 +1,291 @@
+{
+  "title": "DiscoverKeys design direction",
+  "question": "Choose the directory direction, the editorial alternative, or ask for a fresh set. Both use Astryx and your Canva data.",
+  "options": [
+    {
+      "palette": [
+        "#0b777c",
+        "#122f33",
+        "#f4f7f7",
+        "#d3eee8"
+      ],
+      "materials": [
+        "precise rules",
+        "open whitespace",
+        "teal ink"
+      ],
+      "comp": ".impeccable/mocks/decision/directory.webp",
+      "id": "assigned",
+      "label": "The partnership directory",
+      "kicker": "THE ROLL",
+      "lineage": "Campus directories and relationship workspaces",
+      "thesis": "A calm directory that turns finding a partner into a clear next step.",
+      "viewport": "Teal navigation rail, a clear discovery search, and spacious partner entries beside a focused filter stack.",
+      "risk": "Needs carefully differentiated content to keep partner entries from blending together.",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          {
+            "label": "workspace",
+            "x": 0,
+            "y": 0,
+            "w": 2,
+            "h": 10,
+            "accent": true
+          },
+          {
+            "label": "search & filters",
+            "x": 2,
+            "y": 0,
+            "w": 10,
+            "h": 2
+          },
+          {
+            "label": "partner directory",
+            "x": 2,
+            "y": 2,
+            "w": 7,
+            "h": 8
+          },
+          {
+            "label": "partner details",
+            "x": 9,
+            "y": 2,
+            "w": 3,
+            "h": 8
+          }
+        ]
+      },
+      "raised": [
+        {
+          "from": "Bitmap specimen",
+          "raise": "Typography must remain decisive at every size."
+        },
+        {
+          "from": "Partner catalog wall",
+          "raise": "Focus must reveal useful detail, not merely decoration."
+        },
+        {
+          "from": "Collaboration score",
+          "raise": "State and chronology must be precisely legible."
+        },
+        {
+          "from": "Tabbed reference manual",
+          "raise": "Navigation needs a clear, persistent sense of place."
+        },
+        {
+          "from": "Construction grid",
+          "raise": "Every alignment must be deliberate."
+        },
+        {
+          "from": "Data field",
+          "raise": "Density must earn its space through useful information."
+        }
+      ]
+    },
+    {
+      "palette": [
+        "#0b777c",
+        "#122f33",
+        "#f4f7f7",
+        "#d3eee8"
+      ],
+      "materials": [
+        "precise rules",
+        "open whitespace",
+        "teal ink"
+      ],
+      "comp": ".impeccable/mocks/decision/editorial.webp",
+      "id": "model-pick",
+      "label": "The campus editorial",
+      "kicker": "IMPECCABLE\u2019S PICK",
+      "lineage": "University journals and modern editorial tools",
+      "thesis": "Larger editorial headings make discovery feel curated and human.",
+      "viewport": "A generous headline above a compact filter bar and a two-column partner collection.",
+      "risk": "A familiar polished SaaS layout; less distinctive than a fully committed directory.",
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          {
+            "label": "navigation",
+            "x": 0,
+            "y": 0,
+            "w": 2,
+            "h": 10,
+            "accent": true
+          },
+          {
+            "label": "editorial introduction",
+            "x": 2,
+            "y": 0,
+            "w": 10,
+            "h": 3
+          },
+          {
+            "label": "partner collection",
+            "x": 2,
+            "y": 3,
+            "w": 10,
+            "h": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": "emigre-bitmap-specimen",
+      "label": "Bitmap specimen",
+      "verdict": "declined",
+      "lineage": "Bitmap specimen",
+      "thesis": "Pixel display type and repeated samples.",
+      "palette": [
+        "#111111",
+        "#ffffff",
+        "#155eeb"
+      ],
+      "materials": [
+        "White and black with one synthetic accent."
+      ],
+      "viewport": "Poster-like partner names above dense profile details.",
+      "risk": "Type specimens give less hierarchy to a real partnership task.",
+      "case": "Type specimens give less hierarchy to a real partnership task. Lower audience identification and lower product clarity than the directory.",
+      "kept": "Typography must remain decisive at every size.",
+      "hero": "https://impeccable.style/worlds/cards/emigre-bitmap-specimen-hero.webp",
+      "comp": ".impeccable/mocks/decision/emigre-bitmap-specimen.webp"
+    },
+    {
+      "id": "pop-culture-shelf-streaming-title-card-wall",
+      "label": "Partner catalog wall",
+      "verdict": "declined",
+      "lineage": "Partner catalog wall",
+      "thesis": "Partner posters expand on focus.",
+      "palette": [
+        "#111518",
+        "#ffffff",
+        "#30b8ad"
+      ],
+      "materials": [
+        "Dark rows of partner artwork."
+      ],
+      "viewport": "Horizontal shelves organized by industry.",
+      "risk": "Hiding information behind focus makes comparing scope harder.",
+      "case": "Hiding information behind focus makes comparing scope harder. Lower audience identification and lower product clarity than the directory.",
+      "kept": "Focus must reveal useful detail, not merely decoration.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-streaming-title-card-wall-hero.webp",
+      "comp": ".impeccable/mocks/decision/pop-culture-shelf-streaming-title-card-wall.webp"
+    },
+    {
+      "id": "notation-diagram-systems-labanotation",
+      "label": "Collaboration score",
+      "verdict": "declined",
+      "lineage": "Collaboration score",
+      "thesis": "A mirrored timeline of organizations and companies.",
+      "palette": [
+        "#ffffff",
+        "#141414",
+        "#d8d8d8"
+      ],
+      "materials": [
+        "White score paper with black notation."
+      ],
+      "viewport": "Two parties flank an ascending collaboration timeline.",
+      "risk": "Unfamiliar reading direction distracts from finding a partner.",
+      "case": "Unfamiliar reading direction distracts from finding a partner. Lower audience identification and lower product clarity than the directory.",
+      "kept": "State and chronology must be precisely legible.",
+      "hero": "https://impeccable.style/worlds/cards/notation-diagram-systems-labanotation-hero.webp",
+      "comp": ".impeccable/mocks/decision/notation-diagram-systems-labanotation.webp"
+    },
+    {
+      "id": "rw-manual-acetate-tab-board",
+      "label": "Tabbed reference manual",
+      "verdict": "declined",
+      "lineage": "Tabbed reference manual",
+      "thesis": "Partner records sit on colored reference leaves.",
+      "palette": [
+        "#08777c",
+        "#eef9f7",
+        "#e2b437"
+      ],
+      "materials": [
+        "Teal board beneath pale translucent leaves."
+      ],
+      "viewport": "A section tab rail and layered partner records.",
+      "risk": "Material layers add visual ceremony to a frequent scanning task.",
+      "case": "Material layers add visual ceremony to a frequent scanning task. Lower audience identification and lower product clarity than the directory.",
+      "kept": "Navigation needs a clear, persistent sense of place.",
+      "hero": "https://impeccable.style/worlds/cards/rw-manual-acetate-tab-board-hero.webp",
+      "comp": ".impeccable/mocks/decision/rw-manual-acetate-tab-board.webp"
+    },
+    {
+      "id": "crouwel-grid-specimen",
+      "label": "Construction grid",
+      "verdict": "declined",
+      "lineage": "Construction grid",
+      "thesis": "Partners align on a visible modular grid.",
+      "palette": [
+        "#ffffff",
+        "#182828",
+        "#0b777c"
+      ],
+      "materials": [
+        "White field and pale construction lines."
+      ],
+      "viewport": "Names and scope sit on rigid grid cells.",
+      "risk": "Visible construction competes with the actual partner information.",
+      "case": "Visible construction competes with the actual partner information. Lower audience identification and lower product clarity than the directory.",
+      "kept": "Every alignment must be deliberate.",
+      "hero": "https://impeccable.style/worlds/cards/crouwel-grid-specimen-hero.webp",
+      "comp": ".impeccable/mocks/decision/crouwel-grid-specimen.webp"
+    },
+    {
+      "id": "ikeda-datamatics",
+      "label": "Data field",
+      "verdict": "declined",
+      "lineage": "Data field",
+      "thesis": "Partner data becomes a dense monochrome field.",
+      "palette": [
+        "#000000",
+        "#ffffff"
+      ],
+      "materials": [
+        "Black and white barcode density."
+      ],
+      "viewport": "Columns scan organization and company attributes.",
+      "risk": "The density and scanning ritual obscure the human collaboration.",
+      "case": "The density and scanning ritual obscure the human collaboration. Lower audience identification and lower product clarity than the directory.",
+      "kept": "Density must earn its space through useful information.",
+      "hero": "https://impeccable.style/worlds/cards/ikeda-datamatics-hero.webp",
+      "comp": ".impeccable/mocks/decision/ikeda-datamatics.webp"
+    }
+  ],
+  "reroll": {
+    "registers": [
+      "safer",
+      "bolder"
+    ]
+  },
+  "canon": true,
+  "canonCard": {
+    "label": "The category standard",
+    "thesis": "A conventional partner dashboard executed carefully.",
+    "palette": [
+      "#0b777c",
+      "#122f33",
+      "#f4f7f7",
+      "#d3eee8"
+    ],
+    "materials": [
+      "white panels",
+      "teal navigation"
+    ],
+    "viewport": "Sidebar, metrics and partner cards.",
+    "risk": "Looks similar to familiar admin dashboards.",
+    "comp": ".impeccable/mocks/decision/canon.webp"
+  },
+  "steer": true,
+  "buildPath": {
+    "value": "code",
+    "toggle": true
+  }
+}

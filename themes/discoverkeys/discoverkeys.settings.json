@@ -1,0 +1,29 @@
+{
+  "name": "discoverkeys",
+  "like": "neutral",
+  "mode": "both",
+  "settings": [
+    {
+      "thing": "accent",
+      "value": "#0b777c",
+      "source": "dial"
+    },
+    {
+      "thing": "text-size",
+      "value": "16",
+      "source": "dial"
+    },
+    {
+      "thing": "--font-size-sm",
+      "value": "0.875rem",
+      "source": "token"
+    },
+    {
+      "thing": "--text-supporting-size",
+      "value": "0.875rem",
+      "source": "token"
+    }
+  ],
+  "lifted": [],
+  "palette": "97df4bd3f71d36c1d08056dea4e253fb7e3d828bffe30d9246c2451623450eaa"
+}

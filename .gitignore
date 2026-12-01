@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.DS_Store
+.env*
+!.env.example
+.impeccable/review/
+.impeccable/question/
+
+*.tsbuildinfo
+.impeccable/questions/
+themes/**/preview*.png
+themes/**/sheet*.png
+themes/**/preview*.html
+themes/**/sheet*.html
