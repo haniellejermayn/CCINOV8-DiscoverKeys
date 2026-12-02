@@ -1,3 +1,9 @@
+export function canonicalFormat(scope: string): string {
+  if (/(?:silver|bronze) tier package/i.test(scope)) return "Tier Sponsorships";
+  if (/keynote speakers?/i.test(scope)) return "Keynote Speaker";
+  return scope;
+}
+
 export type Partner = {
   id: string;
   name: string;

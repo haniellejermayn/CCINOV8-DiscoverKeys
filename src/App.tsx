@@ -62,6 +62,7 @@ import {
 } from "lucide-react";
 import {
   partners,
+  canonicalFormat,
   seed,
   loadState,
   persist,
@@ -77,6 +78,7 @@ import {
   emptyFilters,
   matchesReach,
 } from "./DiscoveryFilters";
+import { PartnerCard } from "./PartnerCard";
 import { TierCarousel, tiers, type Tier } from "./TierCarousel";
 type Page =
   | "Dashboard"
@@ -126,14 +128,7 @@ function Dialog({ children, ...props }: ComponentProps<typeof CoreDialog>) {
   );
 }
 function matchesFormat(p: Partner, category: string) {
-  return p.formats.some((scope) => {
-    const canonical = /(?:silver|bronze) tier package/i.test(scope)
-      ? "Tier Sponsorships"
-      : /keynote speakers?/i.test(scope)
-        ? "Keynote Speaker"
-        : scope;
-    return canonical === category;
-  });
+  return p.formats.some((scope) => canonicalFormat(scope) === category);
 }
 function Copy({
   children,
@@ -504,72 +499,6 @@ export default function App() {
       </VStack>
     );
   }
-  function PartnerRow({ p }: { p: Partner }) {
-    return (
-      <VStack as="article" xstyle={s.partnerCard} gap={3} padding={4}>
-        <HStack gap={4} vAlign="start">
-          <PartnerMark p={p} />
-          <VStack gap={2} xstyle={s.grow}>
-            <HStack gap={2} wrap="wrap" vAlign="center">
-              <button
-                onClick={() => setDetail(p)}
-                {...stylex.props(s.partnerName)}
-              >
-                <Heading
-                  level={2}
-                  className={stylex.props(s.heading).className}
-                >
-                  {p.name}
-                </Heading>
-              </button>
-              {p.verified && (
-                <ShieldCheck size={17} aria-label="Verified in prototype" />
-              )}
-            </HStack>
-            <Copy small>{p.industry}</Copy>
-          </VStack>
-          {p.reviews > 0 && (
-            <HStack xstyle={s.rating} gap={1} vAlign="center">
-              <Star size={14} aria-hidden="true" />
-              <Text weight="bold">{p.rating}</Text>
-              <Text size="sm">({p.reviews})</Text>
-            </HStack>
-          )}
-        </HStack>
-        <Copy muted>{p.description}</Copy>
-        <VStack gap={2} xstyle={s.grow}>
-          <Text color="accent" size="sm">
-            Target opportunities
-          </Text>
-          <Chips items={p.formats} />
-        </VStack>
-        <HStack gap={2} vAlign="center" xstyle={s.rule}>
-          <Button
-            label="View profile"
-            width="100%"
-            onClick={() => setDetail(p)}
-          />
-          <Button
-            label="Collab"
-            width="100%"
-            variant="primary"
-            onClick={() => setRequest(p)}
-          />
-          <IconButton
-            label={`${data.saved.includes(p.id) ? "Unsave" : "Save"} ${p.name}`}
-            icon={
-              <Bookmark
-                size={19}
-                fill={data.saved.includes(p.id) ? "currentColor" : "none"}
-              />
-            }
-            variant="ghost"
-            onClick={() => toggleSave(p.id)}
-          />
-        </HStack>
-      </VStack>
-    );
-  }
   const discovered = (
     <Layout height="fill" padding={0}>
       <LayoutContent padding={4} label="Partner directory">
@@ -643,7 +572,14 @@ export default function App() {
             {filtered.length ? (
               <VStack xstyle={s.partnerGrid}>
                 {filtered.map((p) => (
-                  <PartnerRow key={p.id} p={p} />
+                  <PartnerCard
+                    key={p.id}
+                    partner={p}
+                    saved={data.saved.includes(p.id)}
+                    onOpen={() => setDetail(p)}
+                    onCollaborate={() => setRequest(p)}
+                    onToggleSave={() => toggleSave(p.id)}
+                  />
                 ))}
               </VStack>
             ) : (

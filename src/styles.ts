@@ -139,20 +139,6 @@ export const s = stylex.create({
     },
     gap: "var(--spacing-4)",
   },
-  partnerCard: {
-    minWidth: 0,
-    backgroundColor: "var(--color-background-surface)",
-    borderRadius: "var(--radius-container)",
-    boxShadow: "inset 0 0 0 0.0625rem var(--color-border)",
-  },
-  rating: {
-    alignSelf: "start",
-    flexShrink: 0,
-    padding: "var(--spacing-1) var(--spacing-2)",
-    borderRadius: "2rem",
-    backgroundColor: "var(--color-background-body)",
-    color: "var(--color-text-accent)",
-  },
   welcomeFrame: {
     borderBlockStart: "0.375rem solid var(--discoverkeys-header-wash)",
   },
