@@ -61,14 +61,11 @@ export const s = stylex.create({
   discoverWide: {
     gridTemplateColumns: "clamp(15rem, 19vw, 19rem) minmax(0, 1fr)",
   },
-  pitchHero: {
-    display: "grid",
-    gridTemplateColumns: {
-      default: "minmax(0, 1fr)",
-      "@media (min-width: 900px)": "minmax(0, 1fr) minmax(0, 1.04fr)",
+  landingMotionOnly: {
+    display: {
+      default: "flex",
+      "@media (prefers-reduced-motion: reduce)": "none",
     },
-    alignItems: "center",
-    gap: "clamp(var(--spacing-6), 4vw, 4rem)",
   },
   pitchSplit: {
     display: "grid",

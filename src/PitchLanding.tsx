@@ -1,4 +1,11 @@
-import { ArrowRight, Building2, GraduationCap } from "lucide-react";
+import { useState } from "react";
+import {
+  ArrowRight,
+  Building2,
+  GraduationCap,
+  Pause,
+  Play,
+} from "lucide-react";
 import { Button } from "@astryxdesign/core/Button";
 import {
   HStack,
@@ -9,8 +16,111 @@ import {
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { personas, type Persona } from "./data";
 import logo from "./discoverkeys-logo.svg";
-import hero from "./partnership-hero.webp";
+import campusProject from "./landing-photos/campus-project.webp";
+import designWorkshop from "./landing-photos/design-workshop.webp";
+import hackathon from "./landing-photos/hackathon.webp";
+import peerMentoring from "./landing-photos/peer-mentoring.webp";
+import teamPlanning from "./landing-photos/team-planning.webp";
+import workshopEvent from "./landing-photos/workshop-event.webp";
 import { s } from "./styles";
+
+const campusPhotos = [
+  {
+    src: campusProject,
+    width: 560,
+    height: 680,
+    alt: "University students working on a laptop together outdoors",
+  },
+  {
+    src: hackathon,
+    width: 760,
+    height: 592,
+    alt: "A participant working on a laptop at a hackathon",
+  },
+  {
+    src: designWorkshop,
+    width: 560,
+    height: 680,
+    alt: "Workshop participants discussing a wall of colorful sticky notes",
+  },
+  {
+    src: workshopEvent,
+    width: 760,
+    height: 592,
+    alt: "An audience listening to a speaker during an indoor workshop",
+  },
+  {
+    src: peerMentoring,
+    width: 640,
+    height: 670,
+    alt: "A teacher and students using laptops during a group session",
+  },
+  {
+    src: teamPlanning,
+    width: 760,
+    height: 592,
+    alt: "A team planning together around a glass wall covered with notes",
+  },
+];
+
+function CampusMarquee() {
+  const [paused, setPaused] = useState(false);
+  const MotionIcon = paused ? Play : Pause;
+
+  return (
+    <VStack
+      as="section"
+      className="pitch-landing__marquee"
+      data-paused={paused}
+      gap={2}
+    >
+      <HStack
+        className="pitch-landing__motion-controls"
+        justify="end"
+        xstyle={s.landingMotionOnly}
+      >
+        <Button
+          label={paused ? "Resume photos" : "Pause photos"}
+          variant="ghost"
+          size="sm"
+          icon={<MotionIcon size={15} aria-hidden="true" />}
+          onClick={() => setPaused(!paused)}
+        />
+      </HStack>
+      <VStack
+        className="pitch-landing__marquee-window"
+        role="region"
+        aria-label="Campus partnership photographs"
+        tabIndex={0}
+      >
+        <HStack className="pitch-landing__photo-track">
+          {[false, true].map((duplicate) => (
+            <HStack
+              as="ul"
+              key={String(duplicate)}
+              className="pitch-landing__photo-set"
+              aria-hidden={duplicate || undefined}
+              role="list"
+              xstyle={duplicate ? s.landingMotionOnly : undefined}
+            >
+              {campusPhotos.map(({ src, width, height, alt }) => (
+                <li key={src}>
+                  <img
+                    src={src}
+                    alt={duplicate ? "" : alt}
+                    width={width}
+                    height={height}
+                    decoding="async"
+                  />
+                </li>
+              ))}
+            </HStack>
+          ))}
+        </HStack>
+      </VStack>
+    </VStack>
+  );
+}
 
 export function PersonaOptions({
   active,
@@ -67,7 +177,7 @@ export function PitchLanding({
   return (
     <Layout height="fill" padding={0}>
       <LayoutContent role="main" padding={0}>
-        <VStack className="pitch-landing" gap={8}>
+        <VStack className="pitch-landing">
           <HStack
             as="header"
             className="pitch-landing__header"
@@ -86,44 +196,87 @@ export function PitchLanding({
             as="section"
             className="pitch-landing__hero"
             aria-labelledby="pitch-heading"
-            xstyle={s.pitchHero}
+            hAlign="center"
+            gap={5}
           >
-            <VStack className="pitch-landing__copy" gap={5}>
-              <Heading
-                level={1}
-                id="pitch-heading"
-                className="pitch-landing__heading"
-              >
-                Unlock partnerships. <strong>Discover possibilities.</strong>
-              </Heading>
-              <Text as="p" color="secondary">
-                Student organizations find sponsors and industry mentors.
-                Companies find campus communities to build with.
-              </Text>
-              <VStack gap={2} hAlign="start">
-                <Button
-                  label="Get Started"
-                  size="lg"
-                  variant="primary"
-                  onClick={onStart}
-                  endContent={<ArrowRight size={19} aria-hidden="true" />}
-                />
-                <Text size="sm" color="secondary">
-                  Explore as a student organization or company. No account
-                  needed.
-                </Text>
-              </VStack>
-            </VStack>
-            <VStack as="figure" className="pitch-landing__media">
-              <img
-                className="pitch-landing__photo"
-                src={hero}
-                alt="A group putting their hands together over a shared table"
-                width={1469}
-                height={980}
+            <Heading
+              level={1}
+              id="pitch-heading"
+              className="pitch-landing__heading"
+            >
+              Unlock partnerships. <strong>Discover possibilities.</strong>
+            </Heading>
+            <Text as="p" color="secondary" className="pitch-landing__lede">
+              DiscoverKeys connects student organizations with companies for
+              campus sponsorships, hands-on workshops, and mentorship.
+            </Text>
+            <VStack gap={2} hAlign="center">
+              <Button
+                label="Get Started"
+                size="lg"
+                variant="primary"
+                onClick={onStart}
+                endContent={<ArrowRight size={19} aria-hidden="true" />}
               />
+              <Text size="sm" color="secondary">
+                No account needed to try the demo.
+              </Text>
             </VStack>
           </VStack>
+          <CampusMarquee />
+          <VStack
+            as="section"
+            className="pitch-landing__story"
+            aria-labelledby="pitch-story"
+            gap={6}
+          >
+            <VStack className="pitch-landing__intro" gap={2}>
+              <Heading level={2} id="pitch-story">
+                From first contact to a finished project.
+              </Heading>
+              <Text as="p" color="secondary">
+                Find the right people for a campus idea, then keep the details
+                and decisions in one workspace.
+              </Text>
+            </VStack>
+            <HStack className="pitch-landing__features" gap={6} wrap="wrap">
+              <VStack as="section" gap={2}>
+                <Heading level={3}>Find a fit</Heading>
+                <Text as="p" color="secondary">
+                  Explore partner portfolios and opportunities for hackathons,
+                  events, and hands-on programs.
+                </Text>
+              </VStack>
+              <VStack as="section" gap={2}>
+                <Heading level={3}>Follow through</Heading>
+                <Text as="p" color="secondary">
+                  Track conversations and agreements, then leave feedback after
+                  the collaboration wraps up.
+                </Text>
+              </VStack>
+            </HStack>
+          </VStack>
+          <HStack
+            as="footer"
+            className="pitch-landing__footer"
+            wrap="wrap"
+            gap={3}
+            vAlign="center"
+            justify="between"
+          >
+            <VStack gap={2}>
+              <img src={logo} alt="DiscoverKeys" width={724} height={106} />
+              <Text size="sm" color="secondary">
+                Campus partnerships, from idea to outcome.
+              </Text>
+            </VStack>
+            <Button
+              label="Try the demo"
+              variant="secondary"
+              onClick={onStart}
+              endContent={<ArrowRight size={16} aria-hidden="true" />}
+            />
+          </HStack>
         </VStack>
       </LayoutContent>
     </Layout>
