@@ -285,6 +285,7 @@ export type Doc = {
 export type Review = {
   id: string;
   partnerId: string;
+  collaborationId?: string;
   rating: number;
   body: string;
   author: string;
@@ -331,6 +332,26 @@ const hackathonAgreement = {
   ].join("\n\n"),
 } satisfies Doc;
 
+const campusCloudOfficeHours = {
+  id: "sample-campus-cloud-office-hours",
+  partnerId: personas.company.partnerId,
+  program: "Campus Cloud Office Hours",
+  scope: "Workshops",
+  status: "Completed",
+  message:
+    "Apex mentors helped student teams troubleshoot their deployments. The council shared the troubleshooting notes with teams preparing their demos.",
+  createdAt: "2026-10-29",
+} satisfies Collab;
+
+const reviewDemoCollaborations = {
+  student: campusCloudOfficeHours,
+  company: {
+    ...campusCloudOfficeHours,
+    partnerId: personas.student.partnerId,
+    incoming: true,
+  },
+} satisfies Record<Persona, Collab>;
+
 export const seed: DemoState = {
   version: 1,
   saved: [],
@@ -376,6 +397,7 @@ export const seed: DemoState = {
         "The campus lab brought 58 students together for their first guided cloud deployment.",
       createdAt: "2026-10-16",
     },
+    reviewDemoCollaborations.student,
   ],
   messages: [
     {
@@ -481,6 +503,7 @@ const companySeed: DemoState = {
       createdAt: "2026-11-19",
     },
     { ...seed.collabs[3], partnerId: "aud" },
+    reviewDemoCollaborations.company,
   ],
   messages: [
     {
@@ -525,6 +548,14 @@ export function startingState(persona: Persona) {
   return structuredClone(persona === "company" ? companySeed : seed);
 }
 
+export function sampleReceivedReviews(persona: Persona) {
+  const partnerReviews =
+    persona === "student" ? companySeed.reviews : seed.reviews;
+  return partnerReviews.filter(
+    ({ partnerId }) => partnerId === personas[persona].partnerId,
+  );
+}
+
 const KEY = "discoverkeys-demo-v1";
 export function currentPersona(): Persona {
   try {
@@ -567,6 +598,10 @@ export function loadState(persona: Persona): {
       throw Error();
     const initialAgreement = startingState(persona).docs[0];
     const state: DemoState = d;
+    const reviewDemoCollaboration = reviewDemoCollaborations[persona];
+    if (!state.collabs.some((item) => item.id === reviewDemoCollaboration.id)) {
+      state.collabs.push({ ...reviewDemoCollaboration });
+    }
     state.profile.organizationBio ??= state.profile.bio;
     state.docs = state.docs.map((doc) =>
       doc?.id === initialAgreement.id &&

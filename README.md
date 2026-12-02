@@ -24,7 +24,20 @@ Requests, messages, portfolio outcomes, reviews, and ratings illustrate the prot
 
 The introduction links to **Log in** and **Sign up**. Use a fictional `.test` email and a made-up password. Login opens the student profile by default and the company profile for `cynthia@example.test` or the email saved through company sign-up. **Remember me** saves the fictional email only. The password reset screen sends no email. **Try the demo** opens the persona chooser directly.
 
-The landing photograph is reused from page 1 of the supplied Canva wireframe export, `DISCOVER KEYS MVP.pdf`, and encoded as WebP. Sample programs and outcomes expand on the supplied names, scopes, and ratings. Dashboard counts follow the current workspace records.
+Sample programs and outcomes expand on the supplied names, scopes, and ratings. Dashboard counts follow the current workspace records.
+
+## Landing photography
+
+The landing page bundles cropped, optimized WebP photographs in `src/landing-photos/`. They illustrate campus and workplace collaboration. The source licenses allow reuse and modification.
+
+| Asset | Photographer and source | License |
+| --- | --- | --- |
+| `campus-project.webp` | [George Pak](https://www.pexels.com/photo/a-group-of-students-studying-7972312/) | [Pexels](https://www.pexels.com/license/) |
+| `hackathon.webp` | [Alex Kotliarskyi](https://unsplash.com/photos/man-typing-on-laptop-in-workspace-ourQHRTE2IM) | [Unsplash](https://unsplash.com/license) |
+| `design-workshop.webp` | [Ketut Subiyanto](https://www.pexels.com/photo/a-meeting-in-the-office-4623479/) | [Pexels](https://www.pexels.com/license/) |
+| `workshop-event.webp` | [Viridiana Rivera](https://www.pexels.com/photo/interactive-workshop-in-modern-conference-room-28683737/) | [Pexels](https://www.pexels.com/license/) |
+| `peer-mentoring.webp` | [Kampus Production](https://www.pexels.com/photo/group-of-diverse-students-doing-research-on-laptops-with-teacher-5940833/) | [Pexels](https://www.pexels.com/license/) |
+| `team-planning.webp` | [Kampus Production](https://www.pexels.com/photo/a-group-of-business-people-in-a-meeting-8636606/) | [Pexels](https://www.pexels.com/license/) |
 
 ## References
 

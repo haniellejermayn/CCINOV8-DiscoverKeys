@@ -19,6 +19,10 @@ typography:
     fontWeight: 600
     lineHeight: 1.12
     letterSpacing: "-0.035em"
+  landing-accent:
+    fontFamily: "Georgia, \"Times New Roman\", serif"
+    fontWeight: 400
+    letterSpacing: "-0.04em"
   title:
     fontFamily: "Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
     fontSize: "1.125rem"
@@ -133,7 +137,7 @@ The palette combines deep teal wayfinding, a brighter teal action color and neut
 
 ## Typography
 
-**Heading and Body Font:** Figtree, with the system sans-serif fallback stack in frontmatter. The theme uses the same family for labels; there is no separate display face.
+Figtree is the primary face for headlines, body copy, and labels. The public landing headline uses Georgia italic for its accent word.
 
 The typography is direct and friendly. The main discovery title is the strongest element; compact semibold record names sit above ordinary prose and quieter metadata.
 

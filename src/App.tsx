@@ -3,6 +3,7 @@ import {
   Fragment,
   isValidElement,
   useEffect,
+  useId,
   useRef,
   useState,
   type ReactNode,
@@ -25,6 +26,10 @@ import { Text, Heading } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { Selector } from "@astryxdesign/core/Selector";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@astryxdesign/core/SegmentedControl";
 
 import { Dialog as CoreDialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Avatar } from "@astryxdesign/core/Avatar";
@@ -58,6 +63,7 @@ import {
   currentPersona,
   rememberPersona,
   startingState,
+  sampleReceivedReviews,
   personas,
   opportunitySamples,
   loadPosts,
@@ -72,6 +78,7 @@ import {
   type Doc,
   type Opportunity,
   type Persona,
+  type Review,
 } from "./data";
 import { s } from "./styles";
 import "./workspaceLayout.css";
@@ -92,6 +99,19 @@ import { PitchLanding, PersonaOptions } from "./PitchLanding";
 import { OpportunityBoard, OpportunityForm } from "./OpportunityBoard";
 import { TierCarousel } from "./TierCarousel";
 import { readPreferredTier, tiers, type Tier } from "./membershipPlans";
+
+const reviewViews = ["Received", "Written", "To review"] as const;
+type ReviewView = (typeof reviewViews)[number];
+
+function reviewFor(collab: Collab, reviews: Review[]) {
+  return reviews.find((review) =>
+    review.collaborationId
+      ? review.collaborationId === collab.id
+      : review.partnerId === collab.partnerId &&
+        review.program === collab.program,
+  );
+}
+
 type Page =
   | "Welcome"
   | "Dashboard"
@@ -227,6 +247,26 @@ function Empty({
   );
 }
 
+function ReviewEmpty({
+  title,
+  body,
+  action,
+}: {
+  title: string;
+  body: string;
+  action?: ReactNode;
+}) {
+  return (
+    <VStack className="pitch-review pitch-review-empty" gap={3} hAlign="start">
+      <VStack gap={1}>
+        <Heading level={3}>{title}</Heading>
+        <Text color="secondary">{body}</Text>
+      </VStack>
+      {action}
+    </VStack>
+  );
+}
+
 function AgreementText({ doc }: { doc: Doc }) {
   if (!doc.kind)
     return <pre className="workspace-agreement">{doc.content}</pre>;
@@ -305,7 +345,8 @@ export default function App() {
   const [docForm, setDocForm] = useState(false);
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
   const documentPreview = useRef<HTMLElement>(null);
-  const [reviewForm, setReviewForm] = useState(false);
+  const [reviewCollabId, setReviewCollabId] = useState<string | null>(null);
+  const [reviewView, setReviewView] = useState<ReviewView>("Received");
   const [switchProfileOpen, setSwitchProfileOpen] = useState(false);
   const [view, setView] = useState<(typeof collaborationViews)[number]>("All");
   const [collabId, setCollabId] = useState<string | null>(null);
@@ -335,6 +376,7 @@ export default function App() {
     window.addEventListener("resize", resize);
     const hash = () => {
       if (location.hash === "#astryx-app-shell-main") return;
+      setReviewCollabId(null);
       setPage(locationPage());
     };
     window.addEventListener("hashchange", hash);
@@ -383,6 +425,8 @@ export default function App() {
     setOpportunityId(null);
     setCollabId(null);
     setPreviewDocId(null);
+    setReviewCollabId(null);
+    setReviewView("Received");
     setDrafts({});
     setActiveChat(state.messages.at(-1)?.partnerId ?? "confidently");
     setChatOpen(false);
@@ -975,6 +1019,15 @@ export default function App() {
   const selectedCollab =
     visibleCollaborations.find((item) => item.id === collabId) ??
     visibleCollaborations[0];
+  const selectedReview =
+    selectedCollab && reviewFor(selectedCollab, data.reviews);
+  const awaitingReviews = data.collabs.filter(
+    (item) => item.status === "Completed" && !reviewFor(item, data.reviews),
+  );
+  const reviewProject = awaitingReviews.find(({ id }) => id === reviewCollabId);
+  const receivedReviews = sampleReceivedReviews(persona);
+  const visibleReviews =
+    reviewView === "Received" ? receivedReviews : data.reviews;
   const collaborations = (
     <>
       <PageTitle
@@ -1100,7 +1153,9 @@ export default function App() {
                 {selectedCollab.status === "Pending Review" &&
                 !selectedCollab.incoming
                   ? "Follow up in Messages if your partner needs clarification."
-                  : nextSteps[selectedCollab.status]}
+                  : selectedCollab.status === "Completed" && selectedReview
+                    ? "Feedback for this collaboration is in Written reviews."
+                    : nextSteps[selectedCollab.status]}
               </Text>
             </VStack>
             <HStack gap={2} wrap="wrap" vAlign="end" as="footer">
@@ -1125,8 +1180,17 @@ export default function App() {
               />
               {selectedCollab.status === "Completed" ? (
                 <Button
-                  label="See partner reviews"
-                  onClick={() => go("Reviews")}
+                  label={
+                    selectedReview ? "See written reviews" : "Write a review"
+                  }
+                  variant={selectedReview ? "secondary" : "primary"}
+                  onClick={() => {
+                    if (!selectedReview) setReviewCollabId(selectedCollab.id);
+                    else {
+                      setReviewView("Written");
+                      go("Reviews");
+                    }
+                  }}
                 />
               ) : (
                 <Button
@@ -1347,15 +1411,7 @@ export default function App() {
     <>
       <PageTitle
         title="Reviews"
-        description="See what campus teams and company partners learned from working together."
-        action={
-          <Button
-            label="Write a review"
-            variant="primary"
-            icon={<Star size={18} />}
-            onClick={() => setReviewForm(true)}
-          />
-        }
+        description="Read partner feedback and reflect on completed collaborations."
       />
       <VStack xstyle={[s.pitchSplit, s.pitchReviewSplit]}>
         <VStack
@@ -1363,28 +1419,84 @@ export default function App() {
           className="workspace-panel pitch-list-panel"
           aria-labelledby="review-list"
         >
-          <HStack
-            as="header"
-            className="pitch-panel-heading"
-            vAlign="center"
-            justify="between"
-            gap={2}
-            wrap="wrap"
-          >
+          <VStack as="header" className="pitch-panel-heading" gap={3}>
             <Heading level={2} id="review-list">
               Partnership feedback
             </Heading>
+            <VStack hAlign="start">
+              <SegmentedControl
+                label="Review view"
+                value={reviewView}
+                onChange={(value) => {
+                  const next = reviewViews.find((view) => view === value);
+                  if (next) setReviewView(next);
+                }}
+              >
+                {reviewViews.map((view) => (
+                  <SegmentedControlItem key={view} value={view} label={view} />
+                ))}
+              </SegmentedControl>
+            </VStack>
             <Text size="sm" color="secondary">
-              Sample and local reviews
+              {reviewView === "Received"
+                ? "Sample feedback from partners to your organization."
+                : reviewView === "Written"
+                  ? "Sample feedback and reviews saved in this workspace."
+                  : "Completed collaborations awaiting your feedback."}
             </Text>
-          </HStack>
-          {data.reviews.length ? (
+          </VStack>
+          {reviewView === "To review" ? (
+            awaitingReviews.length ? (
+              <VStack as="ul" className="pitch-records">
+                {awaitingReviews.map((collaboration) => (
+                  <HStack
+                    as="li"
+                    key={collaboration.id}
+                    className="pitch-review"
+                    gap={3}
+                    vAlign="center"
+                    justify="between"
+                    wrap="wrap"
+                  >
+                    <VStack gap={0.5}>
+                      <Heading level={3}>{collaboration.program}</Heading>
+                      <Text size="sm" color="secondary">
+                        {byId(collaboration.partnerId).name}
+                      </Text>
+                    </VStack>
+                    <Button
+                      label="Write a review"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setReviewCollabId(collaboration.id)}
+                    />
+                  </HStack>
+                ))}
+              </VStack>
+            ) : (
+              <ReviewEmpty
+                title="No collaborations to review"
+                body="Newly completed collaborations will appear here."
+                action={
+                  <Button
+                    label="View collaborations"
+                    variant="secondary"
+                    onClick={() => go("Collaborations")}
+                  />
+                }
+              />
+            )
+          ) : visibleReviews.length ? (
             <VStack as="ul" className="pitch-records">
-              {data.reviews.map((r) => (
+              {visibleReviews.map((r) => (
                 <VStack as="li" key={r.id} gap={3} className="pitch-review">
                   <HStack justify="between" wrap="wrap" gap={2} vAlign="start">
                     <VStack gap={0.5}>
-                      <Heading level={3}>{byId(r.partnerId).name}</Heading>
+                      <Heading level={3}>
+                        {reviewView === "Received"
+                          ? (r.authorRole ?? r.author)
+                          : byId(r.partnerId).name}
+                      </Heading>
                       {r.program && (
                         <Text size="sm" color="secondary">
                           {r.program}
@@ -1412,18 +1524,37 @@ export default function App() {
                       <Text size="sm" weight="bold">
                         {r.author}
                       </Text>
-                      <Text color="secondary" size="sm">
-                        {r.authorRole ?? "Saved locally"}
-                      </Text>
+                      {reviewView === "Written" && r.authorRole && (
+                        <Text color="secondary" size="sm">
+                          {r.authorRole}
+                        </Text>
+                      )}
                     </VStack>
                   </HStack>
                 </VStack>
               ))}
             </VStack>
           ) : (
-            <Empty
-              title="No reviews yet"
-              body="After a collaboration, leave a thoughtful review about communication, expectations, and what you accomplished."
+            <ReviewEmpty
+              title={
+                reviewView === "Received"
+                  ? "No feedback received"
+                  : "No reviews written"
+              }
+              body={
+                reviewView === "Received"
+                  ? "Partner feedback for this workspace appears here."
+                  : "Choose a completed collaboration to write your first review."
+              }
+              action={
+                reviewView === "Written" && (
+                  <Button
+                    label="See collaborations to review"
+                    variant="secondary"
+                    onClick={() => setReviewView("To review")}
+                  />
+                )
+              }
             />
           )}
         </VStack>
@@ -1911,18 +2042,29 @@ export default function App() {
           </VStack>
         </Dialog>
       )}
-      {reviewForm && (
+      {reviewProject && (
         <ReviewForm
-          data={data}
-          defaultPartnerId={persona === "student" ? "apex" : "aud"}
-          partnerOptions={partnerOptions}
-          onClose={() => setReviewForm(false)}
-          onSave={(r) => {
+          key={reviewProject.id}
+          collaboration={reviewProject}
+          onClose={() => setReviewCollabId(null)}
+          onSave={({ rating, body }) => {
+            const review: Review = {
+              id: uid(),
+              collaborationId: reviewProject.id,
+              partnerId: reviewProject.partnerId,
+              program: reviewProject.program,
+              rating,
+              body,
+              author: data.profile.name,
+              authorRole: data.profile.organization,
+            };
             update(
-              { ...data, reviews: [r, ...data.reviews] },
+              { ...data, reviews: [review, ...data.reviews] },
               "Review saved locally.",
             );
-            setReviewForm(false);
+            setReviewCollabId(null);
+            setReviewView("Written");
+            go("Reviews");
           }}
         />
       )}
@@ -2163,82 +2305,118 @@ function DocumentForm({
   );
 }
 function ReviewForm({
-  data,
-  defaultPartnerId,
-  partnerOptions,
+  collaboration,
   onClose,
   onSave,
 }: {
-  data: DemoState;
-  defaultPartnerId: string;
-  partnerOptions: { label: string; value: string }[];
+  collaboration: Collab;
   onClose: () => void;
-  onSave: (r: DemoState["reviews"][number]) => void;
+  onSave: (feedback: Pick<Review, "rating" | "body">) => void;
 }) {
-  const [partnerId, setPartner] = useState(defaultPartnerId);
-  const [rating, setRating] = useState("5");
+  const [rating, setRating] = useState(0);
   const [body, setBody] = useState("");
-  const [error, setError] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const ratingError = submitted && !rating;
+  const ratingErrorId = useId();
+  const firstStar = useRef<HTMLInputElement>(null);
+  const experience = useRef<HTMLTextAreaElement>(null);
   return (
-    <Dialog isOpen onOpenChange={onClose} purpose="form" width="36rem">
+    <Dialog isOpen onOpenChange={onClose} purpose="form" width="32rem">
       <DialogHeader title="Write a review" onOpenChange={onClose} />
-      <VStack
-        as="form"
+      <form
         className="workspace-dialog__body"
-        gap={4}
+        noValidate
         onSubmit={(e: React.FormEvent) => {
           e.preventDefault();
-          if (!body.trim()) {
-            setError(true);
-            return;
-          }
-          onSave({
-            id: uid(),
-            partnerId,
-            rating: Number(rating),
-            body: body.trim(),
-            author: data.profile.name,
-            authorRole: data.profile.organization,
-          });
+          setSubmitted(true);
+          if (!rating) firstStar.current?.focus();
+          else if (!body.trim()) experience.current?.focus();
+          else onSave({ rating, body: body.trim() });
         }}
       >
-        <Selector
-          label="Partner"
-          value={partnerId}
-          onChange={setPartner}
-          options={partnerOptions}
-        />
-        <Selector
-          label="Rating"
-          value={rating}
-          onChange={setRating}
-          options={["5", "4", "3", "2", "1"].map((v) => ({
-            value: v,
-            label: `${v} out of 5`,
-          }))}
-        />
-        <TextArea
-          label="Your experience"
-          value={body}
-          onChange={setBody}
-          rows={5}
-          isRequired
-          status={
-            error && !body.trim()
-              ? {
-                  type: "error",
-                  message: "Describe your experience before saving.",
-                }
-              : undefined
-          }
-        />
-        <Copy small>
-          Reviews saved here are visible only in this workspace.
-        </Copy>
-        <HStack className="workspace-dialog__actions" justify="end">
-          <Button label="Save review" type="submit" variant="primary" />
-        </HStack>
-      </VStack>
+        <VStack gap={4}>
+          <VStack gap={0.5} className="review-project">
+            <Text weight="semibold">{collaboration.program}</Text>
+            <Text color="secondary" size="sm">
+              {byId(collaboration.partnerId).name}
+            </Text>
+          </VStack>
+          <VStack
+            as="fieldset"
+            className="review-stars"
+            gap={1}
+            hAlign="center"
+          >
+            <legend>Rating</legend>
+            <HStack gap={1} justify="center">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <label
+                  className="review-stars__option"
+                  key={value}
+                  data-filled={value <= rating}
+                >
+                  <input
+                    ref={value === 1 ? firstStar : undefined}
+                    type="radio"
+                    name="review-rating"
+                    value={value}
+                    aria-label={`${value} out of 5 stars`}
+                    aria-invalid={ratingError || undefined}
+                    aria-describedby={ratingError ? ratingErrorId : undefined}
+                    checked={value === rating}
+                    onChange={() => setRating(value)}
+                    required
+                  />
+                  <Star size={24} aria-hidden="true" />
+                </label>
+              ))}
+            </HStack>
+            {ratingError ? (
+              <Text
+                id={ratingErrorId}
+                role="alert"
+                size="sm"
+                className="review-stars__error"
+              >
+                Select a star rating to continue.
+              </Text>
+            ) : (
+              <Text color="secondary" size="sm">
+                {rating ? `${rating} out of 5` : "Select a rating"}
+              </Text>
+            )}
+          </VStack>
+          <TextArea
+            ref={experience}
+            label="Your experience"
+            value={body}
+            onChange={setBody}
+            rows={4}
+            placeholder="What worked well? What could improve?"
+            isRequired
+            status={
+              submitted && !body.trim()
+                ? {
+                    type: "error",
+                    message: "Describe your experience before saving.",
+                  }
+                : undefined
+            }
+          />
+          <Copy small>
+            Your review is saved on this device in this workspace.
+          </Copy>
+          <HStack
+            className="workspace-dialog__actions"
+            justify="end"
+            gap={2}
+            wrap="wrap"
+          >
+            <Button label="Cancel" variant="ghost" onClick={onClose} />
+            <Button label="Save review" type="submit" variant="primary" />
+          </HStack>
+        </VStack>
+      </form>
     </Dialog>
   );
 }
