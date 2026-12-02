@@ -46,7 +46,7 @@
 .profile-popup__cover {
   position: relative;
   isolation: isolate;
-  height: clamp(6rem, 14vw, 6.5rem);
+  height: clamp(5.25rem, 14vw, 5.5rem);
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 0.9rem;
@@ -214,8 +214,8 @@
   padding-block: var(--spacing-3);
 }
 .profile-popup__details h3 {
-  margin-bottom: 0.35rem;
-  font-size: 0.9375rem;
+  margin-block-end: var(--spacing-2);
+  font-size: var(--font-size-base);
   font-weight: 700;
 }
 .profile-popup__details p,

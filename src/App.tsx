@@ -11,6 +11,7 @@ import {
 import { flushSync } from "react-dom";
 import * as stylex from "@stylexjs/stylex";
 import { AppShell } from "@astryxdesign/core/AppShell";
+import { Grid } from "@astryxdesign/core/Grid";
 import {
   VStack,
   HStack,
@@ -48,8 +49,6 @@ import {
   LogOut,
   ChevronRight,
   ArrowRight,
-  FileText,
-  Quote,
   Sparkles,
   Megaphone,
 } from "lucide-react";
@@ -233,15 +232,13 @@ function AgreementText({ doc }: { doc: Doc }) {
     return <pre className="workspace-agreement">{doc.content}</pre>;
 
   return (
-    <VStack gap={3} className="pitch-agreement" aria-label="Agreement text">
+    <VStack gap={4} className="pitch-agreement" aria-label="Agreement text">
       {doc.content.split("\n\n").map((section) => {
         const [title, ...body] = section.split("\n");
         return (
           <VStack key={title} gap={1}>
             <Heading level={3}>{title}</Heading>
-            <Text color="secondary" size="sm">
-              {body.join("\n")}
-            </Text>
+            <Text as="p">{body.join("\n")}</Text>
           </VStack>
         );
       })}
@@ -1244,55 +1241,59 @@ export default function App() {
           ref={documentPreview}
           tabIndex={-1}
         >
-          <HStack as="header" gap={3} vAlign="start">
-            <VStack
-              className="pitch-icon"
-              hAlign="center"
-              vAlign="center"
-              aria-hidden="true"
-            >
-              <FileText size={21} />
-            </VStack>
-            <VStack gap={1}>
+          <HStack
+            as="header"
+            gap={3}
+            justify="between"
+            vAlign="start"
+            wrap="wrap"
+          >
+            <VStack gap={2}>
               <Heading level={2} id="agreement-preview">
                 {previewDoc?.name ?? "Document preview"}
               </Heading>
               {previewDoc && (
-                <Text color="secondary" size="sm">
-                  {byId(previewDoc.partnerId).name} ·{" "}
-                  {previewDoc.kind ?? "Workspace document"}
-                </Text>
+                <>
+                  <Text color="secondary" size="sm">
+                    {byId(previewDoc.partnerId).name} ·{" "}
+                    {previewDoc.kind ?? "Workspace document"}
+                  </Text>
+                  <HStack gap={2} wrap="wrap" vAlign="center">
+                    <Text
+                      as="span"
+                      size="sm"
+                      className="pitch-status"
+                      data-status={previewDoc.status}
+                    >
+                      {previewDoc.status}
+                    </Text>
+                    <Text color="secondary" size="sm">
+                      Recorded{" "}
+                      {new Intl.DateTimeFormat("en", {
+                        dateStyle: "medium",
+                        timeZone: "UTC",
+                      }).format(new Date(previewDoc.date))}
+                    </Text>
+                  </HStack>
+                </>
               )}
             </VStack>
+            {previewDoc && (
+              <Button
+                variant="primary"
+                label="Open document"
+                onClick={() => setDoc(previewDoc)}
+              />
+            )}
           </HStack>
           {previewDoc ? (
             <>
-              <HStack gap={2} wrap="wrap" vAlign="center">
-                <Text
-                  as="span"
-                  size="sm"
-                  className="pitch-status"
-                  data-status={previewDoc.status}
-                >
-                  {previewDoc.status}
+              {previewDoc.summary && (
+                <Text className="pitch-agreement-summary">
+                  {previewDoc.summary}
                 </Text>
-                <Text color="secondary" size="sm">
-                  Recorded{" "}
-                  {new Intl.DateTimeFormat("en", {
-                    dateStyle: "medium",
-                    timeZone: "UTC",
-                  }).format(new Date(previewDoc.date))}
-                </Text>
-              </HStack>
-              {previewDoc.summary && <Text>{previewDoc.summary}</Text>}
+              )}
               <AgreementText doc={previewDoc} />
-              <HStack>
-                <Button
-                  variant="primary"
-                  label="Open document"
-                  onClick={() => setDoc(previewDoc)}
-                />
-              </HStack>
             </>
           ) : (
             <p>Add a document to see it here.</p>
@@ -1344,7 +1345,7 @@ export default function App() {
                     <VStack gap={0.5}>
                       <Heading level={3}>{byId(r.partnerId).name}</Heading>
                       {r.program && (
-                        <Text size="sm" color="accent">
+                        <Text size="sm" color="secondary">
                           {r.program}
                         </Text>
                       )}
@@ -1361,15 +1362,9 @@ export default function App() {
                       </Text>
                     </HStack>
                   </HStack>
-                  <HStack
-                    as="blockquote"
-                    className="pitch-quote"
-                    gap={2}
-                    vAlign="start"
-                  >
-                    <Quote size={17} aria-hidden="true" />
-                    <Text color="secondary">{r.body}</Text>
-                  </HStack>
+                  <blockquote className="pitch-quote">
+                    <Text>{r.body}</Text>
+                  </blockquote>
                   <HStack vAlign="center" gap={2}>
                     <Avatar name={r.author} size="sm" />
                     <VStack gap={0.5}>
@@ -1424,16 +1419,21 @@ export default function App() {
         title="Membership"
         description="Explore free partnership tools and proposed options for company teams."
       />
-      <div className="membership-plans workspace-split">
-        <TierCarousel tier={tier} onChange={setTier} />
-        <div className="membership-settings-column">
-          <section
-            className="membership-selection workspace-panel"
+      <Grid gap={5} align="start" xstyle={s.membershipSplit}>
+        <VStack className="membership-tier-column" gap={3}>
+          <TierCarousel tier={tier} onChange={setTier} />
+          <VStack
+            as="section"
+            className="membership-selection"
+            gap={2}
             aria-labelledby="membership-plan-selection"
           >
-            <h2 id="membership-plan-selection">Compare plans</h2>
-            <div
+            <Heading level={2} id="membership-plan-selection">
+              Compare plans
+            </Heading>
+            <HStack
               className="membership-selection__options"
+              gap={1}
               role="group"
               aria-label="Membership tier"
             >
@@ -1447,89 +1447,100 @@ export default function App() {
                   {name}
                 </button>
               ))}
-            </div>
-            {preferredTier && (
-              <p aria-live="polite">Preferred plan: {preferredTier}</p>
-            )}
-            <button
-              type="button"
-              className="membership-selection__save"
-              disabled={preferredTier === tier}
-              onClick={() =>
-                update(
-                  { ...data, preferredTier: tier },
-                  `${tier} saved as your preferred plan.`,
-                )
-              }
-            >
-              Save preference
-            </button>
-            <p>Plan preferences are stored on this device.</p>
-          </section>
-          <section
-            className="workspace-panel"
-            aria-labelledby="membership-workspace-settings"
-          >
-            <h2 id="membership-workspace-settings">Workspace settings</h2>
-            <p>
-              Restore your workspace to its starting state. Your saved changes
-              on this device will be removed.
-            </p>
-            <Button
-              label="Reset workspace"
-              onClick={() => setResetOpen(true)}
-            />
-          </section>
-        </div>
-      </div>
-      <VStack
-        as="section"
-        className="workspace-panel"
-        gap={3}
-        aria-labelledby="revenue-options"
-      >
-        <Heading level={2} id="revenue-options">
-          Planned company offerings
-        </Heading>
-        <VStack as="ul" className="pitch-revenue" xstyle={s.pitchRevenue}>
-          {(
-            [
-              [
-                "Company subscriptions",
-                Crown,
-                "Monthly or annual access to advanced partner matching, outreach tools, and engagement analytics.",
-              ],
-              [
-                "Paid opportunity postings",
-                Megaphone,
-                "A one-time posting option for a targeted sponsorship call, hackathon, or campus campaign.",
-              ],
-              [
-                "Featured listings",
-                Sparkles,
-                "Promote a company profile or opportunity to relevant student organizations.",
-              ],
-            ] as const
-          ).map(([title, Icon, description]) => (
-            <HStack as="li" gap={3} vAlign="start" key={title}>
-              <VStack
-                className="pitch-icon"
-                hAlign="center"
-                vAlign="center"
-                aria-hidden="true"
-              >
-                <Icon size={19} />
-              </VStack>
-              <VStack gap={1}>
-                <Heading level={3}>{title}</Heading>
-                <Text size="sm" color="secondary">
-                  {description}
-                </Text>
-              </VStack>
             </HStack>
-          ))}
+            <HStack gap={2} wrap="wrap" vAlign="center">
+              <Button
+                label="Save preference"
+                size="sm"
+                isDisabled={preferredTier === tier}
+                onClick={() =>
+                  update(
+                    { ...data, preferredTier: tier },
+                    `${tier} saved as your preferred plan.`,
+                  )
+                }
+              />
+              {preferredTier && (
+                <Text as="span" size="sm" aria-live="polite">
+                  Preferred plan: {preferredTier}
+                </Text>
+              )}
+            </HStack>
+            <Text size="sm" color="secondary">
+              Plan preferences are stored on this device.
+            </Text>
+          </VStack>
         </VStack>
-      </VStack>
+        <VStack
+          as="section"
+          className="workspace-panel membership-offerings"
+          aria-labelledby="revenue-options"
+        >
+          <Heading level={2} id="revenue-options">
+            Planned company offerings
+          </Heading>
+          <VStack as="ul" gap={3} className="pitch-revenue">
+            {(
+              [
+                [
+                  "Company subscriptions",
+                  Crown,
+                  "Monthly or annual access to advanced partner matching, outreach tools, and engagement analytics.",
+                ],
+                [
+                  "Paid opportunity postings",
+                  Megaphone,
+                  "A one-time posting option for a targeted sponsorship call, hackathon, or campus campaign.",
+                ],
+                [
+                  "Featured listings",
+                  Sparkles,
+                  "Promote a company profile or opportunity to relevant student organizations.",
+                ],
+              ] as const
+            ).map(([title, Icon, description]) => (
+              <HStack as="li" gap={3} vAlign="start" key={title}>
+                <VStack
+                  className="pitch-icon"
+                  hAlign="center"
+                  vAlign="center"
+                  aria-hidden="true"
+                >
+                  <Icon size={19} />
+                </VStack>
+                <VStack gap={1}>
+                  <Heading level={3}>{title}</Heading>
+                  <Text color="secondary">{description}</Text>
+                </VStack>
+              </HStack>
+            ))}
+          </VStack>
+        </VStack>
+      </Grid>
+      <HStack
+        as="section"
+        className="membership-workspace-settings"
+        gap={3}
+        vAlign="center"
+        justify="between"
+        wrap="wrap"
+        aria-labelledby="membership-workspace-settings"
+      >
+        <VStack gap={1}>
+          <Heading level={2} id="membership-workspace-settings">
+            Workspace settings
+          </Heading>
+          <Text size="sm" color="secondary">
+            Restore your workspace to its starting state. Your saved changes on
+            this device will be removed.
+          </Text>
+        </VStack>
+        <Button
+          label="Reset workspace"
+          size="sm"
+          onClick={() => setResetOpen(true)}
+        />
+      </HStack>
     </>
   );
   const profile = (
@@ -1815,7 +1826,9 @@ export default function App() {
             onOpenChange={() => setDoc(null)}
           />
           <VStack className="workspace-dialog__body" gap={4}>
-            {doc.summary && <Text>{doc.summary}</Text>}
+            {doc.summary && (
+              <Text className="pitch-agreement-summary">{doc.summary}</Text>
+            )}
             <AgreementText doc={doc} />
             <HStack
               className="workspace-dialog__actions workspace-dialog__actions--document"

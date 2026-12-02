@@ -171,10 +171,14 @@ export function PartnerProfilePopup({
           </div>
         )}
       </dl>
-      <div className="profile-popup__details">
+      <VStack className="profile-popup__details">
         <section>
           <h3>About</h3>
           <p>{partner.description}</p>
+        </section>
+        <section>
+          <h3>Partnership portfolio</h3>
+          <PortfolioEvidence partnerId={partner.id} headingLevel={4} />
         </section>
         <section>
           <h3>Partnership interests</h3>
@@ -184,11 +188,7 @@ export function PartnerProfilePopup({
             ))}
           </ul>
         </section>
-        <section>
-          <h3>Partnership portfolio</h3>
-          <PortfolioEvidence partnerId={partner.id} />
-        </section>
-      </div>
+      </VStack>
     </ProfilePopup>
   );
 }

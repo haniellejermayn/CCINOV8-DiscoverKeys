@@ -346,7 +346,7 @@ export function PartnershipProfile({
 
           {organization && (
             <ProfileSection title="Partnership portfolio">
-              <PortfolioEvidence partnerId={partnerId} />
+              <PortfolioEvidence partnerId={partnerId} headingLevel={3} />
             </ProfileSection>
           )}
 

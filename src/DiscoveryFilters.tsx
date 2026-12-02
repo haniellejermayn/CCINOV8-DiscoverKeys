@@ -4,7 +4,7 @@ import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Heading, Text } from "@astryxdesign/core/Text";
-import { Check, Plus, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { Check } from "lucide-react";
 import { partnershipFormats } from "./data";
 import { s } from "./styles";
 
@@ -70,17 +70,9 @@ export function DiscoveryFilters({
     <VStack xstyle={s.filterPanel}>
       <HStack gap={1} vAlign="center" justify={onDone ? "end" : "between"}>
         {!onDone && (
-          <HStack gap={2} vAlign="center">
-            <VStack xstyle={s.filterMark} aria-hidden="true">
-              <SlidersHorizontal size={19} />
-            </VStack>
-            <Heading
-              level={2}
-              className={stylex.props(s.filterTitle).className}
-            >
-              Refine discovery
-            </Heading>
-          </HStack>
+          <Heading level={2} className={stylex.props(s.filterTitle).className}>
+            Refine discovery
+          </Heading>
         )}
         <Button
           label="Reset"
@@ -92,17 +84,14 @@ export function DiscoveryFilters({
         />
       </HStack>
 
-      <VStack xstyle={s.filterVerified}>
-        <Switch
-          label="Verified only"
-          labelIcon={<ShieldCheck size={17} aria-hidden="true" />}
-          labelPosition="start"
-          labelSpacing="spread"
-          width="100%"
-          value={verified}
-          onChange={(checked) => onChange({ ...values, verified: checked })}
-        />
-      </VStack>
+      <Switch
+        label="Verified only"
+        labelPosition="start"
+        labelSpacing="spread"
+        width="100%"
+        value={verified}
+        onChange={(checked) => onChange({ ...values, verified: checked })}
+      />
 
       <VStack as="fieldset" xstyle={s.filterGroup}>
         <legend {...stylex.props(s.filterLegend)}>Industry / focus</legend>
@@ -153,12 +142,14 @@ export function DiscoveryFilters({
                 })
               }
             >
-              {formats.includes(label) ? (
-                <Check size={14} aria-hidden="true" />
-              ) : (
-                <Plus size={14} aria-hidden="true" />
-              )}
               {label}
+              <Check
+                size={14}
+                aria-hidden="true"
+                {...stylex.props(
+                  !formats.includes(label) && s.filterChoiceInactiveIcon,
+                )}
+              />
             </button>
           ))}
         </HStack>
@@ -186,12 +177,14 @@ export function DiscoveryFilters({
                 })
               }
             >
-              {reach.includes(label) ? (
-                <Check size={14} aria-hidden="true" />
-              ) : (
-                <Plus size={14} aria-hidden="true" />
-              )}
               {label}
+              <Check
+                size={14}
+                aria-hidden="true"
+                {...stylex.props(
+                  !reach.includes(label) && s.filterChoiceInactiveIcon,
+                )}
+              />
             </button>
           ))}
         </VStack>
