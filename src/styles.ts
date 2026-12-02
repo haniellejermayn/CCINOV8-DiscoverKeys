@@ -458,24 +458,6 @@ export const s = stylex.create({
     maxWidth: "34rem",
     gap: "var(--spacing-4)",
   },
-  bubble: {
-    backgroundColor: "var(--color-background-body)",
-    borderRadius: "var(--radius-container)",
-    padding: "var(--spacing-4)",
-    maxWidth: "min(85%, 38rem)",
-    alignSelf: "flex-start",
-  },
-  mine: {
-    backgroundColor: "var(--color-text-accent)",
-    color: "var(--color-on-accent)",
-    alignSelf: "flex-end",
-  },
-  messageArea: {
-    flex: 1,
-    minHeight: "12rem",
-    paddingBlock: "var(--spacing-6)",
-    gap: "var(--spacing-4)",
-  },
   preview: {
     whiteSpace: "pre-wrap",
     fontFamily: "inherit",

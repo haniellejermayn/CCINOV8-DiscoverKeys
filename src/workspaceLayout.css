@@ -1,5 +1,4 @@
-.workspace-split,
-.workspace-chat {
+.workspace-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
@@ -77,12 +76,6 @@
   border-radius: var(--radius-element);
 }
 
-.workspace-chat-thread {
-  display: grid;
-  grid-template-rows: auto minmax(12rem, 1fr) auto;
-  min-width: 0;
-}
-
 .workspace-profile-preview {
   display: grid;
   gap: var(--spacing-2);
@@ -108,30 +101,6 @@
 
   .workspace-split--documents {
     grid-template-columns: minmax(18rem, 1fr) minmax(0, 1.4fr);
-  }
-}
-
-@media (min-width: 62rem) {
-  .workspace-chat {
-    grid-template-columns: clamp(12rem, 16vw, 16rem) minmax(0, 1fr);
-  }
-
-  .workspace-chat .workspace-context {
-    grid-column: 2;
-  }
-}
-
-@media (min-width: 79rem) {
-  .workspace-chat {
-    grid-template-columns: clamp(12rem, 16vw, 16rem) minmax(0, 1fr) clamp(
-        13rem,
-        17vw,
-        22rem
-      );
-  }
-
-  .workspace-chat .workspace-context {
-    grid-column: auto;
   }
 }
 

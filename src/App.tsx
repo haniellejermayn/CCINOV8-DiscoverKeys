@@ -57,7 +57,6 @@ import {
   Code2,
   Camera,
   ChevronRight,
-  Send,
   Clock,
 } from "lucide-react";
 import {
@@ -74,6 +73,7 @@ import {
 } from "./data";
 import { s } from "./styles";
 import "./workspaceLayout.css";
+import { MessagesWorkspace } from "./MessagesWorkspace";
 import {
   DiscoveryFilters,
   emptyFilters,
@@ -219,7 +219,8 @@ export default function App() {
   const [request, setRequest] = useState<Partner | null>(null);
   const [notice, setNotice] = useState("");
   const [activeChat, setActiveChat] = useState("confidently");
-  const [draft, setDraft] = useState("");
+  const [chatOpen, setChatOpen] = useState(false);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [doc, setDoc] = useState<Doc | null>(null);
   const [docForm, setDocForm] = useState(false);
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
@@ -272,6 +273,7 @@ export default function App() {
     notify(error || success);
   }
   function go(p: Page) {
+    if (p === "Messages") setChatOpen(false);
     setNavigationSequence((n) => n + 1);
     const change = () => flushSync(() => setPage(p));
     const transitions = document as Document & {
@@ -341,6 +343,7 @@ export default function App() {
   function messagePartner(p: Partner) {
     setActiveChat(p.id);
     go("Messages");
+    setChatOpen(true);
     setDetail(null);
   }
   const count = data.saved.length;
@@ -901,118 +904,48 @@ export default function App() {
     ]),
   ];
   const messages = (
-    <>
-      <PageTitle
-        title="Messages"
-        body="Keep the conversation—and the partnership—moving."
-      />
-      <div className="workspace-chat">
-        <nav
-          className="workspace-panel workspace-context-list"
-          aria-label="Conversations"
-        >
-          <h2>Conversations</h2>
-          {chatIds.map((id) => (
-            <Button
-              key={id}
-              label={byId(id).name}
-              variant={id === activeChat ? "secondary" : "ghost"}
-              onClick={() => setActiveChat(id)}
-            />
-          ))}
-        </nav>
-        <section
-          className="workspace-panel workspace-chat-thread"
-          aria-label="Conversation"
-        >
-          <HStack gap={3} vAlign="center">
-            <PartnerMark p={byId(activeChat)} />
-            <VStack gap={1}>
-              <Heading level={2}>{byId(activeChat).name}</Heading>
-              <Copy small>
-                {activeChat === "confidently"
-                  ? "Bianca Rice"
-                  : "Partner conversation"}
-              </Copy>
-            </VStack>
-          </HStack>
-          <VStack xstyle={s.messageArea}>
-            {data.messages.filter((m) => m.partnerId === activeChat).length ? (
-              data.messages
-                .filter((m) => m.partnerId === activeChat)
-                .map((m) => (
-                  <VStack key={m.id} xstyle={[s.bubble, m.mine && s.mine]}>
-                    <Text color="inherit">{m.body}</Text>
-                    <Text color="inherit" type="supporting">
-                      {m.time}
-                      {m.mine ? " · saved locally" : ""}
-                    </Text>
-                  </VStack>
-                ))
-            ) : (
-              <Copy muted>
-                No messages yet. Write an introduction to get started.
-              </Copy>
-            )}
-          </VStack>
-          <VStack
-            as="form"
-            gap={3}
-            onSubmit={(e: React.FormEvent) => {
-              e.preventDefault();
-              if (!draft.trim()) return;
-              update(
-                {
-                  ...data,
-                  messages: [
-                    ...data.messages,
-                    {
-                      id: uid(),
-                      partnerId: activeChat,
-                      body: draft.trim(),
-                      mine: true,
-                      time: "Just now",
-                    },
-                  ],
-                },
-                "Message saved to your workspace.",
-              );
-              setDraft("");
-            }}
-          >
-            <TextArea
-              label="Message"
-              value={draft}
-              onChange={setDraft}
-              placeholder="Start a conversation…"
-              rows={3}
-            />
-            <HStack justify="between" vAlign="center" wrap="wrap" gap={3}>
-              <Copy small>Saving keeps this message in your workspace.</Copy>
-              <Button
-                label="Save message"
-                type="submit"
-                variant="primary"
-                icon={<Send size={17} />}
-                isDisabled={!draft.trim()}
-              />
-            </HStack>
-          </VStack>
-        </section>
-        <aside
-          className="workspace-panel workspace-context"
-          aria-labelledby="conversation-partner"
-        >
-          <h2 id="conversation-partner">Partner details</h2>
-          <p>{byId(activeChat).industry}</p>
-          <p>{byId(activeChat).description}</p>
-          <Button
-            label="View partner profile"
-            onClick={() => setDetail(byId(activeChat))}
-          />
-        </aside>
-      </div>
-    </>
+    <MessagesWorkspace
+      conversationIds={chatIds}
+      messages={data.messages}
+      documents={data.docs}
+      activeId={activeChat}
+      threadOpen={chatOpen}
+      draft={drafts[activeChat] ?? ""}
+      onSelect={(id) => {
+        setActiveChat(id);
+        setChatOpen(true);
+      }}
+      onBack={() => setChatOpen(false)}
+      onDraft={(value) =>
+        setDrafts((current) => ({ ...current, [activeChat]: value }))
+      }
+      onSave={() => {
+        const body = drafts[activeChat]?.trim();
+        if (!body) return;
+        update(
+          {
+            ...data,
+            messages: [
+              ...data.messages,
+              {
+                id: uid(),
+                partnerId: activeChat,
+                body,
+                mine: true,
+                time: new Intl.DateTimeFormat(undefined, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                }).format(new Date()),
+              },
+            ],
+          },
+          "Message saved to your workspace.",
+        );
+        setDrafts((current) => ({ ...current, [activeChat]: "" }));
+      }}
+      onProfile={setDetail}
+      onDocument={setDoc}
+    />
   );
   const previewDoc =
     data.docs.find((item) => item.id === previewDocId) ?? data.docs[0];
@@ -1423,6 +1356,9 @@ export default function App() {
                 onClick={() => {
                   update(structuredClone(seed), "Workspace reset.");
                   setTier("Free");
+                  setActiveChat("confidently");
+                  setChatOpen(false);
+                  setDrafts({});
                   setResetOpen(false);
                   clear();
                   setDetail(null);
