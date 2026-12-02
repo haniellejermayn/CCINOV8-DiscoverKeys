@@ -22,7 +22,7 @@ Choose **Get Started** to open Claudia Alves’s student organization workspace 
 
 Requests, messages, portfolio outcomes, reviews, and ratings illustrate the prototype. Documents are text records with local status and download. Membership shows proposed offers and stores a plan preference. **Membership → Reset workspace** restores the current persona’s samples and clears its locally posted opportunities after confirmation.
 
-The introduction links to **Log in** and **Sign up**. Use the sample email and displayed code to open a local workspace, or enter sample profile details to sign up. **Try the demo** on either screen opens the persona chooser directly.
+The introduction links to **Log in** and **Sign up**. Use a fictional `.test` email and a made-up password. Login opens the student profile by default and the company profile for `cynthia@example.test` or the email saved through company sign-up. **Remember me** saves the fictional email only. The password reset screen sends no email. **Try the demo** opens the persona chooser directly.
 
 The landing photograph is reused from page 1 of the supplied Canva wireframe export, `DISCOVER KEYS MVP.pdf`, and encoded as WebP. Sample programs and outcomes expand on the supplied names, scopes, and ratings. Dashboard counts follow the current workspace records.
 

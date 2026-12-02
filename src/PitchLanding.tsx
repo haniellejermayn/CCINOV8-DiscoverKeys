@@ -20,7 +20,7 @@ export function PersonaOptions({
   onSelect: (persona: Persona) => void;
 }) {
   return (
-    <VStack as="ul" className="pitch-personas" aria-label="Demo workspaces">
+    <VStack as="ul" className="pitch-personas" aria-label="Demo profiles">
       {(["student", "company"] as const).map((persona) => {
         const { name, organization, label } = personas[persona];
         const Icon = persona === "student" ? GraduationCap : Building2;

@@ -186,3 +186,82 @@
     margin-bottom: 1.25rem;
   }
 }
+
+.signup-form-panel .signup-prototype {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.signup-credentials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-2);
+}
+
+.signup-password label,
+.signup-remember {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.signup-password {
+  min-width: 0;
+  gap: var(--spacing-1);
+}
+
+.signup-password__control {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding-inline: var(--spacing-2);
+  border: 0.0625rem solid var(--color-border-emphasized);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+
+.signup-password__control input {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  min-height: 2.5rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.signup-password__control input::-ms-reveal {
+  display: none;
+}
+
+.signup-password__control:has(input:focus-visible) {
+  outline: 0.125rem solid var(--focus-outline-color);
+  outline-offset: 0.125rem;
+}
+
+.signup-password__control input:focus-visible {
+  outline: none;
+}
+
+.signup-remember {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.signup-remember input {
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+@media (max-width: 52rem) {
+  .signup-page {
+    grid-template-rows: 4rem auto;
+  }
+
+  .signup-content {
+    gap: var(--spacing-3);
+  }
+
+  .signup-logo {
+    margin-bottom: var(--spacing-3);
+  }
+}

@@ -793,7 +793,7 @@ export default function App() {
             Welcome back, {data.profile.name}
           </Heading>
           <Copy muted>
-            {data.profile.organization} · {personas[persona].label} workspace
+            {data.profile.organization} · {personas[persona].label}
           </Copy>
         </VStack>
         <Button
@@ -1067,7 +1067,7 @@ export default function App() {
             </VStack>
             <HStack gap={2} wrap="wrap" vAlign="end" as="footer">
               <Selector
-                label="Demo status"
+                label="Status"
                 size="sm"
                 value={selectedCollab.status}
                 options={[...collaborationStatuses]}
@@ -1081,7 +1081,7 @@ export default function App() {
                           : item,
                       ),
                     },
-                    "Collaboration status saved locally.",
+                    "Collaboration status updated in the preview.",
                   )
                 }
               />
@@ -1577,7 +1577,7 @@ export default function App() {
   const rolePicker = switchProfileOpen && (
     <Dialog isOpen onOpenChange={setSwitchProfileOpen} width="38rem">
       <DialogHeader
-        title={publicPage ? "Choose a demo workspace" : "Switch profile"}
+        title={publicPage ? "Choose a demo profile" : "Switch profile"}
         onOpenChange={setSwitchProfileOpen}
       />
       <VStack className="workspace-dialog__body" gap={4}>
@@ -1619,11 +1619,19 @@ export default function App() {
     return (
       <VStack ref={appRef} xstyle={s.root}>
         <LoginPage
-          active={persona}
           onBack={() => go("Welcome")}
           onAlternate={() => go("Sign up")}
           onDemo={() => setSwitchProfileOpen(true)}
-          onLogin={enterPersona}
+          onLogin={(email) => {
+            const companyEmail = loadState("company")
+              .state.profile.email.trim()
+              .toLowerCase();
+            enterPersona(
+              email === "cynthia@example.test" || email === companyEmail
+                ? "company"
+                : "student",
+            );
+          }}
         />
         {rolePicker}
       </VStack>
@@ -1648,7 +1656,7 @@ export default function App() {
             const error = persist(next, nextPersona);
             if (error) return error;
             activatePersona(nextPersona, next, "");
-            notify("Workspace profile created.");
+            notify("Profile created for this preview.");
             go("My Profile");
             return "";
           }}
