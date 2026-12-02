@@ -8,6 +8,7 @@ import {
   type Partner,
 } from "./data";
 import "./partnershipProfile.css";
+import { PortfolioEvidence } from "./PortfolioEvidence";
 
 type Profile = DemoState["profile"];
 type Destination =
@@ -56,6 +57,8 @@ function ProfileLink({
 export function PartnershipProfile({
   data,
   organization,
+  partnerId,
+  company,
   onSave,
   onNavigate,
   onPartner,
@@ -64,6 +67,8 @@ export function PartnershipProfile({
 }: {
   data: DemoState;
   organization: boolean;
+  partnerId: string;
+  company: boolean;
   onSave: (profile: Profile) => void;
   onNavigate: (page: Destination) => void;
   onPartner: (partner: Partner) => void;
@@ -125,7 +130,13 @@ export function PartnershipProfile({
               ? profile.organization || "Organization page"
               : profile.name || "My profile"}
           </h1>
-          {!organization && profile.role && <p>{profile.role}</p>}
+          {organization ? (
+            <p>
+              {company ? "Company profile" : "Student organization portfolio"}
+            </p>
+          ) : (
+            profile.role && <p>{profile.role}</p>
+          )}
         </div>
         <button
           className="profile-primary"
@@ -137,7 +148,11 @@ export function PartnershipProfile({
           }
         >
           <Pencil size={16} aria-hidden="true" />{" "}
-          {organization ? "Edit organization" : "Edit profile"}
+          {organization
+            ? company
+              ? "Edit company"
+              : "Edit organization"
+            : "Edit profile"}
         </button>
       </header>
 
@@ -145,7 +160,13 @@ export function PartnershipProfile({
         <div className="profile-column">
           {draft && (
             <ProfileSection
-              title={organization ? "Organization details" : "Profile details"}
+              title={
+                organization
+                  ? company
+                    ? "Company details"
+                    : "Organization details"
+                  : "Profile details"
+              }
             >
               <form
                 className="profile-editor"
@@ -322,6 +343,12 @@ export function PartnershipProfile({
               </dl>
             )}
           </ProfileSection>
+
+          {organization && (
+            <ProfileSection title="Partnership portfolio">
+              <PortfolioEvidence partnerId={partnerId} headingLevel={3} />
+            </ProfileSection>
+          )}
 
           {organization ? (
             <ProfileSection

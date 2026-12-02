@@ -11,12 +11,12 @@ import {
 import { flushSync } from "react-dom";
 import * as stylex from "@stylexjs/stylex";
 import { AppShell } from "@astryxdesign/core/AppShell";
+import { Grid } from "@astryxdesign/core/Grid";
 import {
   VStack,
   HStack,
   Layout,
   LayoutContent,
-  LayoutHeader,
   StackItem,
 } from "@astryxdesign/core/Layout";
 import { Button } from "@astryxdesign/core/Button";
@@ -40,27 +40,29 @@ import {
   Crown,
   Search,
   Bookmark,
-  Check,
   CheckCircle2,
   SlidersHorizontal,
   X,
   Menu,
   Plus,
-  MapPin,
-  ChevronDown,
   Download,
   LogOut,
-  ArrowUpRight,
-  Leaf,
-  Code2,
-  Camera,
   ChevronRight,
-  Clock,
+  ArrowRight,
+  Sparkles,
+  Megaphone,
 } from "lucide-react";
 import {
   partners,
   canonicalFormat,
-  seed,
+  currentPersona,
+  rememberPersona,
+  startingState,
+  personas,
+  opportunitySamples,
+  loadPosts,
+  savePosts,
+  requestPartners,
   loadState,
   persist,
   byId,
@@ -68,6 +70,8 @@ import {
   type DemoState,
   type Collab,
   type Doc,
+  type Opportunity,
+  type Persona,
 } from "./data";
 import { s } from "./styles";
 import "./workspaceLayout.css";
@@ -81,12 +85,15 @@ import {
 } from "./DiscoveryFilters";
 import { PartnerCard } from "./PartnerCard";
 import { PartnershipProfile } from "./PartnershipProfile";
-import { SignupPage } from "./SignupPage";
+import { LoginPage, SignupPage } from "./SignupPage";
 import discoverKeysLogo from "./discoverkeys-logo.svg";
-import { PartnerProfilePopup, ProfilePopup } from "./ProfilePopup";
+import { PartnerProfilePopup } from "./ProfilePopup";
+import { PitchLanding, PersonaOptions } from "./PitchLanding";
+import { OpportunityBoard, OpportunityForm } from "./OpportunityBoard";
 import { TierCarousel } from "./TierCarousel";
 import { readPreferredTier, tiers, type Tier } from "./membershipPlans";
 type Page =
+  | "Welcome"
   | "Dashboard"
   | "Discover"
   | "Collaborations"
@@ -96,7 +103,8 @@ type Page =
   | "My Profile"
   | "Organization Page"
   | "Membership"
-  | "Sign up";
+  | "Sign up"
+  | "Log in";
 const nav = [
   ["Dashboard", LayoutDashboard],
   ["Discover", Compass],
@@ -116,25 +124,32 @@ const collaborationStatuses = [
 ] as const satisfies readonly Collab["status"][];
 const collaborationViews = ["All", ...collaborationStatuses] as const;
 
-const dashboardMetrics = [
-  { label: "Active inquiries", value: "6", Icon: MessageCircle, tone: "mist" },
-  {
-    label: "Confirmed collaborations",
-    value: "4",
-    Icon: Handshake,
-    tone: "sky",
-  },
-  { label: "Documents in review", value: "3", Icon: Files, tone: "cornflower" },
-  {
-    label: "Partner trust score",
-    value: "4.9",
-    outOf: "5",
-    Icon: Star,
-    tone: "navy",
-  },
-];
+function locationPage(): Page {
+  try {
+    const hash = decodeURI(location.hash.slice(1));
+    if (hash === "Sign up" || hash === "Log in" || hash === "Welcome")
+      return hash;
+    return nav.find(([name]) => name === hash)?.[0] ?? "Welcome";
+  } catch {
+    return "Welcome";
+  }
+}
 
-const icons = { Technology: Code2, Media: Camera, Environmental: Leaf };
+const nextSteps: Record<Collab["status"], string> = {
+  "Pending Review":
+    "Review the introduction and confirm whether the scope fits.",
+  "Under Partner Review":
+    "Follow up in Messages once the partner has reviewed the proposal.",
+  Accepted: "Confirm logistics and record the agreement in Documents.",
+  Completed: "Share the outcome and leave feedback in Reviews.",
+};
+
+const formatMessageTime = () =>
+  new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date());
+
 const uid = () => crypto.randomUUID();
 // DialogHeader is a Layout region; every dialog uses the documented header/content frame.
 function Dialog({
@@ -194,13 +209,6 @@ function Copy({
     </VStack>
   );
 }
-function PartnerMark({ p }: { p: Partner }) {
-  return (
-    <VStack xstyle={s.imageInitial} aria-hidden="true">
-      {p.initials}
-    </VStack>
-  );
-}
 function Empty({
   title,
   body,
@@ -218,37 +226,90 @@ function Empty({
     </VStack>
   );
 }
+
+function AgreementText({ doc }: { doc: Doc }) {
+  if (!doc.kind)
+    return <pre className="workspace-agreement">{doc.content}</pre>;
+
+  return (
+    <VStack gap={4} className="pitch-agreement" aria-label="Agreement text">
+      {doc.content.split("\n\n").map((section) => {
+        const [title, ...body] = section.split("\n");
+        return (
+          <VStack key={title} gap={1}>
+            <Heading level={3}>{title}</Heading>
+            <Text as="p">{body.join("\n")}</Text>
+          </VStack>
+        );
+      })}
+    </VStack>
+  );
+}
+
+function PageTitle({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <VStack gap={1} paddingBlock={3}>
+      <HStack gap={2} justify="between" vAlign="center" wrap="wrap">
+        <Heading level={1} className={stylex.props(s.title).className}>
+          {title}
+        </Heading>
+        {action}
+      </HStack>
+      {description && <Text color="secondary">{description}</Text>}
+    </VStack>
+  );
+}
+
 export default function App() {
-  const [loaded] = useState(loadState);
+  const [persona, setPersona] = useState(currentPersona);
+  const [loaded] = useState(() => loadState(persona));
   const [data, setData] = useState<DemoState>(loaded.state);
   const [storageError, setStorageError] = useState(loaded.error);
-  const initial = decodeURI(location.hash.slice(1)) as Page;
-  const [page, setPage] = useState<Page>(
-    initial === "Sign up" || nav.some((n) => n[0] === initial)
-      ? initial
-      : "Discover",
-  );
+  const [page, setPage] = useState<Page>(locationPage);
+  const [discoverView, setDiscoverView] = useState<
+    "Partners" | "Opportunities"
+  >("Partners");
+  const [posts, setPosts] = useState(loadPosts);
+  const [opportunityId, setOpportunityId] = useState<string | null>(null);
+  const [lastPublishedId, setLastPublishedId] = useState<string>();
+  const [postOpen, setPostOpen] = useState(false);
   const [mobile, setMobile] = useState(window.innerWidth < 768);
   const [wide, setWide] = useState(window.innerWidth >= 1240);
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState("");
-  const [type, setType] = useState("Student organizations");
+  const [type, setType] = useState<string>(personas[persona].discover);
   const [filters, setFilters] = useState(emptyFilters);
   const [savedOnly, setSavedOnly] = useState(false);
-  const [sort, setSort] = useState("Best match");
+  const [sort, setSort] = useState("Featured order");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [detail, setDetail] = useState<Partner | null>(null);
-  const [request, setRequest] = useState<Partner | null>(null);
+  const [request, setRequest] = useState<{
+    partner: Partner;
+    opportunity?: Opportunity;
+  } | null>(null);
   const [notice, setNotice] = useState("");
-  const [activeChat, setActiveChat] = useState("confidently");
+  const [activeChat, setActiveChat] = useState(
+    loaded.state.messages.at(-1)?.partnerId ?? "confidently",
+  );
   const [chatOpen, setChatOpen] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [doc, setDoc] = useState<Doc | null>(null);
   const [docForm, setDocForm] = useState(false);
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
+  const documentPreview = useRef<HTMLElement>(null);
   const [reviewForm, setReviewForm] = useState(false);
   const [switchProfileOpen, setSwitchProfileOpen] = useState(false);
   const [view, setView] = useState<(typeof collaborationViews)[number]>("All");
+  const [collabId, setCollabId] = useState<string | null>(null);
+  const collabDetail = useRef<HTMLElement>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const preferredTier = readPreferredTier(data.preferredTier);
   const [tier, setTier] = useState<Tier>(preferredTier ?? "Free");
@@ -273,8 +334,8 @@ export default function App() {
     };
     window.addEventListener("resize", resize);
     const hash = () => {
-      const v = decodeURI(location.hash.slice(1));
-      if (v === "Sign up" || nav.some((n) => n[0] === v)) setPage(v as Page);
+      if (location.hash === "#astryx-app-shell-main") return;
+      setPage(locationPage());
     };
     window.addEventListener("hashchange", hash);
     return () => {
@@ -290,7 +351,7 @@ export default function App() {
   }
   function update(next: DemoState, success: string) {
     setData(next);
-    const error = persist(next);
+    const error = persist(next, persona);
     setStorageError(error);
     notify(error || success);
   }
@@ -307,16 +368,55 @@ export default function App() {
     )
       transitions.startViewTransition(change);
     else change();
-    location.hash = encodeURI(p);
+    location.hash = p === "Welcome" ? "" : encodeURI(p);
     setMenu(false);
     setDetail(null);
     setView("All");
+  }
+  function activatePersona(next: Persona, state: DemoState, error: string) {
+    rememberPersona(next);
+    setPersona(next);
+    setData(state);
+    setStorageError(error);
+    setType(personas[next].discover);
+    setDiscoverView("Partners");
+    setOpportunityId(null);
+    setCollabId(null);
+    setPreviewDocId(null);
+    setDrafts({});
+    setActiveChat(state.messages.at(-1)?.partnerId ?? "confidently");
+    setChatOpen(false);
+    setTier(readPreferredTier(state.preferredTier) ?? "Free");
+    setNotice("");
+    clear();
+  }
+
+  function enterPersona(next: Persona) {
+    if (
+      page !== "Welcome" &&
+      page !== "Sign up" &&
+      page !== "Log in" &&
+      next === persona
+    ) {
+      setSwitchProfileOpen(false);
+      return;
+    }
+    const restored = loadState(next);
+    activatePersona(next, restored.state, restored.error);
+    setSwitchProfileOpen(false);
+    go("Dashboard");
+  }
+
+  function openDiscover(next: typeof discoverView) {
+    setDiscoverView(next);
+    go("Discover");
   }
   const { industries, formats, reach, verified } = filters;
   const activeFilters =
     industries.length + formats.length + reach.length + Number(verified);
   const candidates = partners.filter(
     (p) =>
+      p.id !== personas[persona].partnerId &&
       (type === "All partners" ||
         p.type ===
           (type === "Companies" ? "Company" : "Student organization")) &&
@@ -326,7 +426,7 @@ export default function App() {
       matchesReach(p.demoStudentReach, reach) &&
       `${p.name} ${p.industry} ${p.description} ${p.formats.join(" ")}`
         .toLowerCase()
-        .includes(query.toLowerCase()),
+        .includes(query.trim().toLowerCase()),
   );
   const industryCounts = new Map(
     partners.map((partner) => [partner.industry, 0]),
@@ -378,7 +478,8 @@ export default function App() {
               href={`#${encodeURI(label)}`}
               onClick={(e) => {
                 e.preventDefault();
-                go(label);
+                if (label === "Discover") openDiscover("Partners");
+                else go(label);
               }}
               aria-current={page === label ? "page" : undefined}
               {...stylex.props(s.railLink, page === label && s.selected)}
@@ -391,7 +492,7 @@ export default function App() {
       </VStack>
       <VStack gap={3} xstyle={s.railBottom}>
         <a
-          href="#account"
+          href="#Welcome"
           onClick={(e) => {
             e.preventDefault();
             setMenu(false);
@@ -451,7 +552,7 @@ export default function App() {
           isLabelHidden
           value={query}
           onChange={setQuery}
-          onEnter={() => go("Discover")}
+          onEnter={() => openDiscover("Partners")}
           placeholder="Search partners…"
           startIcon={<Search size={18} />}
         />
@@ -487,6 +588,15 @@ export default function App() {
     industryCounts,
     total: filtered.length,
   };
+  const ownPartner = byId(personas[persona].partnerId);
+  const partnerOptions = requestPartners
+    .filter((partner) => partner.id !== ownPartner.id)
+    .map((partner) => ({ value: partner.id, label: partner.name }));
+  const allPosts = [
+    ...posts,
+    ...opportunitySamples.filter((post) => post.partnerId !== ownPartner.id),
+    ...opportunitySamples.filter((post) => post.partnerId === ownPartner.id),
+  ];
   const discovered = (
     <Layout height="fill" padding={0}>
       <LayoutContent padding={0} label="Partner directory">
@@ -494,171 +604,177 @@ export default function App() {
           <Heading level={1} className={stylex.props(s.pageName).className}>
             Discover
           </Heading>
-          <VStack xstyle={s.mvpPanel} padding={4} gap={3}>
-            <HStack gap={3} wrap="wrap" vAlign="center">
-              <StackItem size="fill">
-                <TextInput
-                  label="Search partners"
-                  controlXstyle={s.searchControl}
-                  isLabelHidden
-                  type="search"
-                  value={query}
-                  onChange={setQuery}
-                  startIcon={<Search size={19} />}
-                  placeholder="Search by partner, industry or opportunity…"
-                  hasClear
-                  size="lg"
-                />
-              </StackItem>
-              <Selector
-                label="Sort partners"
-                value={sort}
-                onChange={setSort}
-                options={["Best match", "Highest rated", "Name A–Z"]}
-                variant="secondary"
-                isLabelHidden
-              />
-              {!wide && (
-                <Button
-                  label={
-                    activeFilters ? `Filters (${activeFilters})` : "Filters"
-                  }
-                  icon={<SlidersHorizontal size={17} />}
-                  onClick={() => setFiltersOpen(true)}
-                />
-              )}
-            </HStack>
-            <HStack gap={2} wrap="wrap" vAlign="center">
-              <Selector
-                label="Partner type"
-                value={type}
-                onChange={setType}
-                options={["Companies", "Student organizations", "All partners"]}
-                variant="secondary"
-                isLabelHidden
-              />
-              <Button
-                label={`Saved${count ? ` (${count})` : ""}`}
-                variant={savedOnly ? "secondary" : "ghost"}
-                icon={<Bookmark size={17} />}
-                onClick={() => setSavedOnly(!savedOnly)}
-              />
-              <output aria-live="polite">
-                <Text color="secondary" size="sm">
-                  {filtered.length}{" "}
-                  {filtered.length === 1 ? "result" : "results"}
-                </Text>
-              </output>
-            </HStack>
-          </VStack>
-          <VStack xstyle={[s.discoverLayout, wide && s.discoverWide]}>
-            {wide && (
-              <aside {...stylex.props(s.mvpPanel)}>
-                <DiscoveryFilters {...filterProps} />
-              </aside>
-            )}
-            {filtered.length ? (
-              <VStack
-                xstyle={[
-                  s.partnerGrid,
-                  filtered.length <= 2 && s.sparsePartnerGrid,
-                  filtered.length === 1 && s.singlePartnerGrid,
-                ]}
+          <HStack
+            className="collaboration-filters pitch-discover-nav"
+            role="group"
+            aria-label="Discover views"
+          >
+            {(["Partners", "Opportunities"] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                aria-pressed={discoverView === tab}
+                onClick={() => setDiscoverView(tab)}
               >
-                {filtered.map((p) => (
-                  <PartnerCard
-                    key={p.id}
-                    partner={p}
-                    saved={data.saved.includes(p.id)}
-                    onOpen={() => setDetail(p)}
-                    onCollaborate={() => setRequest(p)}
-                    onToggleSave={() => toggleSave(p.id)}
+                {tab}
+              </button>
+            ))}
+          </HStack>
+          {discoverView === "Opportunities" ? (
+            <OpportunityBoard
+              key={lastPublishedId}
+              posts={allPosts}
+              ownId={ownPartner.id}
+              selectedId={opportunityId}
+              onSelect={setOpportunityId}
+              onPost={() => setPostOpen(true)}
+              onProfile={(id) =>
+                id === ownPartner.id
+                  ? go("Organization Page")
+                  : setDetail(byId(id))
+              }
+              onRequest={(opportunity) =>
+                setRequest({
+                  partner: byId(opportunity.partnerId),
+                  opportunity,
+                })
+              }
+            />
+          ) : (
+            <>
+              <VStack xstyle={s.mvpPanel} padding={4} gap={3}>
+                <HStack gap={3} wrap="wrap" vAlign="center">
+                  <StackItem size="fill">
+                    <TextInput
+                      label="Search partners"
+                      controlXstyle={s.searchControl}
+                      isLabelHidden
+                      type="search"
+                      value={query}
+                      onChange={setQuery}
+                      startIcon={<Search size={19} />}
+                      placeholder="Search partners, industries or formats…"
+                      hasClear
+                      size="lg"
+                    />
+                  </StackItem>
+                  <Selector
+                    label="Sort partners"
+                    value={sort}
+                    onChange={setSort}
+                    options={["Featured order", "Highest rated", "Name A–Z"]}
+                    variant="secondary"
+                    isLabelHidden
                   />
-                ))}
+                  {!wide && (
+                    <Button
+                      label={
+                        activeFilters ? `Filters (${activeFilters})` : "Filters"
+                      }
+                      icon={<SlidersHorizontal size={17} />}
+                      onClick={() => setFiltersOpen(true)}
+                    />
+                  )}
+                </HStack>
+                <HStack gap={2} wrap="wrap" vAlign="center">
+                  <Selector
+                    label="Partner type"
+                    value={type}
+                    onChange={setType}
+                    options={[
+                      "Companies",
+                      "Student organizations",
+                      "All partners",
+                    ]}
+                    variant="secondary"
+                    isLabelHidden
+                  />
+                  <Button
+                    label={`Saved${count ? ` (${count})` : ""}`}
+                    variant={savedOnly ? "secondary" : "ghost"}
+                    icon={<Bookmark size={17} />}
+                    onClick={() => setSavedOnly(!savedOnly)}
+                  />
+                  <output aria-live="polite">
+                    <Text color="secondary" size="sm">
+                      {filtered.length}{" "}
+                      {filtered.length === 1 ? "result" : "results"}
+                    </Text>
+                  </output>
+                </HStack>
               </VStack>
-            ) : (
-              <Empty
-                title="No partners match yet."
-                body="Try a broader search or remove a filter."
-                action={<Button label="Clear filters" onClick={clear} />}
-              />
-            )}
-          </VStack>
+              <VStack xstyle={[s.discoverLayout, wide && s.discoverWide]}>
+                {wide && (
+                  <aside {...stylex.props(s.mvpPanel)}>
+                    <DiscoveryFilters {...filterProps} />
+                  </aside>
+                )}
+                {filtered.length ? (
+                  <VStack
+                    xstyle={[
+                      s.partnerGrid,
+                      filtered.length <= 2 && s.sparsePartnerGrid,
+                      filtered.length === 1 && s.singlePartnerGrid,
+                    ]}
+                  >
+                    {filtered.map((p) => (
+                      <PartnerCard
+                        key={p.id}
+                        partner={p}
+                        saved={data.saved.includes(p.id)}
+                        onOpen={() => setDetail(p)}
+                        onCollaborate={() => setRequest({ partner: p })}
+                        onToggleSave={() => toggleSave(p.id)}
+                      />
+                    ))}
+                  </VStack>
+                ) : (
+                  <Empty
+                    title="No partners match yet."
+                    body="Try a broader search or remove a filter."
+                    action={<Button label="Clear filters" onClick={clear} />}
+                  />
+                )}
+              </VStack>
+            </>
+          )}
         </VStack>
       </LayoutContent>
     </Layout>
   );
-  function PageTitle({ title, action }: { title: string; action?: ReactNode }) {
-    return (
-      <HStack
-        gap={4}
-        justify="between"
-        vAlign="start"
-        wrap="wrap"
-        paddingBlock={3}
-      >
-        <VStack gap={3} xstyle={s.grow}>
-          <Heading level={1} className={stylex.props(s.title).className}>
-            {title}
-          </Heading>
-        </VStack>
-        {action}
-      </HStack>
-    );
-  }
-  function CollabRows() {
-    const rows = data.collabs.filter(
-      (c) => view === "All" || c.status === view,
-    );
-    return rows.length ? (
-      <VStack>
-        {rows.map((c) => (
-          <HStack key={c.id} wrap="wrap" gap={4} vAlign="center" xstyle={s.row}>
-            <PartnerMark p={byId(c.partnerId)} />
-            <VStack gap={2} xstyle={s.grow}>
-              <Heading level={3}>{byId(c.partnerId).name}</Heading>
-              <Copy>{c.program}</Copy>
-              <Copy small>{c.scope}</Copy>
-            </VStack>
-            <Selector
-              label={`Update status for ${byId(c.partnerId).name}`}
-              isLabelHidden
-              size="sm"
-              value={c.status}
-              options={[...collaborationStatuses]}
-              onChange={(v) =>
-                update(
-                  {
-                    ...data,
-                    collabs: data.collabs.map((x) =>
-                      x.id === c.id
-                        ? { ...x, status: v as Collab["status"] }
-                        : x,
-                    ),
-                  },
-                  "Collaboration status saved locally.",
-                )
-              }
-            />
-            <IconButton
-              label={`Message ${byId(c.partnerId).name}`}
-              icon={<MessageCircle size={19} />}
-              variant="ghost"
-              onClick={() => messagePartner(byId(c.partnerId))}
-            />
-          </HStack>
-        ))}
-      </VStack>
-    ) : (
-      <Empty
-        title={
-          view === "All"
-            ? "No collaborations yet"
-            : "No collaborations match this status"
-        }
-      />
-    );
-  }
+  const byStatus = (status: Collab["status"]) =>
+    data.collabs.filter((item) => item.status === status).length;
+  const dashboardMetrics = [
+    {
+      label: "Active inquiries",
+      value: byStatus("Pending Review") + byStatus("Under Partner Review"),
+      Icon: MessageCircle,
+      tone: "mist",
+    },
+    {
+      label: "Accepted collaborations",
+      value: byStatus("Accepted"),
+      Icon: Handshake,
+      tone: "sky",
+    },
+    {
+      label: "Documents in review",
+      value: data.docs.filter((item) => item.status === "In review").length,
+      Icon: Files,
+      tone: "cornflower",
+    },
+    {
+      label: "Completed partnerships",
+      value: byStatus("Completed"),
+      Icon: CheckCircle2,
+      tone: "navy",
+    },
+  ];
+  const latestMessage = data.messages.at(-1);
+  const nextDocument = data.docs.find((item) => item.status === "In review");
+  const pipelineCollaborations = data.collabs
+    .filter((item) => item.status !== "Completed")
+    .slice(0, 3);
   const dashboard = (
     <VStack gap={4}>
       <HStack
@@ -666,9 +782,10 @@ export default function App() {
         gap={4}
         padding={4}
         vAlign="center"
+        wrap="wrap"
       >
         <Avatar name={data.profile.name} size="lg" shape="rounded" />
-        <VStack gap={1}>
+        <VStack gap={1} className="pitch-welcome-copy">
           <Heading
             level={1}
             className={stylex.props(s.dashboardTitle).className}
@@ -676,24 +793,31 @@ export default function App() {
             Welcome back, {data.profile.name}
           </Heading>
           <Copy muted>
-            {data.profile.role} · {data.profile.organization}
+            {data.profile.organization} · {personas[persona].label}
           </Copy>
         </VStack>
+        <Button
+          label="Browse opportunities"
+          variant="primary"
+          endContent={<ArrowRight size={17} aria-hidden="true" />}
+          onClick={() => openDiscover("Opportunities")}
+        />
       </HStack>
       <dl className="dashboard-metrics" aria-label="Partnership metrics">
-        {dashboardMetrics.map(({ label, value, outOf, Icon, tone }) => (
-          <div key={label} className="dashboard-metric" data-tone={tone}>
+        {dashboardMetrics.map(({ label, value, Icon, tone }) => (
+          <VStack key={label} className="dashboard-metric" data-tone={tone}>
             <dt>
-              <span className="dashboard-metric__icon">
+              <VStack
+                className="dashboard-metric__icon"
+                hAlign="center"
+                vAlign="center"
+              >
                 <Icon size={19} aria-hidden="true" />
-              </span>
+              </VStack>
               {label}
             </dt>
-            <dd>
-              {value}
-              {outOf && <span> / {outOf}</span>}
-            </dd>
-          </div>
+            <dd>{value}</dd>
+          </VStack>
         ))}
       </dl>
       <VStack xstyle={s.dashboardGrid}>
@@ -715,7 +839,7 @@ export default function App() {
               onClick={() => go("Collaborations")}
             />
           </HStack>
-          {data.collabs.length ? (
+          {pipelineCollaborations.length ? (
             <table
               className="dashboard-pipeline__table"
               role="table"
@@ -735,7 +859,7 @@ export default function App() {
                 </tr>
               </thead>
               <tbody role="rowgroup">
-                {data.collabs.slice(0, 3).map((c) => (
+                {pipelineCollaborations.map((c) => (
                   <tr key={c.id} role="row">
                     <th scope="row" role="rowheader">
                       <span className="dashboard-pipeline__partner">
@@ -779,7 +903,7 @@ export default function App() {
               </tbody>
             </table>
           ) : (
-            <p>No collaborations yet.</p>
+            <Copy muted>No active collaborations.</Copy>
           )}
         </section>
         <VStack gap={4}>
@@ -787,18 +911,30 @@ export default function App() {
             <Heading level={2} className={stylex.props(s.heading).className}>
               Recent communications
             </Heading>
-            <HStack gap={3} xstyle={s.messagePreview} padding={3}>
-              <Avatar name="Bianca Rice" size="sm" />
-              <VStack gap={1}>
-                <Text weight="bold">Bianca Rice</Text>
-                <Text color="accent" size="sm">
-                  Confidently U Inc.
-                </Text>
-                <Text color="secondary" size="sm">
-                  “We reviewed your proposal…”
-                </Text>
-              </VStack>
-            </HStack>
+            {latestMessage ? (
+              <HStack gap={3} xstyle={s.messagePreview} padding={3}>
+                <Avatar name={byId(latestMessage.partnerId).name} size="sm" />
+                <VStack gap={1}>
+                  <Text weight="bold">
+                    {byId(latestMessage.partnerId).name}
+                  </Text>
+                  <Text color="accent" size="sm">
+                    {latestMessage.mine
+                      ? "Last message from you"
+                      : "Latest partner message"}
+                  </Text>
+                  <Text
+                    color="secondary"
+                    size="sm"
+                    className="pitch-message-snippet"
+                  >
+                    “{latestMessage.body}”
+                  </Text>
+                </VStack>
+              </HStack>
+            ) : (
+              <Copy muted>No messages yet.</Copy>
+            )}
             <Button
               label="View all messages"
               variant="primary"
@@ -807,73 +943,219 @@ export default function App() {
           </VStack>
           <VStack gap={3} xstyle={s.mvpPanel} padding={4}>
             <Heading level={2} className={stylex.props(s.heading).className}>
-              Upcoming deadlines
+              Document to review
             </Heading>
-            <HStack>
-              <span {...stylex.props(s.status, s.statusReview)}>
-                Due Nov. 20, 2026
-              </span>
-            </HStack>
-            <Text weight="bold">Submit Signed MOA to Apex Cloud</Text>
-            <Text color="secondary" size="sm">
-              Hackathon 2026 contractual sponsorship
-            </Text>
-            <Button
-              label="Open document"
-              variant="ghost"
-              onClick={() => {
-                go("Documents");
-                setDoc(data.docs[0]);
-              }}
-            />
+            {nextDocument ? (
+              <>
+                <Text weight="bold">{nextDocument.name}</Text>
+                <Text color="secondary" size="sm">
+                  {nextDocument.summary ?? byId(nextDocument.partnerId).name}
+                </Text>
+                <Button
+                  label="Open document"
+                  variant="ghost"
+                  onClick={() => {
+                    go("Documents");
+                    setPreviewDocId(nextDocument.id);
+                    setDoc(nextDocument);
+                  }}
+                />
+              </>
+            ) : (
+              <Copy muted>No agreements awaiting review.</Copy>
+            )}
           </VStack>
         </VStack>
       </VStack>
     </VStack>
   );
+  const visibleCollaborations = data.collabs.filter(
+    (item) => view === "All" || item.status === view,
+  );
+  const selectedCollab =
+    visibleCollaborations.find((item) => item.id === collabId) ??
+    visibleCollaborations[0];
   const collaborations = (
     <>
       <PageTitle
         title="Collaborations"
+        description="Track partnership inquiries, decisions, and next steps."
         action={
           <Button
             label="Find a partner"
             variant="primary"
             icon={<Plus size={18} />}
-            onClick={() => go("Discover")}
+            onClick={() => openDiscover("Partners")}
           />
         }
       />
-      <section className="workspace-panel" aria-label="Collaboration requests">
-        <div
-          className="collaboration-filters"
-          role="group"
-          aria-label="Filter collaborations by status"
+      <VStack xstyle={s.pitchSplit}>
+        <VStack
+          as="section"
+          className="workspace-panel pitch-list-panel"
+          aria-label="Collaboration requests"
         >
-          {collaborationViews.map((status) => (
-            <button
-              key={status}
-              type="button"
-              aria-pressed={view === status}
-              onClick={() => setView(status)}
+          <HStack as="header" className="pitch-panel-heading">
+            <Heading level={2}>Partnership pipeline</Heading>
+          </HStack>
+          <HStack
+            className="collaboration-filters"
+            role="group"
+            aria-label="Filter collaborations by status"
+          >
+            {collaborationViews.map((status) => (
+              <button
+                key={status}
+                type="button"
+                aria-pressed={view === status}
+                onClick={() => setView(status)}
+              >
+                {status}
+                <small>
+                  {status === "All" ? data.collabs.length : byStatus(status)}
+                </small>
+              </button>
+            ))}
+          </HStack>
+          {visibleCollaborations.length ? (
+            <VStack as="ul" className="pitch-records">
+              {visibleCollaborations.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className="pitch-record-button pitch-record-button--collab"
+                    aria-pressed={item.id === selectedCollab?.id}
+                    onClick={() => {
+                      setCollabId(item.id);
+                      if (window.matchMedia("(max-width: 65.99rem)").matches)
+                        collabDetail.current?.focus();
+                    }}
+                  >
+                    <Text as="span" weight="bold">
+                      {item.program}
+                    </Text>
+                    <Text size="sm" color="secondary">
+                      {byId(item.partnerId).name} ·{" "}
+                      {item.incoming ? "Incoming" : "Sent"}
+                    </Text>
+                    <Text
+                      as="span"
+                      size="sm"
+                      className="pitch-status"
+                      data-status={item.status}
+                    >
+                      {item.status}
+                    </Text>
+                    <ChevronRight size={17} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </VStack>
+          ) : (
+            <Empty title="No collaborations match this status" />
+          )}
+        </VStack>
+        {selectedCollab && (
+          <VStack
+            as="section"
+            className="workspace-panel pitch-opportunity-detail"
+            gap={4}
+            aria-label="Collaboration details"
+            tabIndex={-1}
+            ref={collabDetail}
+          >
+            <header>
+              <Heading level={2}>{selectedCollab.program}</Heading>
+              <Text color="secondary">
+                {byId(selectedCollab.partnerId).name} ·{" "}
+                {selectedCollab.incoming ? "Incoming inquiry" : "Sent inquiry"}
+              </Text>
+            </header>
+            <HStack
+              gap={2}
+              wrap="wrap"
+              className="pitch-opportunity-detail__facts"
             >
-              {status}
-              <span>
-                {status === "All"
-                  ? data.collabs.length
-                  : data.collabs.filter((item) => item.status === status)
-                      .length}
-              </span>
-            </button>
-          ))}
-        </div>
-        <CollabRows />
-      </section>
+              <Text
+                as="span"
+                size="sm"
+                className="pitch-status"
+                data-status={selectedCollab.status}
+              >
+                {selectedCollab.status}
+              </Text>
+              <Text size="sm">{selectedCollab.scope}</Text>
+            </HStack>
+            <VStack gap={1}>
+              <Heading level={3}>
+                {selectedCollab.status === "Completed"
+                  ? "Collaboration outcome"
+                  : "Introduction"}
+              </Heading>
+              <Text color="secondary">{selectedCollab.message}</Text>
+            </VStack>
+            <VStack gap={1} className="pitch-next-step">
+              <Heading level={3}>Next step</Heading>
+              <Text size="sm" color="secondary">
+                {selectedCollab.status === "Pending Review" &&
+                !selectedCollab.incoming
+                  ? "Follow up in Messages if your partner needs clarification."
+                  : nextSteps[selectedCollab.status]}
+              </Text>
+            </VStack>
+            <HStack gap={2} wrap="wrap" vAlign="end" as="footer">
+              <Selector
+                label="Status"
+                size="sm"
+                value={selectedCollab.status}
+                options={[...collaborationStatuses]}
+                onChange={(value) =>
+                  update(
+                    {
+                      ...data,
+                      collabs: data.collabs.map((item) =>
+                        item.id === selectedCollab.id
+                          ? { ...item, status: value as Collab["status"] }
+                          : item,
+                      ),
+                    },
+                    "Collaboration status updated in the preview.",
+                  )
+                }
+              />
+              {selectedCollab.status === "Completed" ? (
+                <Button
+                  label="See partner reviews"
+                  onClick={() => go("Reviews")}
+                />
+              ) : (
+                <Button
+                  label={
+                    selectedCollab.status === "Accepted"
+                      ? "Open agreements"
+                      : `Message ${byId(selectedCollab.partnerId).name}`
+                  }
+                  variant="primary"
+                  onClick={() => {
+                    if (selectedCollab.status === "Accepted") {
+                      setPreviewDocId(
+                        data.docs.find(
+                          (item) => item.partnerId === selectedCollab.partnerId,
+                        )?.id ?? null,
+                      );
+                      go("Documents");
+                    } else messagePartner(byId(selectedCollab.partnerId));
+                  }}
+                />
+              )}
+            </HStack>
+          </VStack>
+        )}
+      </VStack>
     </>
   );
   const chatIds = [
     ...new Set([
-      "confidently",
       ...data.messages.map((m) => m.partnerId),
       ...data.collabs.map((c) => c.partnerId),
       activeChat,
@@ -908,10 +1190,7 @@ export default function App() {
                 partnerId: activeChat,
                 body,
                 mine: true,
-                time: new Intl.DateTimeFormat(undefined, {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                }).format(new Date()),
+                time: formatMessageTime(),
               },
             ],
           },
@@ -929,6 +1208,7 @@ export default function App() {
     <>
       <PageTitle
         title="Documents"
+        description="Review the scope and commitments behind each campus partnership."
         action={
           <Button
             label="Add document"
@@ -938,52 +1218,136 @@ export default function App() {
           />
         }
       />
-      <div className="workspace-split workspace-split--documents">
-        <section className="workspace-panel" aria-labelledby="agreement-list">
-          <h2 id="agreement-list">Agreements</h2>
-          <div className="workspace-context-list">
-            {data.docs.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={item.id === previewDoc?.id}
-                onClick={() => setPreviewDocId(item.id)}
-              >
-                {item.name}
-                <span>{item.status}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-        <section
-          className="workspace-panel"
-          aria-labelledby="agreement-preview"
+      <VStack xstyle={s.pitchSplit}>
+        <VStack
+          as="section"
+          className="workspace-panel pitch-list-panel"
+          aria-labelledby="agreement-list"
         >
-          <h2 id="agreement-preview">
-            {previewDoc?.name ?? "Document preview"}
-          </h2>
-          {previewDoc ? (
-            <>
-              <p>
-                {byId(previewDoc.partnerId).name} · {previewDoc.date}
-              </p>
-              <pre className="workspace-agreement">{previewDoc.content}</pre>
+          <HStack
+            as="header"
+            className="pitch-panel-heading"
+            vAlign="center"
+            justify="between"
+            gap={2}
+          >
+            <Heading level={2} id="agreement-list">
+              Agreement library
+            </Heading>
+            <Text size="sm" color="secondary">
+              {data.docs.length}{" "}
+              {data.docs.length === 1 ? "document" : "documents"}
+            </Text>
+          </HStack>
+          <VStack as="ul" className="pitch-records">
+            {data.docs.map((item) => (
+              <li key={item.id}>
+                <button
+                  className="pitch-record-button"
+                  type="button"
+                  aria-pressed={item.id === previewDoc?.id}
+                  onClick={() => {
+                    setPreviewDocId(item.id);
+                    if (window.matchMedia("(max-width: 65.99rem)").matches) {
+                      documentPreview.current?.focus();
+                    }
+                  }}
+                >
+                  <Text as="span" weight="bold">
+                    {item.name}
+                  </Text>
+                  <Text size="sm" color="secondary">
+                    {byId(item.partnerId).name} ·{" "}
+                    {item.kind ?? "Workspace document"}
+                  </Text>
+                  <Text
+                    as="span"
+                    size="sm"
+                    className="pitch-status"
+                    data-status={item.status}
+                  >
+                    {item.status}
+                  </Text>
+                  <ChevronRight size={17} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </VStack>
+        </VStack>
+        <VStack
+          as="section"
+          className="workspace-panel pitch-opportunity-detail"
+          gap={4}
+          aria-labelledby="agreement-preview"
+          ref={documentPreview}
+          tabIndex={-1}
+        >
+          <HStack
+            as="header"
+            gap={3}
+            justify="between"
+            vAlign="start"
+            wrap="wrap"
+          >
+            <VStack gap={2}>
+              <Heading level={2} id="agreement-preview">
+                {previewDoc?.name ?? "Document preview"}
+              </Heading>
+              {previewDoc && (
+                <>
+                  <Text color="secondary" size="sm">
+                    {byId(previewDoc.partnerId).name} ·{" "}
+                    {previewDoc.kind ?? "Workspace document"}
+                  </Text>
+                  <HStack gap={2} wrap="wrap" vAlign="center">
+                    <Text
+                      as="span"
+                      size="sm"
+                      className="pitch-status"
+                      data-status={previewDoc.status}
+                    >
+                      {previewDoc.status}
+                    </Text>
+                    <Text color="secondary" size="sm">
+                      Recorded{" "}
+                      {new Intl.DateTimeFormat("en", {
+                        dateStyle: "medium",
+                        timeZone: "UTC",
+                      }).format(new Date(previewDoc.date))}
+                    </Text>
+                  </HStack>
+                </>
+              )}
+            </VStack>
+            {previewDoc && (
               <Button
+                variant="primary"
                 label="Open document"
                 onClick={() => setDoc(previewDoc)}
               />
+            )}
+          </HStack>
+          {previewDoc ? (
+            <>
+              {previewDoc.summary && (
+                <Text className="pitch-agreement-summary">
+                  {previewDoc.summary}
+                </Text>
+              )}
+              <AgreementText doc={previewDoc} />
             </>
           ) : (
             <p>Add a document to see it here.</p>
           )}
-        </section>
-      </div>
+        </VStack>
+      </VStack>
     </>
   );
   const reviews = (
     <>
       <PageTitle
         title="Reviews"
+        description="See what campus teams and company partners learned from working together."
         action={
           <Button
             label="Write a review"
@@ -993,33 +1357,88 @@ export default function App() {
           />
         }
       />
-      <div className="workspace-split">
-        <section className="workspace-panel" aria-labelledby="review-list">
-          <h2 id="review-list">Your reviews</h2>
+      <VStack xstyle={[s.pitchSplit, s.pitchReviewSplit]}>
+        <VStack
+          as="section"
+          className="workspace-panel pitch-list-panel"
+          aria-labelledby="review-list"
+        >
+          <HStack
+            as="header"
+            className="pitch-panel-heading"
+            vAlign="center"
+            justify="between"
+            gap={2}
+            wrap="wrap"
+          >
+            <Heading level={2} id="review-list">
+              Partnership feedback
+            </Heading>
+            <Text size="sm" color="secondary">
+              Sample and local reviews
+            </Text>
+          </HStack>
           {data.reviews.length ? (
-            data.reviews.map((r) => (
-              <VStack key={r.id} xstyle={s.row}>
-                <HStack gap={3} vAlign="center">
-                  <Star size={20} />
-                  <Heading level={2}>{byId(r.partnerId).name}</Heading>
-                  <Text>{r.rating} / 5</Text>
-                </HStack>
-                <Copy>{r.body}</Copy>
-                <Copy small>{r.author} · Saved locally</Copy>
-              </VStack>
-            ))
+            <VStack as="ul" className="pitch-records">
+              {data.reviews.map((r) => (
+                <VStack as="li" key={r.id} gap={3} className="pitch-review">
+                  <HStack justify="between" wrap="wrap" gap={2} vAlign="start">
+                    <VStack gap={0.5}>
+                      <Heading level={3}>{byId(r.partnerId).name}</Heading>
+                      {r.program && (
+                        <Text size="sm" color="secondary">
+                          {r.program}
+                        </Text>
+                      )}
+                    </VStack>
+                    <HStack
+                      gap={1}
+                      vAlign="center"
+                      className="pitch-rating"
+                      aria-label={`${r.rating} out of 5`}
+                    >
+                      <Star size={16} fill="currentColor" aria-hidden="true" />
+                      <Text as="span" weight="bold">
+                        {r.rating} / 5
+                      </Text>
+                    </HStack>
+                  </HStack>
+                  <blockquote className="pitch-quote">
+                    <Text>{r.body}</Text>
+                  </blockquote>
+                  <HStack vAlign="center" gap={2}>
+                    <Avatar name={r.author} size="sm" />
+                    <VStack gap={0.5}>
+                      <Text size="sm" weight="bold">
+                        {r.author}
+                      </Text>
+                      <Text color="secondary" size="sm">
+                        {r.authorRole ?? "Saved locally"}
+                      </Text>
+                    </VStack>
+                  </HStack>
+                </VStack>
+              ))}
+            </VStack>
           ) : (
             <Empty
               title="No reviews yet"
               body="After a collaboration, leave a thoughtful review about communication, expectations, and what you accomplished."
             />
           )}
-        </section>
-        <aside className="workspace-panel" aria-labelledby="partner-ratings">
-          <h2 id="partner-ratings">Partner ratings</h2>
-          <div className="workspace-context-list">
-            {partners
-              .filter((partner) => partner.reviews > 0)
+        </VStack>
+        <VStack
+          as="aside"
+          className="workspace-panel"
+          aria-labelledby="partner-ratings"
+          gap={2}
+        >
+          <Heading level={2} id="partner-ratings">
+            Sample partner ratings
+          </Heading>
+          <VStack className="workspace-context-list">
+            {requestPartners
+              .filter((partner) => partner.type !== ownPartner.type)
               .map((partner) => (
                 <button
                   type="button"
@@ -1030,24 +1449,32 @@ export default function App() {
                   <strong>{partner.rating} / 5</strong>
                 </button>
               ))}
-          </div>
-        </aside>
-      </div>
+          </VStack>
+        </VStack>
+      </VStack>
     </>
   );
   const membership = (
     <>
-      <PageTitle title="Membership" />
-      <div className="membership-plans workspace-split">
-        <TierCarousel tier={tier} onChange={setTier} />
-        <div className="membership-settings-column">
-          <section
-            className="membership-selection workspace-panel"
+      <PageTitle
+        title="Membership"
+        description="Explore free partnership tools and proposed options for company teams."
+      />
+      <Grid gap={5} align="start" xstyle={s.membershipSplit}>
+        <VStack className="membership-tier-column" gap={3}>
+          <TierCarousel tier={tier} onChange={setTier} />
+          <VStack
+            as="section"
+            className="membership-selection"
+            gap={2}
             aria-labelledby="membership-plan-selection"
           >
-            <h2 id="membership-plan-selection">Compare plans</h2>
-            <div
+            <Heading level={2} id="membership-plan-selection">
+              Compare plans
+            </Heading>
+            <HStack
               className="membership-selection__options"
+              gap={1}
               role="group"
               aria-label="Membership tier"
             >
@@ -1061,41 +1488,100 @@ export default function App() {
                   {name}
                 </button>
               ))}
-            </div>
-            {preferredTier && (
-              <p aria-live="polite">Preferred plan: {preferredTier}</p>
-            )}
-            <button
-              type="button"
-              className="membership-selection__save"
-              disabled={preferredTier === tier}
-              onClick={() =>
-                update(
-                  { ...data, preferredTier: tier },
-                  `${tier} saved as your preferred plan.`,
-                )
-              }
-            >
-              Save preference
-            </button>
-            <p>Plan preferences are stored on this device.</p>
-          </section>
-          <section
-            className="workspace-panel"
-            aria-labelledby="membership-workspace-settings"
-          >
-            <h2 id="membership-workspace-settings">Workspace settings</h2>
-            <p>
-              Restore your workspace to its starting state. Your saved changes
-              on this device will be removed.
-            </p>
-            <Button
-              label="Reset workspace"
-              onClick={() => setResetOpen(true)}
-            />
-          </section>
-        </div>
-      </div>
+            </HStack>
+            <HStack gap={2} wrap="wrap" vAlign="center">
+              <Button
+                label="Save preference"
+                size="sm"
+                isDisabled={preferredTier === tier}
+                onClick={() =>
+                  update(
+                    { ...data, preferredTier: tier },
+                    `${tier} saved as your preferred plan.`,
+                  )
+                }
+              />
+              {preferredTier && (
+                <Text as="span" size="sm" aria-live="polite">
+                  Preferred plan: {preferredTier}
+                </Text>
+              )}
+            </HStack>
+            <Text size="sm" color="secondary">
+              Plan preferences are stored on this device.
+            </Text>
+          </VStack>
+        </VStack>
+        <VStack
+          as="section"
+          className="workspace-panel membership-offerings"
+          aria-labelledby="revenue-options"
+        >
+          <Heading level={2} id="revenue-options">
+            Planned company offerings
+          </Heading>
+          <VStack as="ul" gap={3} className="pitch-revenue">
+            {(
+              [
+                [
+                  "Company subscriptions",
+                  Crown,
+                  "Monthly or annual access to advanced partner matching, outreach tools, and engagement analytics.",
+                ],
+                [
+                  "Paid opportunity postings",
+                  Megaphone,
+                  "A one-time posting option for a targeted sponsorship call, hackathon, or campus campaign.",
+                ],
+                [
+                  "Featured listings",
+                  Sparkles,
+                  "Promote a company profile or opportunity to relevant student organizations.",
+                ],
+              ] as const
+            ).map(([title, Icon, description]) => (
+              <HStack as="li" gap={3} vAlign="start" key={title}>
+                <VStack
+                  className="pitch-icon"
+                  hAlign="center"
+                  vAlign="center"
+                  aria-hidden="true"
+                >
+                  <Icon size={19} />
+                </VStack>
+                <VStack gap={1}>
+                  <Heading level={3}>{title}</Heading>
+                  <Text color="secondary">{description}</Text>
+                </VStack>
+              </HStack>
+            ))}
+          </VStack>
+        </VStack>
+      </Grid>
+      <HStack
+        as="section"
+        className="membership-workspace-settings"
+        gap={3}
+        vAlign="center"
+        justify="between"
+        wrap="wrap"
+        aria-labelledby="membership-workspace-settings"
+      >
+        <VStack gap={1}>
+          <Heading level={2} id="membership-workspace-settings">
+            Workspace settings
+          </Heading>
+          <Text size="sm" color="secondary">
+            Restore your workspace to its starting state. Your saved changes on
+            this device will be removed.
+          </Text>
+        </VStack>
+        <Button
+          label="Reset workspace"
+          size="sm"
+          onClick={() => setResetOpen(true)}
+        />
+      </HStack>
     </>
   );
   const profile = (
@@ -1103,6 +1589,8 @@ export default function App() {
       key={page}
       data={data}
       organization={page === "Organization Page"}
+      partnerId={ownPartner.id}
+      company={persona === "company"}
       onSave={(profile) =>
         update(
           { ...data, profile },
@@ -1112,8 +1600,10 @@ export default function App() {
         )
       }
       onNavigate={(destination) => {
-        if (destination === "Discover") clear();
-        go(destination);
+        if (destination === "Discover") {
+          clear();
+          openDiscover("Partners");
+        } else go(destination);
       }}
       onPartner={setDetail}
       onMessage={messagePartner}
@@ -1134,22 +1624,96 @@ export default function App() {
               : page === "Membership"
                 ? membership
                 : profile;
+  const publicPage =
+    page === "Welcome" || page === "Log in" || page === "Sign up";
+  const rolePicker = switchProfileOpen && (
+    <Dialog isOpen onOpenChange={setSwitchProfileOpen} width="38rem">
+      <DialogHeader
+        title={publicPage ? "Choose a demo profile" : "Switch profile"}
+        onOpenChange={setSwitchProfileOpen}
+      />
+      <VStack className="workspace-dialog__body" gap={4}>
+        <Text color="secondary">
+          Explore DiscoverKeys from either side of a campus partnership.
+        </Text>
+        <PersonaOptions
+          active={publicPage ? undefined : persona}
+          onSelect={enterPersona}
+        />
+        {!publicPage && (
+          <HStack>
+            <Button
+              label="Back to introduction"
+              variant="ghost"
+              onClick={() => {
+                setSwitchProfileOpen(false);
+                go("Welcome");
+              }}
+            />
+          </HStack>
+        )}
+      </VStack>
+    </Dialog>
+  );
+  if (page === "Welcome") {
+    return (
+      <VStack ref={appRef} xstyle={s.root}>
+        <PitchLanding
+          onStart={() => setSwitchProfileOpen(true)}
+          onLogin={() => go("Log in")}
+          onSignup={() => go("Sign up")}
+        />
+        {rolePicker}
+      </VStack>
+    );
+  }
+  if (page === "Log in") {
+    return (
+      <VStack ref={appRef} xstyle={s.root}>
+        <LoginPage
+          onBack={() => go("Welcome")}
+          onAlternate={() => go("Sign up")}
+          onDemo={() => setSwitchProfileOpen(true)}
+          onLogin={(email) => {
+            const companyEmail = loadState("company")
+              .state.profile.email.trim()
+              .toLowerCase();
+            enterPersona(
+              email === "cynthia@example.test" || email === companyEmail
+                ? "company"
+                : "student",
+            );
+          }}
+        />
+        {rolePicker}
+      </VStack>
+    );
+  }
   if (page === "Sign up") {
     return (
       <VStack ref={appRef} xstyle={s.root}>
         <SignupPage
-          onBack={() => go("Discover")}
+          onBack={() => go("Welcome")}
+          onAlternate={() => go("Log in")}
+          onDemo={() => setSwitchProfileOpen(true)}
           onSignup={(profile) => {
-            const next = { ...data, profile: { ...data.profile, ...profile } };
-            const error = persist(next);
+            const nextPersona =
+              profile.role === "Company Representative" ? "company" : "student";
+            const existing =
+              persona === nextPersona ? data : loadState(nextPersona).state;
+            const next = {
+              ...existing,
+              profile: { ...existing.profile, ...profile },
+            };
+            const error = persist(next, nextPersona);
             if (error) return error;
-            setStorageError("");
-            setData(next);
-            notify("Workspace profile created.");
+            activatePersona(nextPersona, next, "");
+            notify("Profile created for this preview.");
             go("My Profile");
             return "";
           }}
         />
+        {rolePicker}
       </VStack>
     );
   }
@@ -1204,34 +1768,75 @@ export default function App() {
           onMessage={() => messagePartner(detail)}
           onSave={() => toggleSave(detail.id)}
           onCollaborate={() => {
-            setRequest(detail);
+            setRequest({ partner: detail });
             setDetail(null);
           }}
         />
       )}
+      {postOpen && (
+        <Dialog isOpen onOpenChange={setPostOpen} purpose="form" width="38rem">
+          <DialogHeader
+            title="Post a partnership opportunity"
+            subtitle={data.profile.organization}
+            onOpenChange={setPostOpen}
+          />
+          <OpportunityForm
+            onClose={() => setPostOpen(false)}
+            onSave={(values) => {
+              const post = { ...values, id: uid(), partnerId: ownPartner.id };
+              const next = [post, ...posts];
+              const stored = savePosts(next);
+              setPosts(next);
+              setLastPublishedId(post.id);
+              setOpportunityId(post.id);
+              setPostOpen(false);
+              notify(
+                stored
+                  ? "Opportunity published in this browser."
+                  : "Opportunity is visible in this tab. Your browser could not save it.",
+              );
+            }}
+          />
+        </Dialog>
+      )}
       {request && (
         <RequestForm
-          partner={request}
+          partner={request.partner}
+          opportunity={request.opportunity}
           onClose={() => setRequest(null)}
           onSubmit={(program, scope, message) => {
+            const partnerId = request.partner.id;
+            const id = uid();
+            const createdAt = new Date().toISOString().slice(0, 10);
             update(
               {
                 ...data,
                 collabs: [
                   {
-                    id: uid(),
-                    partnerId: request.id,
+                    id,
+                    partnerId,
                     program,
                     scope,
                     message,
                     status: "Pending Review",
-                    createdAt: new Date().toISOString().slice(0, 10),
+                    createdAt,
                   },
                   ...data.collabs,
+                ],
+                messages: [
+                  ...data.messages,
+                  {
+                    id: uid(),
+                    partnerId,
+                    body: message,
+                    mine: true,
+                    time: formatMessageTime(),
+                  },
                 ],
               },
               "Collaboration request saved locally.",
             );
+            setCollabId(id);
             setRequest(null);
             go("Collaborations");
           }}
@@ -1239,9 +1844,12 @@ export default function App() {
       )}
       {docForm && (
         <DocumentForm
+          defaultPartnerId={persona === "student" ? "apex" : "aud"}
+          partnerOptions={partnerOptions}
           onClose={() => setDocForm(false)}
           onSave={(d) => {
             update({ ...data, docs: [d, ...data.docs] }, "Document saved.");
+            setPreviewDocId(d.id);
             setDocForm(false);
           }}
         />
@@ -1259,7 +1867,10 @@ export default function App() {
             onOpenChange={() => setDoc(null)}
           />
           <VStack className="workspace-dialog__body" gap={4}>
-            <pre className="workspace-agreement">{doc.content}</pre>
+            {doc.summary && (
+              <Text className="pitch-agreement-summary">{doc.summary}</Text>
+            )}
+            <AgreementText doc={doc} />
             <HStack
               className="workspace-dialog__actions workspace-dialog__actions--document"
               gap={3}
@@ -1303,6 +1914,8 @@ export default function App() {
       {reviewForm && (
         <ReviewForm
           data={data}
+          defaultPartnerId={persona === "student" ? "apex" : "aud"}
+          partnerOptions={partnerOptions}
           onClose={() => setReviewForm(false)}
           onSave={(r) => {
             update(
@@ -1313,24 +1926,7 @@ export default function App() {
           }}
         />
       )}
-      {switchProfileOpen && (
-        <AccountForm
-          profileName={data.profile.name}
-          onSignup={() => {
-            setSwitchProfileOpen(false);
-            go("Sign up");
-          }}
-          onClose={() => setSwitchProfileOpen(false)}
-          onEnter={(profile) => {
-            update(
-              { ...data, profile: { ...data.profile, ...profile } },
-              "Workspace profile updated.",
-            );
-            setSwitchProfileOpen(false);
-            go("Dashboard");
-          }}
-        />
-      )}
+      {rolePicker}
       {resetOpen && (
         <Dialog isOpen purpose="form" onOpenChange={setResetOpen}>
           <DialogHeader
@@ -1339,8 +1935,9 @@ export default function App() {
           />
           <VStack className="workspace-dialog__body" gap={4}>
             <Copy>
-              This replaces saved partners, requests, messages, documents,
-              reviews, and profile changes with the starting workspace data.
+              This restores the sample records for{" "}
+              {personas[persona].organization} and removes opportunities posted
+              by this workspace.
             </Copy>
             <HStack
               className="workspace-dialog__actions"
@@ -1356,16 +1953,33 @@ export default function App() {
                 label="Reset workspace"
                 variant="destructive"
                 onClick={() => {
-                  update(structuredClone(seed), "Workspace reset.");
+                  const reset = startingState(persona);
+                  const remainingPosts = posts.filter(
+                    (post) => post.partnerId !== ownPartner.id,
+                  );
+                  const postsSaved = savePosts(remainingPosts);
+                  setPosts(remainingPosts);
+                  update(
+                    reset,
+                    postsSaved
+                      ? "Workspace reset."
+                      : "Workspace reset in this tab. The browser could not save the opportunity changes.",
+                  );
                   setTier("Free");
-                  setActiveChat("confidently");
+                  setActiveChat(
+                    reset.messages.at(-1)?.partnerId ?? "confidently",
+                  );
                   setChatOpen(false);
                   setDrafts({});
                   setResetOpen(false);
                   clear();
                   setDetail(null);
                   setDoc(null);
-                  go("Discover");
+                  setPreviewDocId(null);
+                  setCollabId(null);
+                  setOpportunityId(null);
+                  setType(personas[persona].discover);
+                  openDiscover("Partners");
                 }}
               />
             </HStack>
@@ -1397,15 +2011,17 @@ export default function App() {
 }
 function RequestForm({
   partner,
+  opportunity,
   onClose,
   onSubmit,
 }: {
   partner: Partner;
+  opportunity?: Opportunity;
   onClose: () => void;
   onSubmit: (program: string, scope: string, message: string) => void;
 }) {
-  const [program, setProgram] = useState("");
-  const [scope, setScope] = useState(partner.formats[0]);
+  const [program, setProgram] = useState(opportunity?.title ?? "");
+  const [scope, setScope] = useState(opportunity?.format ?? partner.formats[0]);
   const [message, setMessage] = useState("");
   const [attempt, setAttempt] = useState(false);
   return (
@@ -1442,7 +2058,13 @@ function RequestForm({
           label="Partnership scope"
           value={scope}
           onChange={setScope}
-          options={partner.formats}
+          options={[
+            ...new Set(
+              opportunity
+                ? [opportunity.format, ...partner.formats]
+                : partner.formats,
+            ),
+          ]}
         />
         <TextArea
           label="Your introduction"
@@ -1472,14 +2094,18 @@ function RequestForm({
   );
 }
 function DocumentForm({
+  defaultPartnerId,
+  partnerOptions,
   onClose,
   onSave,
 }: {
+  defaultPartnerId: string;
+  partnerOptions: { label: string; value: string }[];
   onClose: () => void;
   onSave: (d: Doc) => void;
 }) {
   const [name, setName] = useState("");
-  const [partnerId, setPartner] = useState("apex");
+  const [partnerId, setPartner] = useState(defaultPartnerId);
   const [content, setContent] = useState("");
   const [error, setError] = useState(false);
   return (
@@ -1515,7 +2141,7 @@ function DocumentForm({
           label="Partner"
           value={partnerId}
           onChange={setPartner}
-          options={partners.map((p) => ({ value: p.id, label: p.name }))}
+          options={partnerOptions}
         />
         <TextArea
           label="Document text"
@@ -1538,14 +2164,18 @@ function DocumentForm({
 }
 function ReviewForm({
   data,
+  defaultPartnerId,
+  partnerOptions,
   onClose,
   onSave,
 }: {
   data: DemoState;
+  defaultPartnerId: string;
+  partnerOptions: { label: string; value: string }[];
   onClose: () => void;
   onSave: (r: DemoState["reviews"][number]) => void;
 }) {
-  const [partnerId, setPartner] = useState("apex");
+  const [partnerId, setPartner] = useState(defaultPartnerId);
   const [rating, setRating] = useState("5");
   const [body, setBody] = useState("");
   const [error, setError] = useState(false);
@@ -1568,6 +2198,7 @@ function ReviewForm({
             rating: Number(rating),
             body: body.trim(),
             author: data.profile.name,
+            authorRole: data.profile.organization,
           });
         }}
       >
@@ -1575,7 +2206,7 @@ function ReviewForm({
           label="Partner"
           value={partnerId}
           onChange={setPartner}
-          options={partners.map((p) => ({ value: p.id, label: p.name }))}
+          options={partnerOptions}
         />
         <Selector
           label="Rating"
@@ -1609,73 +2240,5 @@ function ReviewForm({
         </HStack>
       </VStack>
     </Dialog>
-  );
-}
-function AccountForm({
-  profileName,
-  onSignup,
-  onClose,
-  onEnter,
-}: {
-  profileName: string;
-  onSignup: () => void;
-  onClose: () => void;
-  onEnter: (p: Partial<DemoState["profile"]>) => void;
-}) {
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState("Student Organization Representative");
-  const initials = profileName
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("");
-  return (
-    <ProfilePopup
-      title="Switch profile"
-      subtitle={profileName}
-      initials={initials}
-      onClose={onClose}
-    >
-      <form
-        className="profile-popup__form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onEnter({
-            ...(email.trim() ? { email: email.trim() } : {}),
-            role,
-          });
-        }}
-      >
-        <label>
-          <span>Email address</span>
-          <input
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </label>
-        <label>
-          <span>Workspace role</span>
-          <select
-            value={role}
-            onChange={(event) => setRole(event.target.value)}
-          >
-            <option>Student Organization Representative</option>
-            <option>Company Representative</option>
-          </select>
-        </label>
-        <p>Your profile is stored on this device.</p>
-        <footer className="profile-popup__footer">
-          <button type="button" onClick={onSignup}>
-            Set up a profile
-          </button>
-          <button type="submit" className="profile-popup__primary">
-            Open workspace
-          </button>
-        </footer>
-      </form>
-    </ProfilePopup>
   );
 }

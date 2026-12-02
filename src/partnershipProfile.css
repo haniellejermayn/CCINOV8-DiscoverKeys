@@ -278,7 +278,7 @@
 }
 
 .partnership-profile--organization .profile-hero {
-  padding-block-start: clamp(3rem, 7vw, 5rem);
+  padding-block-start: clamp(var(--spacing-6), 4vw, var(--spacing-8));
   background: linear-gradient(111deg, #d7edf4 0%, #e5f4f3 66%, #f2f9f8);
   border-radius: var(--radius-container) var(--radius-container) 0 0;
   border: 1px solid #c4dce2;

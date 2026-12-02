@@ -61,6 +61,36 @@ export const s = stylex.create({
   discoverWide: {
     gridTemplateColumns: "clamp(15rem, 19vw, 19rem) minmax(0, 1fr)",
   },
+  pitchHero: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "minmax(0, 1fr)",
+      "@media (min-width: 900px)": "minmax(0, 1fr) minmax(0, 1.04fr)",
+    },
+    alignItems: "center",
+    gap: "clamp(var(--spacing-6), 4vw, 4rem)",
+  },
+  pitchSplit: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "minmax(0, 1fr)",
+      "@media (min-width: 66rem)": "minmax(18rem, 0.9fr) minmax(0, 1.1fr)",
+    },
+    alignItems: "start",
+    gap: "var(--spacing-4)",
+  },
+  pitchReviewSplit: {
+    gridTemplateColumns: {
+      default: null,
+      "@media (min-width: 66rem)": "minmax(0, 1.85fr) minmax(15rem, 1fr)",
+    },
+  },
+  membershipSplit: {
+    gridTemplateColumns: {
+      default: "minmax(0, 1fr)",
+      "@media (min-width: 66rem)": "minmax(0, 1.65fr) minmax(17rem, 1fr)",
+    },
+  },
   partnerGrid: {
     display: "grid",
     gridTemplateColumns: {
@@ -219,25 +249,9 @@ export const s = stylex.create({
     padding: "var(--spacing-4)",
     gap: "var(--spacing-4)",
   },
-  filterMark: {
-    display: "grid",
-    placeItems: "center",
-    width: "2.25rem",
-    height: "2.25rem",
-    flexShrink: 0,
-    borderRadius: "var(--radius-element)",
-    color: "var(--color-text-accent)",
-    backgroundColor: "var(--discoverkeys-header-wash)",
-  },
   filterTitle: {
-    fontSize: "1.125rem",
+    fontSize: "var(--font-size-lg)",
     lineHeight: 1.15,
-    color: "var(--color-text-accent)",
-  },
-  filterVerified: {
-    padding: "var(--spacing-3)",
-    borderRadius: "var(--radius-element)",
-    backgroundColor: "var(--color-background-body)",
   },
   filterGroup: {
     minWidth: 0,
@@ -253,9 +267,9 @@ export const s = stylex.create({
     padding: 0,
     paddingTop: "var(--spacing-3)",
     borderTop: "0.0625rem solid var(--color-border)",
-    fontSize: "0.875rem",
+    fontSize: "var(--font-size-sm)",
     fontWeight: 700,
-    color: "var(--color-text-accent)",
+    color: "var(--color-text-primary)",
   },
   filterOption: {
     minHeight: "2.125rem",
@@ -275,14 +289,9 @@ export const s = stylex.create({
     display: "inline-grid",
     placeItems: "center",
     minWidth: "1.5rem",
-    minHeight: "1.5rem",
     flexShrink: 0,
     fontVariantNumeric: "tabular-nums",
-    fontWeight: 650,
-    color: "var(--color-text-accent)",
-    backgroundColor:
-      "color-mix(in srgb, var(--color-accent) 10%, var(--color-background-surface))",
-    borderRadius: "var(--radius-inner)",
+    color: "var(--color-text-secondary)",
   },
   filterChoice: {
     display: "inline-flex",
@@ -294,10 +303,8 @@ export const s = stylex.create({
       "@media (pointer: coarse)": "2.75rem",
     },
     paddingInline: "var(--spacing-2)",
-    borderRadius: "var(--radius-full)",
-    border: "0.0625rem solid var(--color-border)",
-    fontSize: "0.875rem",
-    fontWeight: 600,
+    borderRadius: "var(--radius-element)",
+    fontSize: "var(--font-size-sm)",
     cursor: "pointer",
     color: "var(--color-text-secondary)",
     backgroundColor: {
@@ -313,15 +320,18 @@ export const s = stylex.create({
       default: "140ms",
       "@media (prefers-reduced-motion: reduce)": "0ms",
     },
-    transitionProperty: "background-color, border-color",
+    transitionProperty: "background-color, box-shadow",
   },
   filterChoiceSelected: {
     color: "var(--color-text-accent)",
-    borderColor: "var(--color-accent)",
+    boxShadow: "inset 0 0 0 0.0625rem var(--color-accent)",
     backgroundColor: {
       default: "var(--discoverkeys-teal-wash)",
       ":hover": "var(--discoverkeys-teal-wash)",
     },
+  },
+  filterChoiceInactiveIcon: {
+    visibility: "hidden",
   },
   filterReachChoice: {
     minHeight: "2.75rem",

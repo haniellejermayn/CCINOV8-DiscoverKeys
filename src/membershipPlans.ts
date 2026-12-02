@@ -17,10 +17,10 @@ export const membershipPlans = {
   Pro: {
     price: "Pricing pending",
     audience:
-      "For partnership leads who recruit sponsors or campus partners throughout the year.",
+      "A proposed subscription for companies that run campus partnerships throughout the year.",
     includes: "Everything in Free, plus planned tools",
     features: [
-      "Featured partnership opportunities",
+      "Advanced partner matching and discovery",
       "Profile views and inquiry analytics",
       "Reusable outreach and sponsorship templates",
     ],
@@ -28,7 +28,7 @@ export const membershipPlans = {
   Team: {
     price: "Pricing pending",
     audience:
-      "For committees and company teams that manage partnerships together.",
+      "A proposed subscription for company teams coordinating several campus campaigns.",
     includes: "Everything in Pro, plus planned tools",
     features: [
       "Shared inbox and collaboration pipeline",
