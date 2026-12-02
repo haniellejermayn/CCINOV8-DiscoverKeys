@@ -13,7 +13,7 @@ export const workspaceTheme = defineTheme({
     "--radius-container": "0.875rem",
   },
   localTokens: {
-    "--discoverkeys-header-wash": "#eae5f8",
+    "--discoverkeys-header-wash": "#e2effa",
     "--discoverkeys-teal-wash": "#e7f4f3",
     "--discoverkeys-amber-wash": "#fff5dc",
     "--discoverkeys-amber-ink": "#78511a",
