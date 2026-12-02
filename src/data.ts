@@ -285,6 +285,7 @@ export type Doc = {
 export type Review = {
   id: string;
   partnerId: string;
+  collaborationId?: string;
   rating: number;
   body: string;
   author: string;
@@ -523,6 +524,14 @@ const companySeed: DemoState = {
 
 export function startingState(persona: Persona) {
   return structuredClone(persona === "company" ? companySeed : seed);
+}
+
+export function sampleReceivedReviews(persona: Persona) {
+  const partnerReviews =
+    persona === "student" ? companySeed.reviews : seed.reviews;
+  return partnerReviews.filter(
+    ({ partnerId }) => partnerId === personas[persona].partnerId,
+  );
 }
 
 const KEY = "discoverkeys-demo-v1";

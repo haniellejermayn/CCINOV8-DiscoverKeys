@@ -616,6 +616,63 @@
   color: var(--color-text-accent);
 }
 
+.review-project {
+  padding-block-end: var(--spacing-3);
+  border-block-end: 0.0625rem solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.review-stars {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.review-stars legend {
+  margin-block-end: var(--spacing-1);
+  padding: 0;
+  font-weight: 600;
+}
+
+.review-stars__option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--radius-element);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.review-stars__option input {
+  position: absolute;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.review-stars__option:is(:hover, :has(:focus-visible)) {
+  background: var(--discoverkeys-teal-wash);
+}
+
+.review-stars__option:has(:focus-visible) {
+  outline: 0.125rem solid var(--focus-outline-color);
+  outline-offset: -0.125rem;
+}
+
+.review-stars__option[data-filled="true"] svg {
+  color: var(--color-text-accent);
+  fill: currentColor;
+}
+
+.review-stars__error {
+  color: var(--color-text-error);
+}
+
 .pitch-portfolio__records {
   margin: 0;
   padding: 0;
