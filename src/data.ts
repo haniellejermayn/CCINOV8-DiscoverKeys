@@ -37,7 +37,8 @@ export const partners: Partner[] = [
     name: "Apex Cloud Solutions",
     type: "Company",
     industry: "Technology & Software",
-    description: "Hackathon 2026 Title Sponsor",
+    description:
+      "A cloud infrastructure company that supports campus builders with credits, mentors, and hands-on engineering workshops.",
     formats: ["Silver Tier Package", "Keynote Speaker"],
     rating: 4.9,
     reviews: 0,
@@ -49,7 +50,8 @@ export const partners: Partner[] = [
     name: "WenFry’s",
     type: "Company",
     industry: "Food & Beverage",
-    description: "Finals Week Break Station",
+    description:
+      "A local food brand that supplies snack stations and product sampling for campus events.",
     formats: ["In-Kind Products", "Product Sampling"],
     rating: 4.9,
     reviews: 0,
@@ -61,7 +63,8 @@ export const partners: Partner[] = [
     name: "Saige Systems",
     type: "Company",
     industry: "Technology & Software",
-    description: "Tech Talks Summit 2026",
+    description:
+      "A software consultancy that brings engineers and practical technical talks to student communities.",
     formats: ["Bronze Tier Package", "2 Keynote Speakers"],
     rating: 4.9,
     reviews: 0,
@@ -73,7 +76,8 @@ export const partners: Partner[] = [
     name: "Confidently U Inc.",
     type: "Company",
     industry: "Media & Creatives",
-    description: "Connect with Bianca Rice about your next collaboration.",
+    description:
+      "A creative communications team that partners with student media groups on workshops and campus campaigns.",
     formats: ["Workshops", "Tier Sponsorships"],
     rating: 4.9,
     reviews: 0,
@@ -142,6 +146,115 @@ export const partners: Partner[] = [
     demoStudentReach: 340,
   },
 ];
+
+const studentCouncil: Partner = {
+  id: "aud",
+  name: "AUD Student Council",
+  type: "Student organization",
+  industry: "Technology & Software",
+  description:
+    "The student-led AUD council connects campus programs with industry mentors and event partners.",
+  formats: ["Hackathon Title", "Tier Sponsorships", "Workshops"],
+  rating: 4.9,
+  reviews: 12,
+  verified: true,
+  initials: "AUD",
+  demoStudentReach: 4200,
+};
+
+export const requestPartners = [...partners, studentCouncil];
+
+export const personas = {
+  student: {
+    partnerId: "aud",
+    label: "Student organization",
+    name: "Claudia Alves",
+    organization: "AUD Student Council",
+    discover: "Companies",
+  },
+  company: {
+    partnerId: "apex",
+    label: "Company",
+    name: "Cynthia Ethans",
+    organization: "Apex Cloud Solutions",
+    discover: "Student organizations",
+  },
+} as const;
+export type Persona = keyof typeof personas;
+
+export type Opportunity = {
+  id: string;
+  partnerId: string;
+  title: string;
+  format: string;
+  timing: string;
+  audience: string;
+  description: string;
+};
+
+export const opportunitySamples: Opportunity[] = [
+  {
+    id: "hackathon",
+    partnerId: "aud",
+    title: "Campus Buildathon · Title sponsor",
+    format: "Hackathon Title",
+    timing: "February 2027",
+    audience: "180 student builders · AUD Innovation Hall",
+    description:
+      "Help student teams build and pitch prototypes in a two-day campus hackathon. We’re looking for cloud credits, two technical mentors, and a sponsor representative for the final judging panel.",
+  },
+  {
+    id: "cloud-lab",
+    partnerId: "apex",
+    title: "Cloud Launch Lab",
+    format: "Workshops",
+    timing: "March 2027",
+    audience: "40–60 computing and design students",
+    description:
+      "Apex is seeking a student society to co-host a hands-on deployment workshop. We’ll supply two engineers, starter cloud credits, and a reusable lab for first-time builders.",
+  },
+  {
+    id: "green",
+    partnerId: "greensteps",
+    title: "Refill Week · Campus partner call",
+    format: "In-Kind Products",
+    timing: "April 2027",
+    audience: "1,100 students · Three campus venues",
+    description:
+      "Help us make refill stations visible during Earth Month. We’re looking for reusable bottles, signage support, and a partner interested in sharing the campaign’s waste-reduction results.",
+  },
+  {
+    id: "media",
+    partnerId: "confidently",
+    title: "Campus Storytelling Studio",
+    format: "Workshops",
+    timing: "March 2027",
+    audience: "30 student photographers and editors",
+    description:
+      "Co-produce a practical storytelling session with a student media team. Confidently U will provide a producer and an editorial brief, while the student team leads a campus photo essay.",
+  },
+];
+
+const POST_KEY = "discoverkeys-demo-posts";
+
+export function loadPosts(): Opportunity[] {
+  try {
+    const posts = JSON.parse(localStorage.getItem(POST_KEY) ?? "[]");
+    return Array.isArray(posts) ? posts : [];
+  } catch {
+    return [];
+  }
+}
+
+export function savePosts(posts: Opportunity[]): boolean {
+  try {
+    localStorage.setItem(POST_KEY, JSON.stringify(posts));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export type Collab = {
   id: string;
   partnerId: string;
@@ -150,6 +263,7 @@ export type Collab = {
   status: "Pending Review" | "Under Partner Review" | "Accepted" | "Completed";
   message: string;
   createdAt: string;
+  incoming?: boolean;
 };
 export type Message = {
   id: string;
@@ -165,6 +279,8 @@ export type Doc = {
   status: "In review" | "Signed" | "Draft";
   date: string;
   content: string;
+  kind?: string;
+  summary?: string;
 };
 export type Review = {
   id: string;
@@ -172,6 +288,8 @@ export type Review = {
   rating: number;
   body: string;
   author: string;
+  program?: string;
+  authorRole?: string;
 };
 export type DemoState = {
   version: 1;
@@ -194,6 +312,24 @@ export type DemoState = {
 };
 const legacyAgreementContent =
   "Illustrative local demo document.\n\nSubmit Signed MOA to Apex Cloud\nHackathon 2026 contractual sponsorship\nDue Nov. 20, 2026\n\nReplace this sample with your approved agreement before real use.";
+const initialAgreementContent =
+  "Hackathon 2026 contractual sponsorship\n\nNext step: submit the signed MOA to Apex Cloud Solutions.\nDue: November 20, 2026.";
+
+const hackathonAgreement = {
+  id: "d1",
+  name: "Campus Buildathon — MOA",
+  partnerId: "apex",
+  status: "In review",
+  date: "2026-11-20",
+  kind: "Memorandum of agreement",
+  summary:
+    "Silver-tier sponsorship, cloud credits, and campus mentoring for an on-campus build weekend.",
+  content: [
+    "01. Purpose\nAUD Student Council and Apex Cloud Solutions will support the February Campus Buildathon, a two-day event for up to 180 student builders.",
+    "02. Partner commitments\nApex will provide cloud credits for up to 30 teams, two technical mentors, and a keynote speaker. The council will manage registration, venue operations, and sponsor recognition in the event program.",
+    "03. Follow-up\nWithin two weeks of the event, the council will share attendance, project submissions, and lessons from the mentoring sessions. The final agreement is pending review by both demo parties.",
+  ].join("\n\n"),
+} satisfies Doc;
 
 export const seed: DemoState = {
   version: 1,
@@ -202,10 +338,11 @@ export const seed: DemoState = {
     {
       id: "c1",
       partnerId: "apex",
-      program: "Hackathon 2026 Title Sponsor",
+      program: "Campus Buildathon · Title sponsor",
       scope: "Silver Tier Package · Keynote Speaker",
       status: "Pending Review",
-      message: "Hackathon 2026 contractual sponsorship",
+      message:
+        "We’re looking for cloud credits and a keynote mentor for our student hackathon. Could Apex confirm the Silver package and the support available to up to 30 teams?",
       createdAt: "2026-11-18",
     },
     {
@@ -214,7 +351,9 @@ export const seed: DemoState = {
       program: "Finals Week Break Station",
       scope: "In-Kind (Php 5000 value) · Product Sampling",
       status: "Accepted",
-      message: "Finals week partnership",
+      message:
+        "Thanks for offering the snack station. We’ve reserved the student commons for two afternoon sessions and can share the delivery map with your team.",
+      incoming: true,
       createdAt: "2026-11-16",
     },
     {
@@ -223,45 +362,197 @@ export const seed: DemoState = {
       program: "Tech Talks Summit 2026",
       scope: "Bronze Tier Package · 2 Keynote Speakers",
       status: "Under Partner Review",
-      message: "Tech Talks partnership",
+      message:
+        "We’d like two engineers to speak about building a first production app. Our student committee can share a draft agenda and audience profile this week.",
       createdAt: "2026-11-15",
+    },
+    {
+      id: "c4",
+      partnerId: "apex",
+      program: "Cloud Foundations Day",
+      scope: "Workshops",
+      status: "Completed",
+      message:
+        "The campus lab brought 58 students together for their first guided cloud deployment.",
+      createdAt: "2026-10-16",
     },
   ],
   messages: [
     {
       id: "m1",
       partnerId: "confidently",
-      body: "We reviewed your proposal…",
+      body: "We reviewed your workshop proposal. Could you share the expected group size so we can plan the hands-on activity?",
       mine: false,
       time: "18m ago",
     },
   ],
   docs: [
+    hackathonAgreement,
     {
-      id: "d1",
-      name: "Hackathon 2026 — MOA",
-      partnerId: "apex",
-      status: "In review",
-      date: "2026-11-20",
+      id: "d2",
+      name: "Finals Week Break Station — Agreement",
+      partnerId: "wenfrys",
+      status: "Signed",
+      date: "2026-11-18",
+      kind: "In-kind sponsorship",
+      summary:
+        "Two campus snack stations with product sampling and allergen signage.",
       content:
-        "Hackathon 2026 contractual sponsorship\n\nNext step: submit the signed MOA to Apex Cloud Solutions.\nDue: November 20, 2026.",
+        "01. Contribution\nWenFry’s will provide up to PHP 5,000 in snacks and staff two afternoon sampling sessions at the student commons.\n\n02. Campus logistics\nAUD Student Council will provide tables, water, student volunteers, and clean-up. WenFry’s will supply ingredient and allergen information for display.\n\n03. Follow-up\nThe council will share a short attendance and feedback recap with the partner.",
+    },
+    {
+      id: "d3",
+      name: "Tech Talks Summit — Speaker brief",
+      partnerId: "saige",
+      status: "Draft",
+      date: "2026-11-16",
+      kind: "Speaker brief",
+      summary: "Draft talk outline and run of show for two industry speakers.",
+      content:
+        "01. Session format\nTwo 25-minute talks will introduce practical software development to early-year computing students. A moderated Q&A will close the session.\n\n02. Materials\nSpeakers will share titles, short biographies, and slides with the student committee before the schedule is confirmed.",
     },
   ],
-  reviews: [],
+  reviews: [
+    {
+      id: "r1",
+      partnerId: "apex",
+      rating: 5,
+      author: "Claudia Alves",
+      authorRole: "AUD Student Council",
+      program: "Cloud Foundations Day",
+      body: "Apex’s mentors stayed through the final lab and helped teams debug their first deployments. We had 58 students take part, and the starter materials made it easy for our volunteers to run the session.",
+    },
+    {
+      id: "r2",
+      partnerId: "wenfrys",
+      rating: 5,
+      author: "Mara Santos",
+      authorRole: "AUD events committee",
+      program: "Finals Week Break Station",
+      body: "The team arrived early, labelled allergens clearly, and stayed flexible when we moved the second station indoors. The handoff was easy for our volunteers.",
+    },
+    {
+      id: "r3",
+      partnerId: "saige",
+      rating: 4,
+      author: "Liam Cruz",
+      authorRole: "AUD technology committee",
+      program: "Career Tech Roundtable",
+      body: "The engineers made the discussion practical with examples students could use. Getting the speaker notes a few days earlier would make our next event easier to prepare.",
+    },
+  ],
   profile: {
     name: "Claudia Alves",
     role: "Director of Corporate Partnerships",
     organization: "AUD Student Council",
     email: "",
-    bio: "",
-    organizationBio: "",
+    bio: "I coordinate sponsorships and industry partnerships for student-led campus programs, from technical workshops to multi-day hackathons.",
+    organizationBio: studentCouncil.description,
+    partnershipGoals:
+      "Connect students with industry mentors and practical projects. We’re currently looking for a title sponsor for Campus Buildathon.",
+    partnershipFormats: studentCouncil.formats,
   },
 };
+
+const companySeed: DemoState = {
+  version: 1,
+  saved: [],
+  profile: {
+    name: personas.company.name,
+    role: "Marketing Representative",
+    organization: personas.company.organization,
+    email: "",
+    bio: "I develop campus partnerships that help early-career builders learn cloud engineering through hands-on work.",
+    organizationBio: partners[0].description,
+    partnershipGoals:
+      "Reach student builders through practical learning and sponsor events where our engineers can mentor teams.",
+    partnershipFormats: ["Workshops", "Keynote Speaker", "Tier Sponsorships"],
+  },
+  collabs: [
+    { ...seed.collabs[0], partnerId: "aud", incoming: true },
+    {
+      id: "ac2",
+      partnerId: "bytebuilders",
+      program: "Cloud Launch Lab",
+      scope: "Workshops",
+      status: "Under Partner Review",
+      message:
+        "We can bring two cloud engineers and starter credits if ByteBuilders can host a 50-student lab.",
+      createdAt: "2026-11-19",
+    },
+    { ...seed.collabs[3], partnerId: "aud" },
+  ],
+  messages: [
+    {
+      id: "am1",
+      partnerId: "bytebuilders",
+      body: "We can host a 50-person lab in the computing studio. We’ll share the dates our committee is considering.",
+      mine: false,
+      time: "Yesterday",
+    },
+    {
+      id: "am2",
+      partnerId: "aud",
+      body: "Thanks, Cynthia. We can handle volunteer mentors and reserve the innovation hall. Could Apex confirm the credit allocation for the student teams?",
+      mine: false,
+      time: "Today",
+    },
+  ],
+  docs: [{ ...hackathonAgreement, partnerId: "aud" }],
+  reviews: [
+    {
+      id: "ar1",
+      partnerId: "aud",
+      rating: 5,
+      author: "Cynthia Ethans",
+      authorRole: "Apex Cloud Solutions",
+      program: "Cloud Foundations Day",
+      body: "The council brought 58 students and kept the workshop moving with prepared volunteers. They sent a useful recap with attendance and follow-up questions the next week.",
+    },
+    {
+      id: "ar2",
+      partnerId: "bytebuilders",
+      rating: 5,
+      author: "Noah Reyes",
+      authorRole: "Apex campus engineering team",
+      program: "Student Cloud Clinic",
+      body: "ByteBuilders paired beginners with club mentors, which gave our engineers time to help teams through the trickier deployment steps.",
+    },
+  ],
+};
+
+export function startingState(persona: Persona) {
+  return structuredClone(persona === "company" ? companySeed : seed);
+}
+
 const KEY = "discoverkeys-demo-v1";
-export function loadState(): { state: DemoState; error: string } {
+export function currentPersona(): Persona {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return { state: structuredClone(seed), error: "" };
+    return localStorage.getItem(`${KEY}-persona`) === "company"
+      ? "company"
+      : "student";
+  } catch {
+    return "student";
+  }
+}
+
+export function rememberPersona(persona: Persona) {
+  try {
+    localStorage.setItem(`${KEY}-persona`, persona);
+  } catch {
+    // The role can still change for the current session.
+  }
+}
+
+export function loadState(persona: Persona): {
+  state: DemoState;
+  error: string;
+} {
+  try {
+    const raw = localStorage.getItem(
+      persona === "student" ? KEY : `${KEY}-company`,
+    );
+    if (!raw) return { state: startingState(persona), error: "" };
     const d = JSON.parse(raw);
     if (
       d.version !== 1 ||
@@ -274,29 +565,33 @@ export function loadState(): { state: DemoState; error: string } {
       typeof d.profile.name !== "string"
     )
       throw Error();
-    const initialAgreement = seed.docs[0];
+    const initialAgreement = startingState(persona).docs[0];
     const state: DemoState = d;
     state.profile.organizationBio ??= state.profile.bio;
     state.docs = state.docs.map((doc) =>
-      doc?.id === initialAgreement.id && doc.content === legacyAgreementContent
-        ? { ...doc, content: initialAgreement.content }
+      doc?.id === initialAgreement.id &&
+      [legacyAgreementContent, initialAgreementContent].includes(doc.content)
+        ? { ...initialAgreement, status: doc.status }
         : doc,
     );
     return { state, error: "" };
   } catch {
     return {
-      state: structuredClone(seed),
+      state: startingState(persona),
       error:
         "Saved changes could not be opened. The workspace has loaded its starting data.",
     };
   }
 }
-export function persist(state: DemoState): string {
+export function persist(state: DemoState, persona: Persona): string {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(
+      persona === "student" ? KEY : `${KEY}-company`,
+      JSON.stringify(state),
+    );
     return "";
   } catch {
     return "Your browser could not save this change. Keep this tab open or allow local storage.";
   }
 }
-export const byId = (id: string) => partners.find((p) => p.id === id)!;
+export const byId = (id: string) => requestPartners.find((p) => p.id === id)!;

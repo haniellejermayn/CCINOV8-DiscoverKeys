@@ -16,11 +16,11 @@ Student organization representatives and company representatives seeking and man
 
 ## Product Purpose
 
-Discover potential partners and manage collaboration inquiries, communications, documents and reviews in one workspace.
+Show how a student organization and a company find each other through specific partnership opportunities, evaluate prior work, and follow an inquiry through communication, agreements, and feedback.
 
 ## Operating Context
 
-This first build is a working demo using the Canva sample data. Changes persist locally in the browser. It does not use real accounts or a shared backend.
+This high-fidelity browser prototype supports a short CCINOV8 startup pitch. The student organization and company workspaces use predefined scenarios, sample content, and browser-local state.
 
 ## Capabilities and Constraints
 

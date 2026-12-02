@@ -7,6 +7,8 @@ import {
   X,
 } from "lucide-react";
 import type { Partner } from "./data";
+import { PortfolioEvidence } from "./PortfolioEvidence";
+import { VStack } from "@astryxdesign/core/Layout";
 import "./profilePopup.css";
 
 export function ProfilePopup({
@@ -15,6 +17,7 @@ export function ProfilePopup({
   initials,
   badge,
   actions,
+  footer,
   children,
   onClose,
   closeLabel = "Close profile popup",
@@ -24,6 +27,7 @@ export function ProfilePopup({
   initials: string;
   badge?: ReactNode;
   actions?: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
   onClose: () => void;
   closeLabel?: string;
@@ -56,34 +60,39 @@ export function ProfilePopup({
           onClose();
       }}
     >
-      <div className="profile-popup__frame">
-        <div className="profile-popup__cover">
-          <button
-            type="button"
-            className="profile-popup__close"
-            aria-label={closeLabel}
-            onClick={onClose}
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
-        </div>
-        <div className="profile-popup__body">
-          <div className="profile-popup__toolbar">
-            <span className="profile-popup__avatar" aria-hidden="true">
-              {initials}
-            </span>
-            {actions && <div className="profile-popup__actions">{actions}</div>}
+      <VStack className="profile-popup__frame">
+        <VStack className="profile-popup__scroll">
+          <div className="profile-popup__cover">
+            <button
+              type="button"
+              className="profile-popup__close"
+              aria-label={closeLabel}
+              onClick={onClose}
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
           </div>
-          <header className="profile-popup__identity">
-            <div>
-              <h2 id={titleId}>{title}</h2>
-              {badge}
+          <div className="profile-popup__body">
+            <div className="profile-popup__toolbar">
+              <span className="profile-popup__avatar" aria-hidden="true">
+                {initials}
+              </span>
+              {actions && (
+                <div className="profile-popup__actions">{actions}</div>
+              )}
             </div>
-            <p>{subtitle}</p>
-          </header>
-          {children}
-        </div>
-      </div>
+            <header className="profile-popup__identity">
+              <div>
+                <h2 id={titleId}>{title}</h2>
+                {badge}
+              </div>
+              <p>{subtitle}</p>
+            </header>
+            {children}
+          </div>
+        </VStack>
+        {footer && <footer className="profile-popup__footer">{footer}</footer>}
+      </VStack>
     </dialog>
   );
 }
@@ -132,6 +141,15 @@ export function PartnerProfilePopup({
           </button>
         </>
       }
+      footer={
+        <button
+          type="button"
+          className="profile-popup__primary"
+          onClick={onCollaborate}
+        >
+          <Handshake size={18} aria-hidden="true" /> Start a collaboration
+        </button>
+      }
     >
       <dl className="profile-popup__facts">
         <div>
@@ -143,7 +161,7 @@ export function PartnerProfilePopup({
           <dd>
             {partner.reviews
               ? `${partner.rating} / 5 · ${partner.reviews} reviews`
-              : "No reviews yet"}
+              : `${partner.rating} / 5 · Sample score`}
           </dd>
         </div>
         {partner.demoStudentReach !== undefined && (
@@ -159,23 +177,18 @@ export function PartnerProfilePopup({
           <p>{partner.description}</p>
         </section>
         <section>
-          <h3>Partnership opportunities</h3>
+          <h3>Partnership interests</h3>
           <ul className="profile-popup__opportunities" role="list">
             {partner.formats.map((format) => (
               <li key={format}>{format}</li>
             ))}
           </ul>
         </section>
+        <section>
+          <h3>Partnership portfolio</h3>
+          <PortfolioEvidence partnerId={partner.id} />
+        </section>
       </div>
-      <footer className="profile-popup__footer">
-        <button
-          type="button"
-          className="profile-popup__primary"
-          onClick={onCollaborate}
-        >
-          <Handshake size={18} aria-hidden="true" /> Start a collaboration
-        </button>
-      </footer>
     </ProfilePopup>
   );
 }

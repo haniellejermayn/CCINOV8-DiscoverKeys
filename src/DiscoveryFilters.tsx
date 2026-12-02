@@ -68,7 +68,7 @@ export function DiscoveryFilters({
 
   return (
     <VStack xstyle={s.filterPanel}>
-      <HStack gap={2} vAlign="center" justify={onDone ? "end" : "between"}>
+      <HStack gap={1} vAlign="center" justify={onDone ? "end" : "between"}>
         {!onDone && (
           <HStack gap={2} vAlign="center">
             <VStack xstyle={s.filterMark} aria-hidden="true">
@@ -86,6 +86,7 @@ export function DiscoveryFilters({
           label="Reset"
           variant="ghost"
           size="sm"
+          className="pitch-filter-reset"
           isDisabled={!hasSelection}
           onClick={() => onChange(emptyFilters)}
         />

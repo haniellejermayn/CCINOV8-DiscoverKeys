@@ -61,6 +61,38 @@ export const s = stylex.create({
   discoverWide: {
     gridTemplateColumns: "clamp(15rem, 19vw, 19rem) minmax(0, 1fr)",
   },
+  pitchHero: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "minmax(0, 1fr)",
+      "@media (min-width: 900px)": "minmax(0, 1fr) minmax(0, 1.04fr)",
+    },
+    alignItems: "center",
+    gap: "clamp(var(--spacing-6), 4vw, 4rem)",
+  },
+  pitchSplit: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "minmax(0, 1fr)",
+      "@media (min-width: 66rem)": "minmax(18rem, 0.9fr) minmax(0, 1.1fr)",
+    },
+    alignItems: "start",
+    gap: "var(--spacing-4)",
+  },
+  pitchReviewSplit: {
+    gridTemplateColumns: {
+      default: null,
+      "@media (min-width: 66rem)": "minmax(0, 1.85fr) minmax(15rem, 1fr)",
+    },
+  },
+  pitchRevenue: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "minmax(0, 1fr)",
+      "@media (min-width: 66rem)": "repeat(3, minmax(0, 1fr))",
+    },
+    gap: "var(--spacing-4)",
+  },
   partnerGrid: {
     display: "grid",
     gridTemplateColumns: {

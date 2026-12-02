@@ -72,8 +72,8 @@
   max-inline-size: 65ch;
   margin: var(--spacing-4) 0;
   padding: var(--spacing-4);
-  background: #f0f6fb;
-  color: #1e3b51;
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
   border-radius: var(--radius-element);
 }
 
@@ -218,5 +218,308 @@
 @media (min-width: 66rem) {
   .dashboard-metrics {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.pitch-landing {
+  --pitch-inset: clamp(var(--spacing-5), 6vw, 6rem);
+  min-block-size: 100%;
+  padding: var(--spacing-5) var(--pitch-inset) var(--spacing-8);
+  background-color: var(--color-background-surface);
+}
+
+.pitch-landing__header {
+  padding-block-end: var(--spacing-5);
+  border-block-end: 0.0625rem solid var(--color-border);
+}
+
+.pitch-landing__header,
+.pitch-landing__hero {
+  inline-size: min(100%, 82rem);
+  margin-inline: auto;
+}
+
+.pitch-landing__header img {
+  inline-size: clamp(9rem, 16vw, 14rem);
+  block-size: auto;
+}
+
+.pitch-landing .pitch-landing__hero {
+  margin-block: auto;
+}
+
+.pitch-landing__copy {
+  max-inline-size: 36rem;
+}
+
+.pitch-landing__copy p {
+  max-inline-size: 44ch;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.55;
+}
+
+.pitch-landing__copy .pitch-landing__heading {
+  font-size: clamp(2.35rem, 4.15vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.038em;
+  line-height: 1.08;
+}
+
+.pitch-landing__heading strong {
+  display: block;
+  color: var(--color-text-accent);
+  font-weight: inherit;
+}
+
+.pitch-landing__media {
+  margin: 0;
+  padding: var(--spacing-4);
+  background: var(--discoverkeys-teal-wash);
+  border-radius: var(--radius-page, var(--radius-container));
+}
+
+.pitch-landing__photo {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+  object-position: center 48%;
+  border-radius: var(--radius-container);
+}
+
+.pitch-personas,
+.pitch-records,
+.pitch-revenue {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pitch-personas > li {
+  padding: var(--spacing-3) 0;
+  border-block-start: 0.0625rem solid var(--color-border);
+}
+
+.pitch-personas__name,
+.pitch-welcome-copy,
+.pitch-toolbar__search {
+  flex: 1 1 13rem;
+  min-inline-size: 0;
+}
+
+.pitch-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  flex: none;
+  border-radius: var(--radius-element);
+  color: var(--color-text-accent);
+  background: var(--discoverkeys-teal-wash);
+}
+
+.pitch-discover-nav.collaboration-filters {
+  padding-block-end: 0;
+}
+
+.pitch-discover-nav.collaboration-filters button {
+  min-block-size: 2.25rem;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  font-weight: 600;
+}
+
+.pitch-discover-nav.collaboration-filters button[aria-pressed="true"] {
+  border-block-end: 0.125rem solid var(--color-accent);
+}
+
+.pitch-filter-reset {
+  flex-shrink: 0;
+}
+
+.pitch-toolbar {
+  padding: var(--spacing-3);
+}
+
+.pitch-list-panel.workspace-panel {
+  padding: 0;
+}
+
+.pitch-panel-heading {
+  padding: var(--spacing-4) var(--spacing-5);
+}
+
+.pitch-panel-heading h2,
+.pitch-opportunity-detail h2,
+.pitch-opportunity-detail h3,
+.pitch-review h3,
+.pitch-revenue h3 {
+  margin: 0;
+}
+
+.pitch-list-panel .collaboration-filters {
+  padding: 0 var(--spacing-3) var(--spacing-3);
+  border: 0;
+}
+
+.pitch-list-panel .collaboration-filters button {
+  justify-content: center;
+  min-block-size: 2.25rem;
+  padding-inline: var(--spacing-2);
+  font-size: 0.875rem;
+}
+
+.pitch-list-panel .pitch-records > li {
+  border-block-start: 0.0625rem solid var(--color-border);
+}
+
+.pitch-record-button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  gap: var(--spacing-1) var(--spacing-2);
+  inline-size: 100%;
+  padding: var(--spacing-3) var(--spacing-5);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.pitch-record-button > :not(svg) {
+  grid-column: 1;
+  max-inline-size: 100%;
+}
+
+.pitch-record-button > svg {
+  grid-area: 1 / 2 / span 3;
+  color: var(--color-text-accent);
+}
+
+.pitch-records li:last-child .pitch-record-button {
+  border-end-start-radius: var(--radius-container);
+  border-end-end-radius: var(--radius-container);
+}
+
+.pitch-record-button:is(:hover, [aria-pressed="true"]) {
+  background: var(--discoverkeys-teal-wash);
+}
+
+.pitch-record-button:focus-visible,
+.pitch-opportunity-detail:focus-visible {
+  outline: 0.125rem solid var(--focus-outline-color);
+  outline-offset: -0.125rem;
+}
+
+.pitch-opportunity-detail header h2 {
+  margin-block-end: var(--spacing-1);
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  text-wrap: balance;
+}
+
+.pitch-opportunity-detail h3,
+.pitch-review h3,
+.pitch-revenue h3 {
+  font-size: 1rem;
+}
+
+.pitch-opportunity-detail__facts {
+  padding: var(--spacing-3) 0;
+  border-block: 0.0625rem solid var(--color-border);
+}
+
+.pitch-opportunity-detail__facts svg,
+.pitch-quote > svg {
+  flex: none;
+  color: var(--color-text-accent);
+}
+
+.pitch-next-step,
+.pitch-agreement {
+  padding: var(--spacing-4);
+  border-radius: var(--radius-element);
+  background: var(--color-background-body);
+}
+
+.pitch-agreement h3 {
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+}
+
+.pitch-status[data-status] {
+  display: inline-block;
+  inline-size: fit-content;
+  padding: var(--spacing-0-5, 0.125rem) var(--spacing-2);
+  border-radius: var(--radius-inner, var(--radius-element));
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.pitch-status:is([data-status="Accepted"], [data-status="Signed"], [data-status="Completed"]) {
+  background: var(--discoverkeys-teal-wash);
+  color: var(--color-text-accent);
+}
+
+.pitch-status:is([data-status="Pending Review"], [data-status="In review"], [data-status="Under Partner Review"]) {
+  background: color-mix(in srgb, var(--color-warning-muted) 45%, var(--color-background-surface));
+}
+
+.pitch-review {
+  padding: var(--spacing-4) var(--spacing-5);
+}
+
+.pitch-review .pitch-quote {
+  margin: 0;
+}
+
+.pitch-rating {
+  color: var(--color-text-accent);
+}
+
+.pitch-portfolio__record {
+  padding-block-start: var(--spacing-3);
+  border-block-start: 0.0625rem solid var(--color-border);
+}
+
+.pitch-portfolio__record .pitch-icon {
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+.pitch-revenue {
+  min-inline-size: 0;
+}
+
+.pitch-revenue li {
+  padding-block-start: var(--spacing-3);
+  border-block-start: 0.0625rem solid var(--color-border);
+}
+
+.pitch-message-snippet {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 56.1875rem) {
+  .pitch-landing {
+    padding-block: var(--spacing-6);
+  }
+
+  .pitch-landing .pitch-landing__hero {
+    margin-block: 0;
+  }
+
+  .pitch-landing__media {
+    padding: var(--spacing-2);
   }
 }

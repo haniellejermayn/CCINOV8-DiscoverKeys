@@ -1,6 +1,6 @@
 # DiscoverKeys
 
-A React + TypeScript + Vite demo built with Astryx 0.7.17. Discover student organization and company partners, create collaboration requests, keep local conversations, manage document text and write reviews.
+A React + TypeScript + Vite pitch prototype built with Astryx 0.7.17. Explore campus partnership opportunities and portfolios, follow a sample inquiry, and see the agreement and feedback that come from a collaboration.
 
 ## Run locally
 
@@ -18,9 +18,13 @@ npm run preview
 
 ## Demo behavior
 
-Changes are stored in this browser's localStorage (`discoverkeys-demo-v1`). Requests, messages and reviews are **not sent to real partners**. Account screens demonstrate local profiles without collecting passwords or implementing authentication. Document management stores and downloads text; it does not upload or digitally sign real MOAs. Membership is an unpriced preview with no payment processing. Membership → Reset demo data restores the original samples after confirmation.
+Choose **Get Started** to open Claudia Alves’s student organization workspace or Cynthia Ethans’s company workspace. Use **Switch profile** in the navigation to change perspectives. Each workspace keeps its own browser-local records. Opportunity posts are visible from both workspaces in the same browser. Incoming inquiries are sample scenarios, and the **Demo status** control simulates progress.
 
-Names, organization descriptions, visible trust scores, collaboration programs and scopes come from the supplied Canva prototype. Extra demo fields are illustrative. The dashboard's initial aggregate figures are reference figures, rather than an assertion about actual activity. The November 20 deadline is preserved as the Canva sample date.
+Requests, messages, portfolio outcomes, reviews, and ratings illustrate the prototype. Documents are text records with local status and download. Membership shows proposed offers and stores a plan preference. **Membership → Reset workspace** restores the current persona’s samples and clears its locally posted opportunities after confirmation.
+
+The introduction links to **Log in** and **Sign up**. Use the sample email and displayed code to open a local workspace, or enter sample profile details to sign up. **Try the demo** on either screen opens the persona chooser directly.
+
+The landing photograph is reused from page 1 of the supplied Canva wireframe export, `DISCOVER KEYS MVP.pdf`, and encoded as WebP. Sample programs and outcomes expand on the supplied names, scopes, and ratings. Dashboard counts follow the current workspace records.
 
 ## References
 

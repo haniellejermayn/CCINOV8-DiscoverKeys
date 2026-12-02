@@ -79,7 +79,7 @@ export function PartnerCard({
           className="partner-card__opportunities"
           aria-labelledby={opportunitiesId}
         >
-          <h3 id={opportunitiesId}>Target opportunities</h3>
+          <h3 id={opportunitiesId}>Partnership interests</h3>
           <ul className="partner-card__opportunity-list" role="list">
             {partner.formats.map((format) => {
               const { Icon, tone } = opportunityVisuals[
