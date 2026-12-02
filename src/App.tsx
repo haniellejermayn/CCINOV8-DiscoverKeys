@@ -25,8 +25,7 @@ import { Text, Heading } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { Selector } from "@astryxdesign/core/Selector";
-import { Switch } from "@astryxdesign/core/Switch";
-import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
+
 import { Dialog as CoreDialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import {
@@ -73,6 +72,11 @@ import {
   type Doc,
 } from "./data";
 import { s } from "./styles";
+import {
+  DiscoveryFilters,
+  emptyFilters,
+  matchesReach,
+} from "./DiscoveryFilters";
 import { TierCarousel, tiers, type Tier } from "./TierCarousel";
 type Page =
   | "Dashboard"
@@ -209,10 +213,8 @@ export default function App() {
   const [wide, setWide] = useState(window.innerWidth >= 1240);
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState("");
-  const [industry, setIndustry] = useState("All industries");
   const [type, setType] = useState("Student organizations");
-  const [verified, setVerified] = useState(false);
-  const [formats, setFormats] = useState<string[]>([]);
+  const [filters, setFilters] = useState(emptyFilters);
   const [savedOnly, setSavedOnly] = useState(false);
   const [sort, setSort] = useState("Best match");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -287,19 +289,31 @@ export default function App() {
     setDetail(null);
     setView("All");
   }
-  const filtered = partners
+  const { industries, formats, reach, verified } = filters;
+  const activeFilters =
+    industries.length + formats.length + reach.length + Number(verified);
+  const candidates = partners.filter(
+    (p) =>
+      (type === "All partners" ||
+        p.type ===
+          (type === "Companies" ? "Company" : "Student organization")) &&
+      (!verified || p.verified) &&
+      (!savedOnly || data.saved.includes(p.id)) &&
+      (!formats.length || formats.some((f) => matchesFormat(p, f))) &&
+      matchesReach(p.demoStudentReach, reach) &&
+      `${p.name} ${p.industry} ${p.description} ${p.formats.join(" ")}`
+        .toLowerCase()
+        .includes(query.toLowerCase()),
+  );
+  const industryCounts = new Map(
+    partners.map((partner) => [partner.industry, 0]),
+  );
+  candidates.forEach(({ industry }) =>
+    industryCounts.set(industry, (industryCounts.get(industry) ?? 0) + 1),
+  );
+  const filtered = candidates
     .filter(
-      (p) =>
-        (type === "All partners" ||
-          p.type ===
-            (type === "Companies" ? "Company" : "Student organization")) &&
-        (industry === "All industries" || p.industry === industry) &&
-        (!verified || p.verified) &&
-        (!savedOnly || data.saved.includes(p.id)) &&
-        (!formats.length || formats.some((f) => matchesFormat(p, f))) &&
-        `${p.name} ${p.industry} ${p.description} ${p.formats.join(" ")}`
-          .toLowerCase()
-          .includes(query.toLowerCase()),
+      (partner) => !industries.length || industries.includes(partner.industry),
     )
     .sort((a, b) =>
       sort === "Name A–Z"
@@ -321,9 +335,7 @@ export default function App() {
         : "Partner saved on this browser.",
     );
   const clear = () => {
-    setIndustry("All industries");
-    setFormats([]);
-    setVerified(false);
+    setFilters(emptyFilters);
     setQuery("");
     setSavedOnly(false);
   };
@@ -417,65 +429,12 @@ export default function App() {
       />
     </HStack>
   );
-  function Filters() {
-    return (
-      <VStack xstyle={s.filterPanel}>
-        <HStack vAlign="center" justify="between">
-          <Heading level={2}>Refine discovery</Heading>
-          <Button label="Reset" variant="ghost" size="sm" onClick={clear} />
-        </HStack>
-
-        <Switch
-          label="Verified partners only"
-          value={verified}
-          onChange={setVerified}
-          description="Use the prototype’s verification labels."
-        />
-        <VStack gap={2} xstyle={s.rule}>
-          <Heading level={3}>Industry / focus</Heading>
-          {Array.from(new Set(partners.map((partner) => partner.industry))).map(
-            (name) => (
-              <CheckboxInput
-                key={name}
-                label={name}
-                value={industry === name}
-                onChange={(checked) =>
-                  setIndustry(checked ? name : "All industries")
-                }
-              />
-            ),
-          )}
-        </VStack>
-        <VStack gap={3}>
-          <Heading level={3}>Partnership format</Heading>
-          {[
-            "Hackathon Title",
-            "Workshops",
-            "Tier Sponsorships",
-            "In-Kind Products",
-            "Cash Grants",
-            "Product Sampling",
-            "Keynote Speaker",
-          ].map((f) => (
-            <CheckboxInput
-              key={f}
-              label={f}
-              value={formats.includes(f)}
-              onChange={(value) =>
-                setFormats(
-                  value ? [...formats, f] : formats.filter((x) => x !== f),
-                )
-              }
-            />
-          ))}
-        </VStack>
-        <Text color="secondary" size="sm">
-          {filtered.length} matching{" "}
-          {filtered.length === 1 ? "partner" : "partners"}
-        </Text>
-      </VStack>
-    );
-  }
+  const filterProps = {
+    values: filters,
+    onChange: setFilters,
+    industryCounts,
+    total: filtered.length,
+  };
   function Details({ p }: { p: Partner }) {
     return (
       <VStack gap={5} padding={6}>
@@ -502,6 +461,11 @@ export default function App() {
           </HStack>
         </VStack>
         <Copy>{p.description}</Copy>
+        {p.demoStudentReach !== undefined && (
+          <Copy small>
+            Student reach (demo): {p.demoStudentReach.toLocaleString("en-US")}
+          </Copy>
+        )}
         <VStack gap={3} xstyle={s.rule}>
           <Heading level={3}>Partnership opportunities</Heading>
           <Chips items={p.formats} />
@@ -637,7 +601,9 @@ export default function App() {
               />
               {!wide && (
                 <Button
-                  label="Filters"
+                  label={
+                    activeFilters ? `Filters (${activeFilters})` : "Filters"
+                  }
                   icon={<SlidersHorizontal size={17} />}
                   onClick={() => setFiltersOpen(true)}
                 />
@@ -658,15 +624,18 @@ export default function App() {
                 icon={<Bookmark size={17} />}
                 onClick={() => setSavedOnly(!savedOnly)}
               />
-              <Text color="secondary" size="sm">
-                {filtered.length} {filtered.length === 1 ? "result" : "results"}
-              </Text>
+              <output aria-live="polite">
+                <Text color="secondary" size="sm">
+                  {filtered.length}{" "}
+                  {filtered.length === 1 ? "result" : "results"}
+                </Text>
+              </output>
             </HStack>
           </VStack>
           <VStack xstyle={[s.discoverLayout, wide && s.discoverWide]}>
             {wide && (
               <aside {...stylex.props(s.mvpPanel)}>
-                <Filters />
+                <DiscoveryFilters {...filterProps} />
               </aside>
             )}
             {filtered.length ? (
@@ -1253,7 +1222,10 @@ export default function App() {
         padding={0}
       >
         <DialogHeader title="Filters" onOpenChange={setFiltersOpen} />
-        <Filters />
+        <DiscoveryFilters
+          {...filterProps}
+          onDone={() => setFiltersOpen(false)}
+        />
       </Dialog>
       <Dialog
         isOpen={Boolean(detail)}

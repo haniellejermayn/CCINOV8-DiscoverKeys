@@ -9,6 +9,7 @@ export type Partner = {
   reviews: number;
   verified: boolean;
   initials: string;
+  demoStudentReach?: number;
 };
 // Names, visible descriptions, scores and scopes transcribed from the user's Canva.
 // Details not shown in Canva are explicitly presented in the UI as illustrative demo data.
@@ -78,6 +79,7 @@ export const partners: Partner[] = [
     reviews: 24,
     verified: true,
     initials: "BB",
+    demoStudentReach: 5200,
   },
   {
     id: "spotlight",
@@ -91,6 +93,7 @@ export const partners: Partner[] = [
     reviews: 20,
     verified: true,
     initials: "SM",
+    demoStudentReach: 2700,
   },
   {
     id: "greensteps",
@@ -104,6 +107,7 @@ export const partners: Partner[] = [
     reviews: 18,
     verified: true,
     initials: "GI",
+    demoStudentReach: 1100,
   },
   {
     id: "creativhive",
@@ -117,6 +121,7 @@ export const partners: Partner[] = [
     reviews: 56,
     verified: true,
     initials: "CH",
+    demoStudentReach: 340,
   },
 ];
 export type Collab = {

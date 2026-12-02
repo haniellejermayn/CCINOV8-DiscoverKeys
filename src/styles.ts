@@ -313,11 +313,124 @@ export const s = stylex.create({
   },
   collection: { paddingInline: "var(--spacing-4)" },
   filterPanel: {
+    padding: "var(--spacing-4)",
+    gap: "var(--spacing-4)",
+  },
+  filterMark: {
+    display: "grid",
+    placeItems: "center",
+    width: "2.25rem",
+    height: "2.25rem",
+    flexShrink: 0,
+    borderRadius: "var(--radius-element)",
+    color: "var(--color-text-accent)",
     backgroundColor:
-      "color-mix(in srgb, var(--color-background-body) 45%, var(--color-background-surface))",
-    minHeight: "100%",
-    padding: "var(--spacing-6)",
-    gap: "var(--spacing-6)",
+      "color-mix(in srgb, var(--color-accent) 14%, var(--color-background-surface))",
+  },
+  filterTitle: {
+    fontSize: "1.125rem",
+    lineHeight: 1.15,
+    color: "var(--color-text-accent)",
+  },
+  filterVerified: {
+    padding: "var(--spacing-3)",
+    borderRadius: "var(--radius-element)",
+    backgroundColor:
+      "color-mix(in srgb, var(--color-accent) 7%, var(--color-background-surface))",
+  },
+  filterGroup: {
+    minWidth: 0,
+    margin: 0,
+    padding: 0,
+    border: 0,
+    gap: "var(--spacing-2)",
+  },
+  filterLegend: {
+    display: "block",
+    width: "100%",
+    marginBottom: "var(--spacing-2)",
+    padding: 0,
+    paddingTop: "var(--spacing-3)",
+    borderTop: "0.0625rem solid var(--color-border)",
+    fontSize: "0.875rem",
+    fontWeight: 700,
+    color: "var(--color-text-accent)",
+  },
+  filterOption: {
+    minHeight: "2.125rem",
+    paddingInline: "var(--spacing-1)",
+    borderRadius: "var(--radius-inner)",
+    backgroundColor: {
+      default: "transparent",
+      ":hover":
+        "color-mix(in srgb, var(--color-accent) 7%, var(--color-background-surface))",
+    },
+  },
+  filterOptionSelected: {
+    backgroundColor:
+      "color-mix(in srgb, var(--color-accent) 11%, var(--color-background-surface))",
+  },
+  filterCount: {
+    display: "inline-grid",
+    placeItems: "center",
+    minWidth: "1.5rem",
+    minHeight: "1.5rem",
+    flexShrink: 0,
+    fontVariantNumeric: "tabular-nums",
+    fontWeight: 650,
+    color: "var(--color-text-accent)",
+    backgroundColor:
+      "color-mix(in srgb, var(--color-accent) 10%, var(--color-background-surface))",
+    borderRadius: "var(--radius-inner)",
+  },
+  filterChoice: {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "var(--spacing-1)",
+    minHeight: {
+      default: "2.125rem",
+      "@media (pointer: coarse)": "2.75rem",
+    },
+    paddingInline: "var(--spacing-2)",
+    borderRadius: "var(--radius-element)",
+    border: "0.0625rem solid transparent",
+    fontSize: "0.875rem",
+    fontWeight: 600,
+    cursor: "pointer",
+    color: "var(--color-text-accent)",
+    backgroundColor: {
+      default:
+        "color-mix(in srgb, var(--color-accent) 8%, var(--color-background-surface))",
+      ":hover":
+        "color-mix(in srgb, var(--color-accent) 15%, var(--color-background-surface))",
+    },
+    outline: {
+      default: "none",
+      ":focus-visible": "0.125rem solid var(--color-text-accent)",
+    },
+    outlineOffset: "0.125rem",
+    transitionDuration: {
+      default: "140ms",
+      "@media (prefers-reduced-motion: reduce)": "0ms",
+    },
+    transitionProperty: "background-color, border-color",
+  },
+  filterChoiceSelected: {
+    color: "var(--color-on-accent)",
+    backgroundColor: {
+      default: "var(--color-accent)",
+      ":hover": "var(--color-text-accent)",
+    },
+  },
+  filterReachChoice: {
+    minHeight: "2.75rem",
+    fontVariantNumeric: "tabular-nums",
+  },
+  filterReach: {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gap: "var(--spacing-2)",
   },
   filterStack: {
     gap: "var(--spacing-2)",
