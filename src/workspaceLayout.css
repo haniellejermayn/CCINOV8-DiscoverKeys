@@ -76,15 +76,6 @@
   border-radius: var(--radius-element);
 }
 
-.workspace-profile-preview {
-  display: grid;
-  gap: var(--spacing-2);
-}
-
-.workspace-profile-preview p {
-  margin: 0;
-}
-
 .workspace-profile-fields {
   display: grid;
   gap: var(--spacing-4);

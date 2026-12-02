@@ -5,6 +5,7 @@ import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Check, Plus, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { partnershipFormats } from "./data";
 import { s } from "./styles";
 
 const reachBands = [
@@ -14,16 +15,6 @@ const reachBands = [
   { label: "5,000+", minimum: 5000, maximum: Infinity },
 ] as const;
 type ReachBand = (typeof reachBands)[number]["label"];
-
-const formatOptions = [
-  "Hackathon Title",
-  "Workshops",
-  "In-Kind Products",
-  "Cash Grants",
-  "Tier Sponsorships",
-  "Product Sampling",
-  "Keynote Speaker",
-];
 
 export type DiscoveryFilterValues = {
   industries: string[];
@@ -141,7 +132,7 @@ export function DiscoveryFilters({
       <VStack as="fieldset" xstyle={s.filterGroup}>
         <legend {...stylex.props(s.filterLegend)}>Partnership formats</legend>
         <HStack gap={2} wrap="wrap">
-          {formatOptions.map((label) => (
+          {partnershipFormats.map((label) => (
             <button
               key={label}
               type="button"

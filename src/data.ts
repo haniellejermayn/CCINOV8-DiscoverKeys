@@ -1,5 +1,15 @@
 import type { Tier } from "./membershipPlans";
 
+export const partnershipFormats = [
+  "Hackathon Title",
+  "Workshops",
+  "In-Kind Products",
+  "Cash Grants",
+  "Tier Sponsorships",
+  "Product Sampling",
+  "Keynote Speaker",
+] as const;
+
 export function canonicalFormat(scope: string): string {
   if (/(?:silver|bronze) tier package/i.test(scope)) return "Tier Sponsorships";
   if (/keynote speakers?/i.test(scope)) return "Keynote Speaker";
@@ -176,6 +186,9 @@ export type DemoState = {
     organization: string;
     email: string;
     bio: string;
+    organizationBio?: string;
+    partnershipGoals?: string;
+    partnershipFormats?: string[];
   };
   preferredTier?: Tier;
 };
@@ -241,6 +254,7 @@ export const seed: DemoState = {
     organization: "AUD Student Council",
     email: "",
     bio: "",
+    organizationBio: "",
   },
 };
 const KEY = "discoverkeys-demo-v1";
@@ -262,6 +276,7 @@ export function loadState(): { state: DemoState; error: string } {
       throw Error();
     const initialAgreement = seed.docs[0];
     const state: DemoState = d;
+    state.profile.organizationBio ??= state.profile.bio;
     state.docs = state.docs.map((doc) =>
       doc?.id === initialAgreement.id && doc.content === legacyAgreementContent
         ? { ...doc, content: initialAgreement.content }

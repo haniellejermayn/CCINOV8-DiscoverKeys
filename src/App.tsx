@@ -79,6 +79,7 @@ import {
   matchesReach,
 } from "./DiscoveryFilters";
 import { PartnerCard } from "./PartnerCard";
+import { PartnershipProfile } from "./PartnershipProfile";
 import discoverKeysLogo from "./discoverkeys-logo.svg";
 import { PartnerProfilePopup, ProfilePopup } from "./ProfilePopup";
 import { TierCarousel } from "./TierCarousel";
@@ -1063,11 +1064,25 @@ export default function App() {
     </>
   );
   const profile = (
-    <ProfileForm
+    <PartnershipProfile
       key={page}
       data={data}
       organization={page === "Organization Page"}
-      onSave={(profile) => update({ ...data, profile }, "Profile saved.")}
+      onSave={(profile) =>
+        update(
+          { ...data, profile },
+          page === "Organization Page"
+            ? "Organization saved."
+            : "Profile saved.",
+        )
+      }
+      onNavigate={(destination) => {
+        if (destination === "Discover") clear();
+        go(destination);
+      }}
+      onPartner={setDetail}
+      onMessage={messagePartner}
+      onDocument={setDoc}
     />
   );
   const content =
@@ -1397,113 +1412,6 @@ function RequestForm({
         </HStack>
       </VStack>
     </Dialog>
-  );
-}
-function ProfileForm({
-  data,
-  organization,
-  onSave,
-}: {
-  data: DemoState;
-  organization: boolean;
-  onSave: (p: DemoState["profile"]) => void;
-}) {
-  const [p, setP] = useState(data.profile);
-  const [invalid, setInvalid] = useState(false);
-  return (
-    <VStack gap={4}>
-      <Heading level={1} className={stylex.props(s.title).className}>
-        {organization ? "Organization page" : "My profile"}
-      </Heading>
-      <Copy muted>
-        {organization
-          ? "Introduce the community behind your collaborations."
-          : "Help future partners get to know you."}
-      </Copy>
-      <div className="workspace-split">
-        <section
-          className="workspace-panel"
-          aria-label={organization ? "Edit organization" : "Edit profile"}
-        >
-          <VStack
-            as="form"
-            gap={5}
-            onSubmit={(e: React.FormEvent) => {
-              e.preventDefault();
-              if (!p.name.trim() || !p.organization.trim()) {
-                setInvalid(true);
-                return;
-              }
-              onSave(p);
-            }}
-          >
-            <div className="workspace-profile-fields">
-              {!organization && (
-                <>
-                  <TextInput
-                    label="Full name"
-                    value={p.name}
-                    onChange={(name) => setP({ ...p, name })}
-                    isRequired
-                    status={
-                      invalid && !p.name.trim()
-                        ? { type: "error", message: "Enter your name." }
-                        : undefined
-                    }
-                  />
-                  <TextInput
-                    label="Role"
-                    value={p.role}
-                    onChange={(role) => setP({ ...p, role })}
-                  />
-                  <TextInput
-                    label="Email address"
-                    type="email"
-                    value={p.email}
-                    onChange={(email) => setP({ ...p, email })}
-                    placeholder="Your email (optional)"
-                  />
-                </>
-              )}
-              <TextInput
-                label="Organization"
-                value={p.organization}
-                onChange={(organization) => setP({ ...p, organization })}
-                isRequired
-                status={
-                  invalid && !p.organization.trim()
-                    ? { type: "error", message: "Enter an organization name." }
-                    : undefined
-                }
-              />
-            </div>
-            <TextArea
-              label={organization ? "About the organization" : "About you"}
-              value={p.bio}
-              onChange={(bio) => setP({ ...p, bio })}
-              placeholder="Share your focus and what a great collaboration looks like."
-              rows={5}
-            />
-            <Button label="Save changes" type="submit" variant="primary" />
-          </VStack>
-        </section>
-        <aside className="workspace-panel" aria-labelledby="profile-preview">
-          <h2 id="profile-preview">Profile preview</h2>
-          <div className="workspace-profile-preview">
-            <Avatar name={organization ? p.organization : p.name} size="lg" />
-            <strong>
-              {organization
-                ? p.organization || "Organization name"
-                : p.name || "Your name"}
-            </strong>
-            {!organization && (p.role || p.organization) && (
-              <p>{[p.role, p.organization].filter(Boolean).join(" · ")}</p>
-            )}
-            {p.bio.trim() && <p>{p.bio}</p>}
-          </div>
-        </aside>
-      </div>
-    </VStack>
   );
 }
 function DocumentForm({
