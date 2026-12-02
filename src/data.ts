@@ -1,3 +1,5 @@
+import type { Tier } from "./membershipPlans";
+
 export function canonicalFormat(scope: string): string {
   if (/(?:silver|bronze) tier package/i.test(scope)) return "Tier Sponsorships";
   if (/keynote speakers?/i.test(scope)) return "Keynote Speaker";
@@ -175,7 +177,7 @@ export type DemoState = {
     email: string;
     bio: string;
   };
-  member: boolean;
+  preferredTier?: Tier;
 };
 const legacyAgreementContent =
   "Illustrative local demo document.\n\nSubmit Signed MOA to Apex Cloud\nHackathon 2026 contractual sponsorship\nDue Nov. 20, 2026\n\nReplace this sample with your approved agreement before real use.";
@@ -240,7 +242,6 @@ export const seed: DemoState = {
     email: "",
     bio: "",
   },
-  member: false,
 };
 const KEY = "discoverkeys-demo-v1";
 export function loadState(): { state: DemoState; error: string } {

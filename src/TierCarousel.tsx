@@ -1,18 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
-import * as stylex from "@stylexjs/stylex";
-import { HStack, VStack } from "@astryxdesign/core/Layout";
-import { Heading, Text } from "@astryxdesign/core/Text";
-import { IconButton } from "@astryxdesign/core/IconButton";
-import { CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
-import { s } from "./styles";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { membershipPlans, tiers, type Tier } from "./membershipPlans";
+import "./membership.css";
 
-export const tiers = ["Free", "Pro", "Team"] as const;
-export type Tier = (typeof tiers)[number];
-const titles = [
-  "Start a connection.",
-  "Grow your partnerships.",
-  "Build together.",
-];
 const positions = [
   "translate(0%, 0%) scale(1)",
   "translate(8%, 0%) scale(.92)",
@@ -83,75 +73,65 @@ export function TierCarousel({
 
   return (
     <section
-      {...stylex.props(s.tierCarousel)}
+      className="membership-carousel"
       aria-label="Membership cards"
-      onKeyDown={(event: React.KeyboardEvent) => {
+      onKeyDown={(event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
         move(event.key === "ArrowLeft" ? -1 : 1);
       }}
     >
-      <VStack xstyle={s.tierStage}>
-        {tiers.map((name, index) => (
-          <VStack
-            key={name}
-            ref={(element) => {
-              cards.current[index] = element;
-            }}
-            xstyle={s.tierCard}
-            gap={5}
-            padding={6}
-            aria-hidden={index !== active}
-          >
-            <Text color="accent" weight="semibold">
-              {name}
-            </Text>
-            <Heading level={2}>{titles[index]}</Heading>
-            {[
-              "Partner discovery",
-              "Collaboration requests",
-              "Messages and documents",
-            ].map((item) => (
-              <HStack gap={2} key={item} vAlign="center">
-                <CheckCircle2 size={18} aria-hidden="true" />
-                <Text>{item}</Text>
-              </HStack>
-            ))}
-            <Text color="secondary" size="sm">
-              Plan details and pricing are currently unavailable.
-            </Text>
-          </VStack>
-        ))}
-      </VStack>
-      <HStack gap={2} justify="center" vAlign="center">
-        <IconButton
-          label="Previous tier"
-          icon={<ChevronLeft size={18} />}
-          variant="ghost"
+      <div className="membership-carousel__stage">
+        {tiers.map((name, index) => {
+          const plan = membershipPlans[name];
+          return (
+            <article
+              key={name}
+              ref={(element) => {
+                cards.current[index] = element;
+              }}
+              className="membership-carousel__card"
+              aria-hidden={index !== active}
+            >
+              <h2>{name}</h2>
+              <p className="membership-carousel__price">{plan.price}</p>
+              <p>{plan.audience}</p>
+              <h3>{plan.includes}</h3>
+              <ul role="list">
+                {plan.features.map((feature) => (
+                  <li key={feature}>
+                    <Check size={17} aria-hidden="true" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          );
+        })}
+      </div>
+      <div className="membership-carousel__controls">
+        <button
+          type="button"
+          aria-label="Previous tier"
           onClick={() => move(-1)}
-        />
+        >
+          <ChevronLeft size={18} aria-hidden="true" />
+        </button>
         {tiers.map((name) => (
           <button
             key={name}
             type="button"
             aria-label={`Show ${name} tier`}
             aria-pressed={name === tier}
-            {...stylex.props(s.tierDotButton)}
             onClick={() => onChange(name)}
           >
-            <i
-              aria-hidden="true"
-              {...stylex.props(s.tierDot, name === tier && s.tierDotActive)}
-            />
+            <span className="membership-carousel__dot" aria-hidden="true" />
           </button>
         ))}
-        <IconButton
-          label="Next tier"
-          icon={<ChevronRight size={18} />}
-          variant="ghost"
-          onClick={() => move(1)}
-        />
-      </HStack>
+        <button type="button" aria-label="Next tier" onClick={() => move(1)}>
+          <ChevronRight size={18} aria-hidden="true" />
+        </button>
+      </div>
     </section>
   );
 }

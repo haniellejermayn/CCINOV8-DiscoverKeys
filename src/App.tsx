@@ -79,7 +79,8 @@ import {
   matchesReach,
 } from "./DiscoveryFilters";
 import { PartnerCard } from "./PartnerCard";
-import { TierCarousel, tiers, type Tier } from "./TierCarousel";
+import { TierCarousel } from "./TierCarousel";
+import { readPreferredTier, tiers, type Tier } from "./membershipPlans";
 type Page =
   | "Dashboard"
   | "Discover"
@@ -224,7 +225,8 @@ export default function App() {
   const [auth, setAuth] = useState<"login" | "signup" | null>(null);
   const [view, setView] = useState("All");
   const [resetOpen, setResetOpen] = useState(false);
-  const [tier, setTier] = useState<Tier>("Free");
+  const preferredTier = readPreferredTier(data.preferredTier);
+  const [tier, setTier] = useState<Tier>(preferredTier ?? "Free");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const appRef = useRef<HTMLElement>(null);
   const [navigationSequence, setNavigationSequence] = useState(0);
@@ -1021,46 +1023,54 @@ export default function App() {
     <>
       <PageTitle
         title="Membership"
-        body="Choose how you explore partnerships."
+        body="Compare plans for finding partners and managing collaborations."
       />
-      <HStack gap={8} wrap="wrap" vAlign="center">
+      <div className="membership-plans">
         <TierCarousel tier={tier} onChange={setTier} />
-        <VStack gap={5} maxWidth="32rem">
-          <Heading level={2}>More possibilities, at your pace.</Heading>
-          <HStack
+        <section
+          className="membership-selection"
+          aria-labelledby="membership-plan-selection"
+        >
+          <h2 id="membership-plan-selection">Compare plans</h2>
+          <div
+            className="membership-selection__options"
             role="group"
             aria-label="Membership tier"
-            xstyle={s.tierSelector}
           >
-            <i
-              aria-hidden="true"
-              {...stylex.props(s.tierIndicator)}
-              style={{ transform: `translateX(${tiers.indexOf(tier) * 100}%)` }}
-            />
             {tiers.map((name) => (
               <button
                 key={name}
                 type="button"
                 aria-pressed={tier === name}
-                {...stylex.props(s.tierOption)}
                 onClick={() => setTier(name)}
               >
                 {name}
               </button>
             ))}
-          </HStack>
-          <Button
-            label={`Preview ${tier}`}
-            variant="primary"
-            onClick={() => {
+          </div>
+          <p aria-live="polite">
+            {preferredTier
+              ? `Saved preference: ${preferredTier}`
+              : "Choose a plan to save your preference."}
+          </p>
+          <button
+            type="button"
+            className="membership-selection__save"
+            disabled={preferredTier === tier}
+            onClick={() =>
               update(
-                { ...data, member: tier !== "Free" },
-                `${tier} preview saved on this device.`,
-              );
-            }}
-          />
-        </VStack>
-      </HStack>
+                { ...data, preferredTier: tier },
+                `${tier} saved as your preferred plan.`,
+              )
+            }
+          >
+            {preferredTier === tier
+              ? "Preference saved"
+              : `Save ${tier} preference`}
+          </button>
+          <p>Plan preferences are stored on this device.</p>
+        </section>
+      </div>
       <VStack maxWidth="40rem" gap={5}>
         <VStack xstyle={s.rule} gap={3}>
           <Heading level={2}>Workspace settings</Heading>
@@ -1296,6 +1306,7 @@ export default function App() {
                 variant="destructive"
                 onClick={() => {
                   update(structuredClone(seed), "Workspace reset.");
+                  setTier("Free");
                   setResetOpen(false);
                   clear();
                   setDetail(null);
