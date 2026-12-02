@@ -110,15 +110,19 @@ export const s = stylex.create({
       default: "var(--spacing-3)",
       "@media (min-width: 768px)": "var(--spacing-5)",
     },
-    backgroundColor:
-      "color-mix(in srgb, var(--color-accent) 5%, var(--color-background-surface))",
+    backgroundColor: "var(--color-background-body)",
+    backgroundImage:
+      "linear-gradient(var(--discoverkeys-header-wash), transparent 9rem)",
   },
-  pageName: { fontSize: "1.25rem", color: "var(--color-text-accent)" },
+  pageName: { fontSize: "1.25rem", color: "var(--color-text-primary)" },
+  searchControl: {
+    borderRadius: "var(--radius-full)",
+    backgroundColor: "var(--color-background-surface)",
+  },
   mvpPanel: {
     minWidth: 0,
     backgroundColor: "var(--color-background-surface)",
-    border:
-      "0.0625rem solid color-mix(in srgb, var(--color-accent) 48%, var(--color-background-surface))",
+    border: "0.0625rem solid var(--color-border)",
     borderRadius: "var(--radius-container)",
   },
   discoverLayout: {
@@ -139,8 +143,7 @@ export const s = stylex.create({
     minWidth: 0,
     backgroundColor: "var(--color-background-surface)",
     borderRadius: "var(--radius-container)",
-    boxShadow:
-      "0 .25rem .8rem color-mix(in srgb, var(--color-text-accent) 12%, transparent)",
+    boxShadow: "inset 0 0 0 0.0625rem var(--color-border)",
   },
   rating: {
     alignSelf: "start",
@@ -150,7 +153,9 @@ export const s = stylex.create({
     backgroundColor: "var(--color-background-body)",
     color: "var(--color-text-accent)",
   },
-  welcomeFrame: { borderBlockStart: "0.375rem solid var(--color-accent)" },
+  welcomeFrame: {
+    borderBlockStart: "0.375rem solid var(--discoverkeys-header-wash)",
+  },
   dashboardTitle: { fontSize: "clamp(1.2rem, 2.1vw, 1.7rem)", fontWeight: 700 },
   metricsGrid: {
     display: "grid",
@@ -201,10 +206,13 @@ export const s = stylex.create({
     borderRadius: "2rem",
     padding: "var(--spacing-1) var(--spacing-3)",
   },
-  statusAccepted: { backgroundColor: "var(--color-background-body)" },
+  statusAccepted: {
+    backgroundColor: "var(--discoverkeys-green-wash)",
+    color: "var(--discoverkeys-green-ink)",
+  },
   statusReview: {
-    backgroundColor: "var(--color-background-body)",
-    color: "var(--color-text-secondary)",
+    backgroundColor: "var(--discoverkeys-amber-wash)",
+    color: "var(--discoverkeys-amber-ink)",
   },
   messagePreview: {
     backgroundColor:
@@ -249,8 +257,11 @@ export const s = stylex.create({
   },
   selected: {
     opacity: 1,
-    backgroundColor: "var(--color-accent)",
-    color: "var(--color-on-accent)",
+    backgroundColor: {
+      default: "var(--discoverkeys-teal-wash)",
+      ":hover": "var(--discoverkeys-teal-wash)",
+    },
+    color: "var(--color-text-accent)",
     fontWeight: 600,
   },
   railMuted: {
@@ -324,8 +335,7 @@ export const s = stylex.create({
     flexShrink: 0,
     borderRadius: "var(--radius-element)",
     color: "var(--color-text-accent)",
-    backgroundColor:
-      "color-mix(in srgb, var(--color-accent) 14%, var(--color-background-surface))",
+    backgroundColor: "var(--discoverkeys-header-wash)",
   },
   filterTitle: {
     fontSize: "1.125rem",
@@ -335,8 +345,7 @@ export const s = stylex.create({
   filterVerified: {
     padding: "var(--spacing-3)",
     borderRadius: "var(--radius-element)",
-    backgroundColor:
-      "color-mix(in srgb, var(--color-accent) 7%, var(--color-background-surface))",
+    backgroundColor: "var(--color-background-body)",
   },
   filterGroup: {
     minWidth: 0,
@@ -393,17 +402,15 @@ export const s = stylex.create({
       "@media (pointer: coarse)": "2.75rem",
     },
     paddingInline: "var(--spacing-2)",
-    borderRadius: "var(--radius-element)",
-    border: "0.0625rem solid transparent",
+    borderRadius: "var(--radius-full)",
+    border: "0.0625rem solid var(--color-border)",
     fontSize: "0.875rem",
     fontWeight: 600,
     cursor: "pointer",
-    color: "var(--color-text-accent)",
+    color: "var(--color-text-secondary)",
     backgroundColor: {
-      default:
-        "color-mix(in srgb, var(--color-accent) 8%, var(--color-background-surface))",
-      ":hover":
-        "color-mix(in srgb, var(--color-accent) 15%, var(--color-background-surface))",
+      default: "var(--color-background-body)",
+      ":hover": "var(--color-background-muted)",
     },
     outline: {
       default: "none",
@@ -417,10 +424,11 @@ export const s = stylex.create({
     transitionProperty: "background-color, border-color",
   },
   filterChoiceSelected: {
-    color: "var(--color-on-accent)",
+    color: "var(--color-text-accent)",
+    borderColor: "var(--color-accent)",
     backgroundColor: {
-      default: "var(--color-accent)",
-      ":hover": "var(--color-text-accent)",
+      default: "var(--discoverkeys-teal-wash)",
+      ":hover": "var(--discoverkeys-teal-wash)",
     },
   },
   filterReachChoice: {

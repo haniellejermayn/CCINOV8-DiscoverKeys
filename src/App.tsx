@@ -407,6 +407,7 @@ export default function App() {
       {!mobile && (
         <TextInput
           label="Search directory"
+          controlXstyle={s.searchControl}
           isLabelHidden
           value={query}
           onChange={setQuery}
@@ -581,6 +582,7 @@ export default function App() {
               <StackItem size="fill">
                 <TextInput
                   label="Search partners"
+                  controlXstyle={s.searchControl}
                   isLabelHidden
                   type="search"
                   value={query}
