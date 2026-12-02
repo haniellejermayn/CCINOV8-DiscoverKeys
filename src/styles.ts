@@ -32,11 +32,11 @@ export const s = stylex.create({
   },
   workspace: {
     minHeight: "100%",
-    maxWidth: "90rem",
-    marginInline: "auto",
+    width: "100%",
+    minWidth: 0,
     padding: {
       default: "var(--spacing-3)",
-      "@media (min-width: 768px)": "var(--spacing-5)",
+      "@media (min-width: 768px)": "clamp(1.25rem, 2vw, 2.5rem)",
     },
     backgroundColor: "var(--color-background-body)",
     backgroundImage:
@@ -58,15 +58,25 @@ export const s = stylex.create({
     alignItems: "start",
     gap: "var(--spacing-4)",
   },
-  discoverWide: { gridTemplateColumns: "minmax(12rem, .78fr) minmax(0, 2fr)" },
+  discoverWide: {
+    gridTemplateColumns: "clamp(15rem, 19vw, 19rem) minmax(0, 1fr)",
+  },
   partnerGrid: {
     display: "grid",
     gridTemplateColumns: {
       default: "minmax(0, 1fr)",
       "@media (min-width: 1020px)": "repeat(2,minmax(0,1fr))",
+      "@media (min-width: 1840px)": "repeat(4,minmax(0,1fr))",
     },
     gap: "var(--spacing-4)",
   },
+  sparsePartnerGrid: {
+    gridTemplateColumns: {
+      default: null,
+      "@media (min-width: 1840px)": "repeat(2,minmax(0,1fr))",
+    },
+  },
+  singlePartnerGrid: { gridTemplateColumns: "minmax(0, 1fr)" },
   welcomeFrame: {
     borderBlockStart: "0.375rem solid var(--discoverkeys-header-wash)",
   },
@@ -462,15 +472,9 @@ export const s = stylex.create({
   },
   messageArea: {
     flex: 1,
-    minHeight: "18rem",
+    minHeight: "12rem",
     paddingBlock: "var(--spacing-6)",
     gap: "var(--spacing-4)",
-  },
-  form: {
-    width: "100%",
-    maxWidth: "40rem",
-    padding: "var(--spacing-4)",
-    gap: "var(--spacing-5)",
   },
   preview: {
     whiteSpace: "pre-wrap",

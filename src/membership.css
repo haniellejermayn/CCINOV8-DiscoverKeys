@@ -1,13 +1,17 @@
 .membership-plans {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: clamp(1rem, 3vw, 2rem);
+  align-items: start;
+}
+
+.membership-settings-column {
+  display: grid;
+  gap: var(--spacing-4);
 }
 
 .membership-carousel {
-  flex: 0 1 29rem;
   min-width: 0;
+  max-width: 39rem;
+  width: 100%;
+  justify-self: center;
 }
 
 .membership-carousel__stage {
@@ -123,9 +127,7 @@
 }
 
 .membership-selection {
-  flex: 1 1 16rem;
   min-width: 0;
-  max-width: 25rem;
 }
 
 .membership-selection__options {

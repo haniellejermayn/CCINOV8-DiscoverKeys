@@ -73,6 +73,7 @@ import {
   type Doc,
 } from "./data";
 import { s } from "./styles";
+import "./workspaceLayout.css";
 import {
   DiscoveryFilters,
   emptyFilters,
@@ -221,6 +222,7 @@ export default function App() {
   const [draft, setDraft] = useState("");
   const [doc, setDoc] = useState<Doc | null>(null);
   const [docForm, setDocForm] = useState(false);
+  const [previewDocId, setPreviewDocId] = useState<string | null>(null);
   const [reviewForm, setReviewForm] = useState(false);
   const [auth, setAuth] = useState<"login" | "signup" | null>(null);
   const [view, setView] = useState("All");
@@ -498,7 +500,7 @@ export default function App() {
   }
   const discovered = (
     <Layout height="fill" padding={0}>
-      <LayoutContent padding={4} label="Partner directory">
+      <LayoutContent padding={0} label="Partner directory">
         <VStack gap={4} xstyle={s.workspace}>
           <Heading level={1} className={stylex.props(s.pageName).className}>
             Discover
@@ -567,7 +569,13 @@ export default function App() {
               </aside>
             )}
             {filtered.length ? (
-              <VStack xstyle={s.partnerGrid}>
+              <VStack
+                xstyle={[
+                  s.partnerGrid,
+                  filtered.length <= 2 && s.sparsePartnerGrid,
+                  filtered.length === 1 && s.singlePartnerGrid,
+                ]}
+              >
                 {filtered.map((p) => (
                   <PartnerCard
                     key={p.id}
@@ -606,7 +614,7 @@ export default function App() {
         justify="between"
         vAlign="start"
         wrap="wrap"
-        paddingBlock={6}
+        paddingBlock={3}
       >
         <VStack gap={3} xstyle={s.grow}>
           <Heading level={1} className={stylex.props(s.title).className}>
@@ -833,23 +841,55 @@ export default function App() {
           />
         }
       />
-      <HStack gap={2} wrap="wrap">
-        {[
-          "All",
-          "Pending Review",
-          "Under Partner Review",
-          "Accepted",
-          "Completed",
-        ].map((v) => (
-          <Button
-            key={v}
-            label={v}
-            variant={view === v ? "secondary" : "ghost"}
-            onClick={() => setView(v)}
-          />
-        ))}
-      </HStack>
-      <CollabRows />
+      <div className="workspace-split">
+        <section
+          className="workspace-panel"
+          aria-label="Collaboration requests"
+        >
+          <HStack gap={2} wrap="wrap">
+            {[
+              "All",
+              "Pending Review",
+              "Under Partner Review",
+              "Accepted",
+              "Completed",
+            ].map((v) => (
+              <Button
+                key={v}
+                label={v}
+                variant={view === v ? "secondary" : "ghost"}
+                onClick={() => setView(v)}
+              />
+            ))}
+          </HStack>
+          <CollabRows />
+        </section>
+        <aside className="workspace-panel" aria-labelledby="pipeline-overview">
+          <h2 id="pipeline-overview">Pipeline overview</h2>
+          <div className="workspace-context-list">
+            {(
+              [
+                "Pending Review",
+                "Under Partner Review",
+                "Accepted",
+                "Completed",
+              ] as const
+            ).map((status) => (
+              <button
+                type="button"
+                key={status}
+                aria-pressed={view === status}
+                onClick={() => setView(view === status ? "All" : status)}
+              >
+                {status}
+                <strong>
+                  {data.collabs.filter((item) => item.status === status).length}
+                </strong>
+              </button>
+            ))}
+          </div>
+        </aside>
+      </div>
     </>
   );
   const chatIds = [
@@ -857,6 +897,7 @@ export default function App() {
       "confidently",
       ...data.messages.map((m) => m.partnerId),
       ...data.collabs.map((c) => c.partnerId),
+      activeChat,
     ]),
   ];
   const messages = (
@@ -865,8 +906,12 @@ export default function App() {
         title="Messages"
         body="Keep the conversation—and the partnership—moving."
       />
-      <HStack gap={6} vAlign="start" wrap={mobile ? "wrap" : "nowrap"}>
-        <VStack width={mobile ? "100%" : "16rem"} gap={2}>
+      <div className="workspace-chat">
+        <nav
+          className="workspace-panel workspace-context-list"
+          aria-label="Conversations"
+        >
+          <h2>Conversations</h2>
           {chatIds.map((id) => (
             <Button
               key={id}
@@ -875,8 +920,11 @@ export default function App() {
               onClick={() => setActiveChat(id)}
             />
           ))}
-        </VStack>
-        <VStack xstyle={s.grow} width={mobile ? "100%" : undefined}>
+        </nav>
+        <section
+          className="workspace-panel workspace-chat-thread"
+          aria-label="Conversation"
+        >
           <HStack gap={3} vAlign="center">
             <PartnerMark p={byId(activeChat)} />
             <VStack gap={1}>
@@ -950,10 +998,24 @@ export default function App() {
               />
             </HStack>
           </VStack>
-        </VStack>
-      </HStack>
+        </section>
+        <aside
+          className="workspace-panel workspace-context"
+          aria-labelledby="conversation-partner"
+        >
+          <h2 id="conversation-partner">Partner details</h2>
+          <p>{byId(activeChat).industry}</p>
+          <p>{byId(activeChat).description}</p>
+          <Button
+            label="View partner profile"
+            onClick={() => setDetail(byId(activeChat))}
+          />
+        </aside>
+      </div>
     </>
   );
+  const previewDoc =
+    data.docs.find((item) => item.id === previewDocId) ?? data.docs[0];
   const documents = (
     <>
       <PageTitle
@@ -968,21 +1030,47 @@ export default function App() {
           />
         }
       />
-      {data.docs.map((d) => (
-        <HStack key={d.id} xstyle={s.row} gap={4} wrap="wrap" vAlign="center">
-          <Files size={26} />
-          <VStack gap={2} xstyle={s.grow}>
-            <Heading level={2} className={stylex.props(s.heading).className}>
-              {d.name}
-            </Heading>
-            <Copy small>
-              {byId(d.partnerId).name} · {d.date}
-            </Copy>
-          </VStack>
-          <Copy>{d.status}</Copy>
-          <Button label="Open document" onClick={() => setDoc(d)} />
-        </HStack>
-      ))}
+      <div className="workspace-split workspace-split--documents">
+        <section className="workspace-panel" aria-labelledby="agreement-list">
+          <h2 id="agreement-list">Agreements</h2>
+          <div className="workspace-context-list">
+            {data.docs.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={item.id === previewDoc?.id}
+                onClick={() => setPreviewDocId(item.id)}
+              >
+                {item.name}
+                <span>{item.status}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+        <section
+          className="workspace-panel"
+          aria-labelledby="agreement-preview"
+        >
+          <h2 id="agreement-preview">
+            {previewDoc?.name ?? "Document preview"}
+          </h2>
+          {previewDoc ? (
+            <>
+              <p>
+                {byId(previewDoc.partnerId).name} · {previewDoc.date} ·{" "}
+                {previewDoc.status}
+              </p>
+              <pre className="workspace-agreement">{previewDoc.content}</pre>
+              <Button
+                label="Open document"
+                onClick={() => setDoc(previewDoc)}
+              />
+            </>
+          ) : (
+            <p>Add a document to see it here.</p>
+          )}
+        </section>
+      </div>
     </>
   );
   const reviews = (
@@ -999,24 +1087,46 @@ export default function App() {
           />
         }
       />
-      {data.reviews.length ? (
-        data.reviews.map((r) => (
-          <VStack key={r.id} xstyle={s.row}>
-            <HStack gap={3} vAlign="center">
-              <Star size={20} />
-              <Heading level={2}>{byId(r.partnerId).name}</Heading>
-              <Text>{r.rating} / 5</Text>
-            </HStack>
-            <Copy>{r.body}</Copy>
-            <Copy small>{r.author} · Saved locally</Copy>
-          </VStack>
-        ))
-      ) : (
-        <Empty
-          title="Your experience can help the next partnership."
-          body="After a collaboration, leave a thoughtful review about communication, expectations, and what you accomplished."
-        />
-      )}
+      <div className="workspace-split">
+        <section className="workspace-panel" aria-labelledby="review-list">
+          <h2 id="review-list">Your reviews</h2>
+          {data.reviews.length ? (
+            data.reviews.map((r) => (
+              <VStack key={r.id} xstyle={s.row}>
+                <HStack gap={3} vAlign="center">
+                  <Star size={20} />
+                  <Heading level={2}>{byId(r.partnerId).name}</Heading>
+                  <Text>{r.rating} / 5</Text>
+                </HStack>
+                <Copy>{r.body}</Copy>
+                <Copy small>{r.author} · Saved locally</Copy>
+              </VStack>
+            ))
+          ) : (
+            <Empty
+              title="Your experience can help the next partnership."
+              body="After a collaboration, leave a thoughtful review about communication, expectations, and what you accomplished."
+            />
+          )}
+        </section>
+        <aside className="workspace-panel" aria-labelledby="partner-ratings">
+          <h2 id="partner-ratings">Partner ratings</h2>
+          <div className="workspace-context-list">
+            {partners
+              .filter((partner) => partner.reviews > 0)
+              .map((partner) => (
+                <button
+                  type="button"
+                  key={partner.id}
+                  onClick={() => setDetail(partner)}
+                >
+                  {partner.name}
+                  <strong>{partner.rating} / 5</strong>
+                </button>
+              ))}
+          </div>
+        </aside>
+      </div>
     </>
   );
   const membership = (
@@ -1025,62 +1135,68 @@ export default function App() {
         title="Membership"
         body="Compare plans for finding partners and managing collaborations."
       />
-      <div className="membership-plans">
+      <div className="membership-plans workspace-split">
         <TierCarousel tier={tier} onChange={setTier} />
-        <section
-          className="membership-selection"
-          aria-labelledby="membership-plan-selection"
-        >
-          <h2 id="membership-plan-selection">Compare plans</h2>
-          <div
-            className="membership-selection__options"
-            role="group"
-            aria-label="Membership tier"
+        <div className="membership-settings-column">
+          <section
+            className="membership-selection workspace-panel"
+            aria-labelledby="membership-plan-selection"
           >
-            {tiers.map((name) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={tier === name}
-                onClick={() => setTier(name)}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <p aria-live="polite">
-            {preferredTier
-              ? `Saved preference: ${preferredTier}`
-              : "Choose a plan to save your preference."}
-          </p>
-          <button
-            type="button"
-            className="membership-selection__save"
-            disabled={preferredTier === tier}
-            onClick={() =>
-              update(
-                { ...data, preferredTier: tier },
-                `${tier} saved as your preferred plan.`,
-              )
-            }
+            <h2 id="membership-plan-selection">Compare plans</h2>
+            <div
+              className="membership-selection__options"
+              role="group"
+              aria-label="Membership tier"
+            >
+              {tiers.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={tier === name}
+                  onClick={() => setTier(name)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+            <p aria-live="polite">
+              {preferredTier
+                ? `Saved preference: ${preferredTier}`
+                : "Choose a plan to save your preference."}
+            </p>
+            <button
+              type="button"
+              className="membership-selection__save"
+              disabled={preferredTier === tier}
+              onClick={() =>
+                update(
+                  { ...data, preferredTier: tier },
+                  `${tier} saved as your preferred plan.`,
+                )
+              }
+            >
+              {preferredTier === tier
+                ? "Preference saved"
+                : `Save ${tier} preference`}
+            </button>
+            <p>Plan preferences are stored on this device.</p>
+          </section>
+          <section
+            className="workspace-panel"
+            aria-labelledby="membership-workspace-settings"
           >
-            {preferredTier === tier
-              ? "Preference saved"
-              : `Save ${tier} preference`}
-          </button>
-          <p>Plan preferences are stored on this device.</p>
-        </section>
+            <h2 id="membership-workspace-settings">Workspace settings</h2>
+            <p>
+              Restore your workspace to its starting state. Your saved changes
+              on this device will be removed.
+            </p>
+            <Button
+              label="Reset workspace"
+              onClick={() => setResetOpen(true)}
+            />
+          </section>
+        </div>
       </div>
-      <VStack maxWidth="40rem" gap={5}>
-        <VStack xstyle={s.rule} gap={3}>
-          <Heading level={2}>Workspace settings</Heading>
-          <Copy muted>
-            Restore your workspace to its starting state. Your saved changes on
-            this device will be removed.
-          </Copy>
-          <Button label="Reset workspace" onClick={() => setResetOpen(true)} />
-        </VStack>
-      </VStack>
     </>
   );
   const profile = (
@@ -1124,8 +1240,8 @@ export default function App() {
           discovered
         ) : (
           <Layout height="fill" padding={0}>
-            <LayoutContent padding={4} label={page}>
-              <VStack padding={4} gap={4} maxWidth="90rem" xstyle={s.workspace}>
+            <LayoutContent padding={0} label={page}>
+              <VStack gap={4} xstyle={s.workspace}>
                 {content}
               </VStack>
             </LayoutContent>
@@ -1433,7 +1549,7 @@ function ProfileForm({
   const [p, setP] = useState(data.profile);
   const [invalid, setInvalid] = useState(false);
   return (
-    <VStack gap={5} xstyle={s.form}>
+    <VStack gap={4}>
       <Heading level={1} className={stylex.props(s.title).className}>
         {organization ? "Organization page" : "My profile"}
       </Heading>
@@ -1442,66 +1558,89 @@ function ProfileForm({
           ? "Introduce the community behind your collaborations."
           : "Help future partners get to know you."}
       </Copy>
-      <Avatar name={p.name} size="lg" />
-      <VStack
-        as="form"
-        gap={5}
-        onSubmit={(e: React.FormEvent) => {
-          e.preventDefault();
-          if (!p.name.trim() || !p.organization.trim()) {
-            setInvalid(true);
-            return;
-          }
-          onSave(p);
-        }}
-      >
-        {!organization && (
-          <>
-            <TextInput
-              label="Full name"
-              value={p.name}
-              onChange={(name) => setP({ ...p, name })}
-              isRequired
-              status={
-                invalid && !p.name.trim()
-                  ? { type: "error", message: "Enter your name." }
-                  : undefined
+      <div className="workspace-split">
+        <section
+          className="workspace-panel"
+          aria-label={organization ? "Edit organization" : "Edit profile"}
+        >
+          <VStack
+            as="form"
+            gap={5}
+            onSubmit={(e: React.FormEvent) => {
+              e.preventDefault();
+              if (!p.name.trim() || !p.organization.trim()) {
+                setInvalid(true);
+                return;
               }
+              onSave(p);
+            }}
+          >
+            <div className="workspace-profile-fields">
+              {!organization && (
+                <>
+                  <TextInput
+                    label="Full name"
+                    value={p.name}
+                    onChange={(name) => setP({ ...p, name })}
+                    isRequired
+                    status={
+                      invalid && !p.name.trim()
+                        ? { type: "error", message: "Enter your name." }
+                        : undefined
+                    }
+                  />
+                  <TextInput
+                    label="Role"
+                    value={p.role}
+                    onChange={(role) => setP({ ...p, role })}
+                  />
+                  <TextInput
+                    label="Email address"
+                    type="email"
+                    value={p.email}
+                    onChange={(email) => setP({ ...p, email })}
+                    placeholder="Your email (optional)"
+                  />
+                </>
+              )}
+              <TextInput
+                label="Organization"
+                value={p.organization}
+                onChange={(organization) => setP({ ...p, organization })}
+                isRequired
+                status={
+                  invalid && !p.organization.trim()
+                    ? { type: "error", message: "Enter an organization name." }
+                    : undefined
+                }
+              />
+            </div>
+            <TextArea
+              label={organization ? "About the organization" : "About you"}
+              value={p.bio}
+              onChange={(bio) => setP({ ...p, bio })}
+              placeholder="Share your focus and what a great collaboration looks like."
+              rows={5}
             />
-            <TextInput
-              label="Role"
-              value={p.role}
-              onChange={(role) => setP({ ...p, role })}
-            />
-            <TextInput
-              label="Email address"
-              type="email"
-              value={p.email}
-              onChange={(email) => setP({ ...p, email })}
-              placeholder="Your email (optional)"
-            />
-          </>
-        )}
-        <TextInput
-          label="Organization"
-          value={p.organization}
-          onChange={(organization) => setP({ ...p, organization })}
-          isRequired
-          status={
-            invalid && !p.organization.trim()
-              ? { type: "error", message: "Enter an organization name." }
-              : undefined
-          }
-        />
-        <TextArea
-          label={organization ? "About the organization" : "About you"}
-          value={p.bio}
-          onChange={(bio) => setP({ ...p, bio })}
-          placeholder="Share your focus and what a great collaboration looks like."
-          rows={5}
-        />
-        <Button label="Save changes" type="submit" variant="primary" />
-      </VStack>
+            <Button label="Save changes" type="submit" variant="primary" />
+          </VStack>
+        </section>
+        <aside className="workspace-panel" aria-labelledby="profile-preview">
+          <h2 id="profile-preview">Profile preview</h2>
+          <div className="workspace-profile-preview">
+            <Avatar name={organization ? p.organization : p.name} size="lg" />
+            <strong>
+              {organization
+                ? p.organization || "Organization name"
+                : p.name || "Your name"}
+            </strong>
+            {!organization && (p.role || p.organization) && (
+              <p>{[p.role, p.organization].filter(Boolean).join(" · ")}</p>
+            )}
+            {p.bio.trim() && <p>{p.bio}</p>}
+          </div>
+        </aside>
+      </div>
     </VStack>
   );
 }
