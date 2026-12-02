@@ -30,19 +30,200 @@ export const s = stylex.create({
     caretColor: "var(--color-accent)",
     scrollbarColor: "var(--color-neutral) var(--color-background-surface)",
   },
+  tierCarousel: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "var(--spacing-2)",
+    width: "min(100%, 24rem)",
+  },
+  tierStage: {
+    display: "grid",
+    width: "100%",
+    paddingInline: "12%",
+    paddingBlock: "var(--spacing-6)",
+    isolation: "isolate",
+    overflow: "clip",
+  },
+  tierCard: {
+    gridArea: "1 / 1",
+    position: "relative",
+    pointerEvents: "none",
+    backgroundColor: "var(--color-background-surface)",
+    borderRadius: "var(--radius-container)",
+    boxShadow:
+      "0 0.75rem 1.6rem color-mix(in srgb, var(--color-text-primary) 15%, transparent)",
+  },
+  tierSelector: {
+    position: "relative",
+    isolation: "isolate",
+    padding: "var(--spacing-1)",
+    borderRadius: "2rem",
+    backgroundColor: "var(--color-background-body)",
+  },
+  tierOption: {
+    flex: "1 1 0",
+    border: 0,
+    backgroundColor: "transparent",
+    borderRadius: "2rem",
+    color: "var(--color-text-primary)",
+    minHeight: "2.5rem",
+    cursor: "pointer",
+  },
+  tierIndicator: {
+    position: "absolute",
+    insetBlock: "var(--spacing-1)",
+    insetInlineStart: "var(--spacing-1)",
+    width: "calc((100% - 2 * var(--spacing-1)) / 3)",
+    zIndex: -1,
+    borderRadius: "2rem",
+    backgroundColor: "var(--color-background-surface)",
+    transition: {
+      default: "transform 380ms cubic-bezier(.22,.72,.18,1)",
+      "@media (prefers-reduced-motion: reduce)": "none",
+    },
+  },
+  tierDotButton: {
+    display: "grid",
+    placeItems: "center",
+    width: "1.75rem",
+    height: "2rem",
+    border: 0,
+    backgroundColor: "transparent",
+    borderRadius: "var(--radius-element)",
+    cursor: "pointer",
+  },
+  tierDot: {
+    width: "0.4rem",
+    height: "0.4rem",
+    borderRadius: "50%",
+    backgroundColor: "var(--color-text-secondary)",
+  },
+  tierDotActive: {
+    backgroundColor: "var(--color-text-accent)",
+    transform: "scale(1.45)",
+  },
+  workspace: {
+    minHeight: "100%",
+    maxWidth: "90rem",
+    marginInline: "auto",
+    padding: {
+      default: "var(--spacing-3)",
+      "@media (min-width: 768px)": "var(--spacing-5)",
+    },
+    backgroundColor:
+      "color-mix(in srgb, var(--color-accent) 5%, var(--color-background-surface))",
+  },
+  pageName: { fontSize: "1.25rem", color: "var(--color-text-accent)" },
+  mvpPanel: {
+    minWidth: 0,
+    backgroundColor: "var(--color-background-surface)",
+    border:
+      "0.0625rem solid color-mix(in srgb, var(--color-accent) 48%, var(--color-background-surface))",
+    borderRadius: "var(--radius-container)",
+  },
+  discoverLayout: {
+    display: "grid",
+    alignItems: "start",
+    gap: "var(--spacing-4)",
+  },
+  discoverWide: { gridTemplateColumns: "minmax(12rem, .78fr) minmax(0, 2fr)" },
+  partnerGrid: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "minmax(0, 1fr)",
+      "@media (min-width: 1020px)": "repeat(2,minmax(0,1fr))",
+    },
+    gap: "var(--spacing-4)",
+  },
+  partnerCard: {
+    minWidth: 0,
+    backgroundColor: "var(--color-background-surface)",
+    borderRadius: "var(--radius-container)",
+    boxShadow:
+      "0 .25rem .8rem color-mix(in srgb, var(--color-text-accent) 12%, transparent)",
+  },
+  rating: {
+    alignSelf: "start",
+    flexShrink: 0,
+    padding: "var(--spacing-1) var(--spacing-2)",
+    borderRadius: "2rem",
+    backgroundColor: "var(--color-background-body)",
+    color: "var(--color-text-accent)",
+  },
+  welcomeFrame: { borderBlockStart: "0.375rem solid var(--color-accent)" },
+  dashboardTitle: { fontSize: "clamp(1.2rem, 2.1vw, 1.7rem)", fontWeight: 700 },
+  metricsGrid: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "repeat(2,minmax(0,1fr))",
+      "@media (min-width: 1050px)": "repeat(4,minmax(0,1fr))",
+    },
+    gap: "var(--spacing-4)",
+  },
+  metric: { justifyContent: "space-between" },
+  metricValue: {
+    fontSize: "clamp(2rem, 4vw, 3.75rem)",
+    lineHeight: 1,
+    fontVariantNumeric: "tabular-nums",
+  },
+  dashboardGrid: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "minmax(0,1fr)",
+      "@media (min-width: 1190px)": "minmax(0,2fr) minmax(0,1fr)",
+    },
+    alignItems: "start",
+    gap: "var(--spacing-4)",
+  },
+  pipeline: { display: "grid" },
+  pipelineRow: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "minmax(0,1fr)",
+      "@media (min-width: 900px)":
+        "minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)",
+    },
+    alignItems: "center",
+    gap: "var(--spacing-3)",
+    borderTop: "0.0625rem solid var(--color-border)",
+    paddingBlock: "var(--spacing-4)",
+  },
+  pipelineLabels: {
+    display: { default: "none", "@media (min-width: 900px)": "grid" },
+  },
+  status: {
+    justifySelf: "start",
+    fontSize: "0.875rem",
+    fontWeight: 600,
+    backgroundColor:
+      "color-mix(in srgb, var(--color-accent-muted) 36%, var(--color-background-surface))",
+    color: "var(--color-text-accent)",
+    borderRadius: "2rem",
+    padding: "var(--spacing-1) var(--spacing-3)",
+  },
+  statusAccepted: { backgroundColor: "var(--color-background-body)" },
+  statusReview: {
+    backgroundColor: "var(--color-background-body)",
+    color: "var(--color-text-secondary)",
+  },
+  messagePreview: {
+    backgroundColor:
+      "color-mix(in srgb, var(--color-accent) 8%, var(--color-background-surface))",
+    borderRadius: "var(--radius-element)",
+  },
   rail: {
     height: { default: "100%", "@media(max-width: 767px)": "auto" },
     width: { default: "15rem", "@media(max-width: 767px)": "100%" },
-    backgroundColor: "var(--color-text-accent)",
-    color: "var(--color-on-accent)",
+    backgroundColor: "var(--color-background-surface)",
+    color: "var(--color-text-primary)",
     padding: "var(--spacing-6)",
-    gap: "var(--spacing-8)",
+    gap: "var(--spacing-4)",
   },
   brand: {
-    fontSize: "1.3rem",
+    fontSize: "clamp(1.125rem, 2vw, 1.75rem)",
     fontWeight: 700,
     letterSpacing: "-0.03em",
-    color: "inherit",
+    color: "var(--color-text-accent)",
     textDecoration: "none",
     display: "flex",
     alignItems: "center",
@@ -52,7 +233,7 @@ export const s = stylex.create({
     display: "flex",
     alignItems: "center",
     gap: "var(--spacing-3)",
-    minHeight: "2.75rem",
+    minHeight: "3.25rem",
     paddingInline: "var(--spacing-3)",
     borderRadius: "var(--radius-element)",
     color: "inherit",
@@ -61,15 +242,15 @@ export const s = stylex.create({
     opacity: 0.78,
     backgroundColor: {
       default: "transparent",
-      ":hover": "color-mix(in srgb, var(--color-on-accent) 12%, transparent)",
+      ":hover": "color-mix(in srgb, var(--color-accent) 10%, transparent)",
     },
     outlineOffset: "var(--spacing-1)",
-    outlineColor: "var(--color-on-accent)",
+    outlineColor: "var(--color-text-accent)",
   },
   selected: {
     opacity: 1,
-    backgroundColor: "var(--color-on-accent)",
-    color: "var(--color-text-accent)",
+    backgroundColor: "var(--color-accent)",
+    color: "var(--color-on-accent)",
     fontWeight: 600,
   },
   railMuted: {
@@ -84,7 +265,7 @@ export const s = stylex.create({
     borderTopWidth: "0.0625rem",
     borderTopStyle: "solid",
     borderTopColor:
-      "color-mix(in srgb, var(--color-on-accent) 25%, transparent)",
+      "color-mix(in srgb, var(--color-text-primary) 15%, transparent)",
   },
   logoMark: { width: "1.8rem", height: "1.8rem", flexShrink: 0 },
   top: {
@@ -268,8 +449,7 @@ export const s = stylex.create({
   sectionNav: { marginTop: "var(--spacing-4)" },
   switcher: {
     padding: "var(--spacing-3)",
-    backgroundColor:
-      "color-mix(in srgb, var(--color-on-accent) 12%, transparent)",
+    backgroundColor: "color-mix(in srgb, var(--color-accent) 10%, transparent)",
     borderRadius: "var(--radius-element)",
     gap: "var(--spacing-2)",
   },

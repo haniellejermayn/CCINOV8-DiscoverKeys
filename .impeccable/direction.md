@@ -49,3 +49,9 @@ A fixed navigation rail and independently scrolling header/content/detail frame 
 ## Seed and decision
 
 Seed b128db82, direction scope, Operate mode, assigned grounded candidate 6 of seven. Network-enabled rerun returned six catalog challengers. The user chose Partnership directory through the structured chat question. Code-first was separately approved. `.impeccable/direction-options.json` preserves the offered cards and declined challenger judgments.
+
+## MVP layout and motion
+
+The supplied DiscoverKeys MVP governs the shared full-width header, light left navigation and teal active destination. Discover opens with search and sort above a left filter panel and two columns of partner cards on desktop. On narrow screens the cards stack and filters open in a dialog. Dashboard opens with a welcome panel and metrics, then places the collaboration pipeline beside communications and deadlines on desktop.
+
+Membership uses a persistent stack of three illustrative plan cards. The outgoing card arcs behind the next one over 560ms. The selected tier indicator slides over 380ms, and page navigation uses a short native view transition. Reduced-motion preferences bypass these animations.

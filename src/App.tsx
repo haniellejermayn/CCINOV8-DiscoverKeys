@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type ComponentProps,
 } from "react";
+import { flushSync } from "react-dom";
 import * as stylex from "@stylexjs/stylex";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import {
@@ -16,10 +17,8 @@ import {
   Layout,
   LayoutContent,
   LayoutHeader,
-  LayoutPanel,
   StackItem,
 } from "@astryxdesign/core/Layout";
-import { Grid } from "@astryxdesign/core/Grid";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text, Heading } from "@astryxdesign/core/Text";
@@ -31,6 +30,7 @@ import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Dialog as CoreDialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import {
+  Bell,
   Compass,
   LayoutDashboard,
   Handshake,
@@ -73,6 +73,7 @@ import {
   type Doc,
 } from "./data";
 import { s } from "./styles";
+import { TierCarousel, tiers, type Tier } from "./TierCarousel";
 type Page =
   | "Dashboard"
   | "Discover"
@@ -209,7 +210,7 @@ export default function App() {
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState("");
   const [industry, setIndustry] = useState("All industries");
-  const [type, setType] = useState("Companies");
+  const [type, setType] = useState("Student organizations");
   const [verified, setVerified] = useState(false);
   const [formats, setFormats] = useState<string[]>([]);
   const [savedOnly, setSavedOnly] = useState(false);
@@ -226,6 +227,7 @@ export default function App() {
   const [auth, setAuth] = useState<"login" | "signup" | null>(null);
   const [view, setView] = useState("All");
   const [resetOpen, setResetOpen] = useState(false);
+  const [tier, setTier] = useState<Tier>("Free");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const appRef = useRef<HTMLElement>(null);
   const [navigationSequence, setNavigationSequence] = useState(0);
@@ -270,7 +272,16 @@ export default function App() {
   }
   function go(p: Page) {
     setNavigationSequence((n) => n + 1);
-    setPage(p);
+    const change = () => flushSync(() => setPage(p));
+    const transitions = document as Document & {
+      startViewTransition?: (update: () => void) => unknown;
+    };
+    if (
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      transitions.startViewTransition
+    )
+      transitions.startViewTransition(change);
+    else change();
     location.hash = encodeURI(p);
     setMenu(false);
     setDetail(null);
@@ -324,46 +335,25 @@ export default function App() {
   const count = data.saved.length;
   const rail = (
     <VStack xstyle={s.rail} as="nav" aria-label="Main navigation">
-      <a
-        href="#Discover"
-        onClick={() => go("Discover")}
-        {...stylex.props(s.brand)}
-      >
-        <Mark />
-        DiscoverKeys
-      </a>
-      <VStack xstyle={s.switcher}>
-        <Text color="inherit">{data.profile.organization}</Text>
-        <Text color="inherit" size="sm">
-          {data.profile.role}
-        </Text>
-      </VStack>
       <VStack gap={1}>
-        {nav.map(([label, Icon], i) => (
-          <a
-            key={label}
-            href={`#${encodeURI(label)}`}
-            onClick={() => go(label)}
-            aria-current={page === label ? "page" : undefined}
-            {...stylex.props(
-              s.railLink,
-              page === label && s.selected,
-              i === 6 && s.sectionNav,
-            )}
-          >
-            <Icon size={19} />
-            {label}
-            {label === "Messages" && <Text>1</Text>}
-          </a>
+        {nav.map(([label, Icon]) => (
+          <Fragment key={label}>
+            <a
+              href={`#${encodeURI(label)}`}
+              onClick={(e) => {
+                e.preventDefault();
+                go(label);
+              }}
+              aria-current={page === label ? "page" : undefined}
+              {...stylex.props(s.railLink, page === label && s.selected)}
+            >
+              <Icon size={19} />
+              {label}
+            </a>
+          </Fragment>
         ))}
       </VStack>
       <VStack gap={3} xstyle={s.railBottom}>
-        <Text color="inherit">
-          Unlock partnerships.
-          <br />
-          Discover possibilities.
-        </Text>
-        <VStack xstyle={s.railMuted}>Local demo · Canva sample data</VStack>
         <a
           href="#account"
           onClick={(e) => {
@@ -390,13 +380,35 @@ export default function App() {
         />
       )}
       <VStack xstyle={s.grow}>
-        <Copy small>
-          {mobile ? "DiscoverKeys" : `${data.profile.organization} / ${page}`}
-        </Copy>
+        <a
+          href="#Dashboard"
+          onClick={(event) => {
+            event.preventDefault();
+            go("Dashboard");
+          }}
+          {...stylex.props(s.brand)}
+        >
+          <Mark />
+          DiscoverKeys
+        </a>
       </VStack>
-      <VStack xstyle={s.desktopTop}>
-        <Copy small>Demo workspace</Copy>
-      </VStack>
+      {!mobile && (
+        <TextInput
+          label="Search directory"
+          isLabelHidden
+          value={query}
+          onChange={setQuery}
+          onEnter={() => go("Discover")}
+          placeholder="Search partners…"
+          startIcon={<Search size={18} />}
+        />
+      )}
+      <IconButton
+        label="Recent messages"
+        icon={<Bell size={20} />}
+        variant="ghost"
+        onClick={() => go("Messages")}
+      />
       <Button
         label={mobile ? data.profile.name.split(" ")[0] : data.profile.name}
         variant="ghost"
@@ -412,16 +424,32 @@ export default function App() {
           <Heading level={2}>Refine discovery</Heading>
           <Button label="Reset" variant="ghost" size="sm" onClick={clear} />
         </HStack>
-        <Copy small>Find a partner that fits what you’re building.</Copy>
+
         <Switch
           label="Verified partners only"
           value={verified}
           onChange={setVerified}
           description="Use the prototype’s verification labels."
         />
+        <VStack gap={2} xstyle={s.rule}>
+          <Heading level={3}>Industry / focus</Heading>
+          {Array.from(new Set(partners.map((partner) => partner.industry))).map(
+            (name) => (
+              <CheckboxInput
+                key={name}
+                label={name}
+                value={industry === name}
+                onChange={(checked) =>
+                  setIndustry(checked ? name : "All industries")
+                }
+              />
+            ),
+          )}
+        </VStack>
         <VStack gap={3}>
           <Heading level={3}>Partnership format</Heading>
           {[
+            "Hackathon Title",
             "Workshops",
             "Tier Sponsorships",
             "In-Kind Products",
@@ -441,39 +469,10 @@ export default function App() {
             />
           ))}
         </VStack>
-        <VStack xstyle={s.rule} gap={3}>
-          <Heading level={3}>Your filter stack</Heading>
-          <VStack xstyle={s.filterStack}>
-            {[
-              type,
-              industry !== "All industries" ? industry : "Any industry",
-              verified ? "Verified partners" : "All verification levels",
-              ...formats,
-            ].map((x, i) => (
-              <HStack
-                key={x}
-                xstyle={[s.filterLine, i === 0 && s.focusedClause]}
-              >
-                <CheckCircle2 size={17} />
-                <Text color="inherit" weight={i === 0 ? "semibold" : "normal"}>
-                  {x}
-                </Text>
-              </HStack>
-            ))}
-          </VStack>
-          <Copy small>
-            {filtered.length} matching{" "}
-            {filtered.length === 1 ? "partner" : "partners"}
-          </Copy>
-        </VStack>
-        <VStack xstyle={s.rule} gap={3}>
-          <ShieldCheck size={24} />
-          <Heading level={3}>Start with a conversation.</Heading>
-          <Copy small>
-            Compare scopes, ask questions, and agree on the details before a
-            partnership.
-          </Copy>
-        </VStack>
+        <Text color="secondary" size="sm">
+          {filtered.length} matching{" "}
+          {filtered.length === 1 ? "partner" : "partners"}
+        </Text>
       </VStack>
     );
   }
@@ -542,7 +541,7 @@ export default function App() {
   }
   function PartnerRow({ p }: { p: Partner }) {
     return (
-      <VStack as="article" xstyle={s.row}>
+      <VStack as="article" xstyle={s.partnerCard} gap={3} padding={4}>
         <HStack gap={4} vAlign="start">
           <PartnerMark p={p} />
           <VStack gap={2} xstyle={s.grow}>
@@ -564,6 +563,33 @@ export default function App() {
             </HStack>
             <Copy small>{p.industry}</Copy>
           </VStack>
+          {p.reviews > 0 && (
+            <HStack xstyle={s.rating} gap={1} vAlign="center">
+              <Star size={14} aria-hidden="true" />
+              <Text weight="bold">{p.rating}</Text>
+              <Text size="sm">({p.reviews})</Text>
+            </HStack>
+          )}
+        </HStack>
+        <Copy muted>{p.description}</Copy>
+        <VStack gap={2} xstyle={s.grow}>
+          <Text color="accent" size="sm">
+            Target opportunities
+          </Text>
+          <Chips items={p.formats} />
+        </VStack>
+        <HStack gap={2} vAlign="center" xstyle={s.rule}>
+          <Button
+            label="View profile"
+            width="100%"
+            onClick={() => setDetail(p)}
+          />
+          <Button
+            label="Collab"
+            width="100%"
+            variant="primary"
+            onClick={() => setRequest(p)}
+          />
           <IconButton
             label={`${data.saved.includes(p.id) ? "Unsave" : "Save"} ${p.name}`}
             icon={
@@ -576,156 +602,86 @@ export default function App() {
             onClick={() => toggleSave(p.id)}
           />
         </HStack>
-        <VStack gap={4} style={{ paddingInlineStart: mobile ? 0 : "4.25rem" }}>
-          <Copy muted>{p.description}</Copy>
-          <Chips items={p.formats} />
-          <HStack gap={3} vAlign="center" wrap="wrap">
-            <VStack
-              xstyle={s.grow}
-              style={mobile ? { flexBasis: "100%" } : undefined}
-            >
-              <HStack gap={2} vAlign="center" xstyle={s.score}>
-                {p.reviews ? (
-                  <>
-                    <Star size={15} />
-                    <Text weight="semibold">{p.rating}</Text>
-                    <Copy small>({p.reviews} reviews)</Copy>
-                  </>
-                ) : (
-                  <Copy small>Canva sample partner</Copy>
-                )}
-              </HStack>
-            </VStack>
-            <Button
-              label="View profile"
-              variant="ghost"
-              onClick={() => setDetail(p)}
-            />
-            <Button
-              label="Collab"
-              variant="primary"
-              icon={<Handshake size={17} />}
-              onClick={() => setRequest(p)}
-            />
-          </HStack>
-        </VStack>
       </VStack>
     );
   }
-  const discoveryHeader = (
-    <LayoutHeader hasDivider padding={4} label="Partner search and filters">
-      <VStack gap={4}>
-        <VStack xstyle={s.intro}>
-          <Heading level={1} className={stylex.props(s.title).className}>
-            Find your next
-            <br />
-            great partnership.
-          </Heading>
-          <Copy muted>
-            The right people. A shared purpose. A new possibility.
-          </Copy>
-        </VStack>
-        <HStack gap={3} wrap="wrap" vAlign="center">
-          <StackItem size="fill">
-            <TextInput
-              label="Search partners"
-              isLabelHidden
-              type="search"
-              value={query}
-              onChange={setQuery}
-              startIcon={<Search size={19} />}
-              placeholder="Search partners, industries, opportunities…"
-              hasClear
-              size="lg"
-            />
-          </StackItem>
-          <Button
-            label="Filters"
-            icon={<SlidersHorizontal size={17} />}
-            onClick={() => setFiltersOpen(true)}
-          />
-        </HStack>
-        <HStack gap={2} wrap="wrap">
-          <Selector
-            label="Partner type"
-            isLabelHidden
-            value={type}
-            onChange={setType}
-            options={["Companies", "Student organizations", "All partners"]}
-            variant="secondary"
-          />
-          <Selector
-            label="Industry"
-            isLabelHidden
-            value={industry}
-            onChange={setIndustry}
-            options={[
-              "All industries",
-              ...new Set(partners.map((p) => p.industry)),
-            ]}
-            variant="secondary"
-          />
-          <Button
-            label={`Saved${count ? ` (${count})` : ""}`}
-            variant={savedOnly ? "secondary" : "ghost"}
-            icon={<Bookmark size={17} />}
-            onClick={() => setSavedOnly(!savedOnly)}
-          />
-        </HStack>
-      </VStack>
-    </LayoutHeader>
-  );
   const discovered = (
-    <Layout
-      height="fill"
-      padding={0}
-      header={discoveryHeader}
-      end={
-        wide ? (
-          <LayoutPanel
-            width={detail ? "22rem" : "19rem"}
-            padding={0}
-            hasDivider
-            label={detail ? "Partner details" : "Discovery filters"}
-          >
-            {detail ? <Details p={detail} /> : <Filters />}
-          </LayoutPanel>
-        ) : undefined
-      }
-    >
+    <Layout height="fill" padding={0}>
       <LayoutContent padding={4} label="Partner directory">
-        <VStack xstyle={s.collection}>
-          <HStack
-            justify="between"
-            vAlign="center"
-            wrap="wrap"
-            gap={3}
-            paddingBlock={3}
-          >
-            <Copy small>
-              {savedOnly ? "Saved partners" : type} · {filtered.length}{" "}
-              {filtered.length === 1 ? "result" : "results"}
-            </Copy>
-            <Selector
-              label="Sort partners"
-              isLabelHidden
-              value={sort}
-              onChange={setSort}
-              options={["Best match", "Highest rated", "Name A–Z"]}
-              variant="ghost"
-            />
-          </HStack>
-          {filtered.length ? (
-            filtered.map((p) => <PartnerRow key={p.id} p={p} />)
-          ) : (
-            <Empty
-              title="No partners match yet."
-              body="Try a broader search or remove a filter to discover more possibilities."
-              action={<Button label="Clear filters" onClick={clear} />}
-            />
-          )}
-          <VStack xstyle={s.savedHint}>
-            You’re viewing sample partners from the Canva prototype.
+        <VStack gap={4} xstyle={s.workspace}>
+          <Heading level={1} className={stylex.props(s.pageName).className}>
+            Discover
+          </Heading>
+          <VStack xstyle={s.mvpPanel} padding={4} gap={3}>
+            <HStack gap={3} wrap="wrap" vAlign="center">
+              <StackItem size="fill">
+                <TextInput
+                  label="Search partners"
+                  isLabelHidden
+                  type="search"
+                  value={query}
+                  onChange={setQuery}
+                  startIcon={<Search size={19} />}
+                  placeholder="Search by partner, industry or opportunity…"
+                  hasClear
+                  size="lg"
+                />
+              </StackItem>
+              <Selector
+                label="Sort partners"
+                value={sort}
+                onChange={setSort}
+                options={["Best match", "Highest rated", "Name A–Z"]}
+                variant="secondary"
+                isLabelHidden
+              />
+              {!wide && (
+                <Button
+                  label="Filters"
+                  icon={<SlidersHorizontal size={17} />}
+                  onClick={() => setFiltersOpen(true)}
+                />
+              )}
+            </HStack>
+            <HStack gap={2} wrap="wrap" vAlign="center">
+              <Selector
+                label="Partner type"
+                value={type}
+                onChange={setType}
+                options={["Companies", "Student organizations", "All partners"]}
+                variant="secondary"
+                isLabelHidden
+              />
+              <Button
+                label={`Saved${count ? ` (${count})` : ""}`}
+                variant={savedOnly ? "secondary" : "ghost"}
+                icon={<Bookmark size={17} />}
+                onClick={() => setSavedOnly(!savedOnly)}
+              />
+              <Text color="secondary" size="sm">
+                {filtered.length} {filtered.length === 1 ? "result" : "results"}
+              </Text>
+            </HStack>
+          </VStack>
+          <VStack xstyle={[s.discoverLayout, wide && s.discoverWide]}>
+            {wide && (
+              <aside {...stylex.props(s.mvpPanel)}>
+                <Filters />
+              </aside>
+            )}
+            {filtered.length ? (
+              <VStack xstyle={s.partnerGrid}>
+                {filtered.map((p) => (
+                  <PartnerRow key={p.id} p={p} />
+                ))}
+              </VStack>
+            ) : (
+              <Empty
+                title="No partners match yet."
+                body="Try a broader search or remove a filter."
+                action={<Button label="Clear filters" onClick={clear} />}
+              />
+            )}
           </VStack>
         </VStack>
       </LayoutContent>
@@ -822,74 +778,145 @@ export default function App() {
     );
   }
   const dashboard = (
-    <>
-      <PageTitle
-        title={`Welcome back, ${data.profile.name.split(" ")[0]}.`}
-        body={`${data.profile.role} · ${data.profile.organization}`}
-      />
-      <VStack xstyle={s.welcome}>
-        <Heading level={2} color="inherit">
-          A great partnership starts with a hello.
-        </Heading>
-        <Text color="inherit">
-          Find the companies and campus communities that share your purpose.
-        </Text>
-        <HStack>
-          <Button label="Discover partners" onClick={() => go("Discover")} />
-        </HStack>
-      </VStack>
-      <Grid columns={{ minWidth: 170, max: 4 }} gap={6}>
+    <VStack gap={4}>
+      <HStack
+        xstyle={[s.mvpPanel, s.welcomeFrame]}
+        gap={4}
+        padding={4}
+        vAlign="center"
+      >
+        <Avatar name={data.profile.name} size="lg" shape="rounded" />
+        <VStack gap={1}>
+          <Heading
+            level={1}
+            className={stylex.props(s.dashboardTitle).className}
+          >
+            Welcome back, {data.profile.name}
+          </Heading>
+          <Copy muted>
+            {data.profile.role} · {data.profile.organization}
+          </Copy>
+        </VStack>
+      </HStack>
+      <VStack xstyle={s.metricsGrid}>
         {[
           ["Active inquiries", "6"],
           ["Confirmed collaborations", "4"],
           ["Documents in review", "3"],
-          ["Partner trust score", "4.9 / 5.0"],
+          ["Partner trust score", "4.9"],
         ].map(([label, value]) => (
-          <VStack key={label} xstyle={s.stat}>
-            <Heading level={2} className={stylex.props(s.statNumber).className}>
-              {value}
-            </Heading>
-            <Copy muted>{label}</Copy>
+          <VStack
+            key={label}
+            xstyle={[s.mvpPanel, s.metric]}
+            gap={3}
+            padding={4}
+          >
+            <Text weight="bold" size="sm">
+              {label}
+            </Text>
+            <HStack justify="end" vAlign="end" gap={1}>
+              <strong {...stylex.props(s.metricValue)}>{value}</strong>
+              {label === "Partner trust score" && <Text>/5.0</Text>}
+            </HStack>
           </VStack>
         ))}
-      </Grid>
-      <Copy small>Summary figures from the original Canva dashboard.</Copy>
-      <VStack xstyle={s.section}>
-        <HStack justify="between" vAlign="center">
-          <Heading level={2}>Active collaboration pipeline</Heading>
-          <Button
-            label="View all"
-            variant="ghost"
-            onClick={() => go("Collaborations")}
-          />
-        </HStack>
-        <CollabRows limit={3} />
       </VStack>
-      <Grid columns={{ minWidth: 260, max: 2 }} gap={8}>
-        <VStack gap={4}>
-          <Heading level={2}>Upcoming deadline</Heading>
-          <Copy>Submit Signed MOA to Apex Cloud</Copy>
-          <Copy small>
-            Hackathon 2026 contractual sponsorship
-            <br />
-            Due Nov. 20, 2026 · Canva sample date
-          </Copy>
-          <Button
-            label="Open document"
-            onClick={() => {
-              go("Documents");
-              setDoc(data.docs[0]);
-            }}
-          />
+      <VStack xstyle={s.dashboardGrid}>
+        <VStack gap={4} xstyle={s.mvpPanel} padding={4}>
+          <HStack justify="between" vAlign="center" gap={3} wrap="wrap">
+            <Heading level={2} className={stylex.props(s.heading).className}>
+              Active collaboration pipeline
+            </Heading>
+            <Button
+              label="View more"
+              variant="primary"
+              onClick={() => go("Collaborations")}
+            />
+          </HStack>
+          <section
+            {...stylex.props(s.pipeline)}
+            aria-label="Active collaborations"
+          >
+            <VStack xstyle={[s.pipelineRow, s.pipelineLabels]}>
+              <Text weight="bold">Partner &amp; program</Text>
+              <Text weight="bold">Opportunity scope</Text>
+              <Text weight="bold">Status</Text>
+            </VStack>
+            {data.collabs.slice(0, 3).map((c) => (
+              <VStack key={c.id} xstyle={s.pipelineRow}>
+                <VStack gap={1}>
+                  <Text weight="bold">{byId(c.partnerId).name}</Text>
+                  <Text size="sm" color="secondary">
+                    {c.program}
+                  </Text>
+                </VStack>
+                <Text color="accent" size="sm">
+                  {c.scope}
+                </Text>
+                <span
+                  {...stylex.props(
+                    s.status,
+                    c.status === "Accepted" && s.statusAccepted,
+                    c.status === "Under Partner Review" && s.statusReview,
+                  )}
+                >
+                  {c.status}
+                </span>
+              </VStack>
+            ))}
+          </section>
         </VStack>
         <VStack gap={4}>
-          <Heading level={2}>Recent communication</Heading>
-          <Copy>Bianca Rice · Confidently U Inc.</Copy>
-          <Copy muted>“We reviewed your proposal…”</Copy>
-          <Button label="Read conversation" onClick={() => go("Messages")} />
+          <VStack gap={3} xstyle={s.mvpPanel} padding={4}>
+            <Heading level={2} className={stylex.props(s.heading).className}>
+              Recent communications
+            </Heading>
+            <HStack gap={3} xstyle={s.messagePreview} padding={3}>
+              <Avatar name="Bianca Rice" size="sm" />
+              <VStack gap={1}>
+                <Text weight="bold">Bianca Rice</Text>
+                <Text color="accent" size="sm">
+                  Confidently U Inc.
+                </Text>
+                <Text color="secondary" size="sm">
+                  “We reviewed your proposal…”
+                </Text>
+              </VStack>
+            </HStack>
+            <Button
+              label="View all messages"
+              variant="primary"
+              onClick={() => go("Messages")}
+            />
+          </VStack>
+          <VStack gap={3} xstyle={s.mvpPanel} padding={4}>
+            <Heading level={2} className={stylex.props(s.heading).className}>
+              Upcoming deadlines
+            </Heading>
+            <HStack>
+              <span {...stylex.props(s.status, s.statusReview)}>
+                Due Nov. 20, 2026
+              </span>
+            </HStack>
+            <Text weight="bold">Submit Signed MOA to Apex Cloud</Text>
+            <Text color="secondary" size="sm">
+              Hackathon 2026 contractual sponsorship
+            </Text>
+            <Button
+              label="Open document"
+              variant="ghost"
+              onClick={() => {
+                go("Documents");
+                setDoc(data.docs[0]);
+              }}
+            />
+          </VStack>
         </VStack>
-      </Grid>
-    </>
+      </VStack>
+      <Text size="sm" color="secondary">
+        Summary figures and deadline from the Canva draft.
+      </Text>
+    </VStack>
   );
   const collaborations = (
     <>
@@ -1107,40 +1134,46 @@ export default function App() {
         title="Membership"
         body="Choose how you explore partnerships."
       />
+      <HStack gap={8} wrap="wrap" vAlign="center">
+        <TierCarousel tier={tier} onChange={setTier} />
+        <VStack gap={5} maxWidth="32rem">
+          <Heading level={2}>More possibilities, at your pace.</Heading>
+          <HStack
+            role="group"
+            aria-label="Membership tier"
+            xstyle={s.tierSelector}
+          >
+            <i
+              aria-hidden="true"
+              {...stylex.props(s.tierIndicator)}
+              style={{ transform: `translateX(${tiers.indexOf(tier) * 100}%)` }}
+            />
+            {tiers.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={tier === name}
+                {...stylex.props(s.tierOption)}
+                onClick={() => setTier(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </HStack>
+          <Copy muted>Preview the membership tiers in this demo.</Copy>
+          <Button
+            label={`Preview ${tier}`}
+            variant="primary"
+            onClick={() => {
+              update(
+                { ...data, member: tier !== "Free" },
+                `${tier} preview saved locally. No payment was taken.`,
+              );
+            }}
+          />
+        </VStack>
+      </HStack>
       <VStack maxWidth="40rem" gap={5}>
-        <Heading level={2}>
-          {data.member
-            ? "Your demo preview is active."
-            : "A little more room to discover."}
-        </Heading>
-        <Copy>
-          The project brief proposes a freemium membership. This preview
-          demonstrates the membership state without charging or processing
-          payments.
-        </Copy>
-        <Chips
-          items={[
-            "Partner discovery",
-            "Collaboration requests",
-            "Messaging",
-            "Document workspace",
-          ]}
-        />
-        <Button
-          label={data.member ? "Return to free demo" : "Preview membership"}
-          variant="primary"
-          onClick={() =>
-            update(
-              { ...data, member: !data.member },
-              data.member
-                ? "Free demo restored."
-                : "Membership preview enabled locally. No payment was taken.",
-            )
-          }
-        />
-        <Copy small>
-          No price or paid benefits were specified in the supplied brief.
-        </Copy>
         <VStack xstyle={s.rule} gap={3}>
           <Heading level={2}>Demo data</Heading>
           <Copy muted>
@@ -1196,7 +1229,7 @@ export default function App() {
         ) : (
           <Layout height="fill" padding={0}>
             <LayoutContent padding={4} label={page}>
-              <VStack padding={4} gap={4} maxWidth="90rem">
+              <VStack padding={4} gap={4} maxWidth="90rem" xstyle={s.workspace}>
                 {content}
               </VStack>
             </LayoutContent>
@@ -1223,7 +1256,7 @@ export default function App() {
         <Filters />
       </Dialog>
       <Dialog
-        isOpen={Boolean(detail) && !wide}
+        isOpen={Boolean(detail)}
         onOpenChange={(v) => {
           if (!v) setDetail(null);
         }}

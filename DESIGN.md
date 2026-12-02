@@ -101,13 +101,13 @@ components:
 
 **Creative North Star: "Partnership directory"**
 
-A university partnership directory: deep teal navigation, a white reading field, Figtree typography, open records and plain-language status. DiscoverKeys makes a relevant campus partnership legible as a relationship record with an obvious next action.
+A university partnership directory: white navigation with a solid teal selection, a pale teal workspace, Figtree typography, open records and plain-language status. DiscoverKeys makes a relevant campus partnership legible as a relationship record with an obvious next action.
 
-The interface is spacious around partner evidence and direct around controls. Tonal panels group refinement and conversation; record dividers and consistent alignment do the work of repeated card frames. The same shell and readable hierarchy carry discovery, collaborations, messages, documents, reviews and profiles.
+The interface is spacious around partner evidence and direct around controls. Tonal panels group refinement and conversation. Discovery uses cards for individual partners, and the dashboard pipeline uses aligned rows. The same shell and readable hierarchy carry discovery, collaborations, messages, documents, reviews and profiles.
 
 **Key Characteristics:**
-- Deep teal navigation with a white selected destination.
-- Open partner records with visible industry, opportunity and scope.
+- Light navigation with a solid teal selected destination.
+- Partner cards with visible industry, opportunity and rating.
 - Readable body and secondary text, with compact native controls.
 - A focused filter stack and explicit local-save feedback.
 
@@ -146,15 +146,15 @@ The typography is direct and friendly. The main discovery title is the strongest
 
 ## Layout
 
-The React/TypeScript/Vite app uses Astryx 0.7.17 with StyleX. `AppShell` occupies `100dvh`, has zero content padding and a top navigation region with a minimum height of 4.5rem. The desktop rail is 15rem wide. The scaffolded `Layout` preserves separate header, scrolling content and end-panel regions; header/content insets use spacing-4. Inner discovery introduction and collection align through another spacing-4 inset. Repeated gaps and section padding follow the frontmatter quarter-rem spacing scale.
+The React/TypeScript/Vite app uses Astryx 0.7.17 with StyleX. The full-width header spans the workspace and 15rem desktop rail. Discover places search and sorting above the filter panel and partner grid. The desktop dashboard places four metrics above the pipeline, recent communications and deadlines.
 
-At widths below 768px, the rail becomes a navigation dialog and the compact top bar shows the menu, brand and first name. Search and selectors wrap without hiding filter access. Partner rows wrap their actions and metadata while preserving reading order. At widths from 768px through 1239px, navigation remains visible and detail/filter access uses dialogs. At 1240px and above, a right panel shows filters (19rem) or selected partner detail (22rem). The top-level Filters action also remains available. Non-discovery pages share the shell and an inset content stack capped at 90rem.
+Below 768px the sidebar moves into a navigation dialog. Below 900px filters open in a dialog, and below 1020px each partner card fills one row. Dashboard regions stack at narrower widths.
 
 Dialogs use the native Astryx `Dialog` with a zero-padding `Layout`, a padded header region and a content region. Navigation is 19rem wide, filters 24rem, and responsive partner detail 32rem, subject to native viewport constraints. Preserve native focus trapping/restoration. Page navigation moves focus to the destination h1 after rendering, with no forced scroll.
 
 ## Elevation & Depth
 
-The workspace is flat by default. White and gray tonal layering, fine dividers and whitespace distinguish records and panels. Native Astryx overlays retain their library elevation. The custom save notice uses `0 0.5rem 1.5rem color-mix(in srgb, var(--color-text-primary) 16%, transparent)`; do not transfer this overlay shadow to records.
+White surfaces, fine dividers and restrained shadows distinguish partner cards, filters and dashboard panels. Native Astryx overlays retain their library elevation. The custom save notice uses `0 0.5rem 1.5rem color-mix(in srgb, var(--color-text-primary) 16%, transparent)`; do not transfer this overlay shadow to records.
 
 **The Open Record Rule.** Keep dense collections in aligned rows with fine dividers rather than individually framed cards.
 
@@ -174,7 +174,7 @@ Search uses a native large `TextInput`, a search icon and clear action, with a v
 
 ### Navigation
 
-The teal rail contains icon-and-text links, a white selected destination and subdued inactive links. Hover adds a translucent white surface. Counts remain textual counts. Mobile reuses the same navigation inside a native focus-managed dialog; selecting a destination closes it and focuses the new page heading.
+The white rail contains icon-and-text links and uses a solid teal background for the current page. Hover adds a quiet teal surface. Counts remain textual counts. Mobile reuses the same navigation inside a native focus-managed dialog; selecting a destination closes it and focuses the new page heading.
 
 ### Chips / Tags
 
@@ -182,7 +182,7 @@ Scope tags are soft gray and quiet; they convey partner facts rather than numeri
 
 ### Partner Records / Containers
 
-Partner records are open rows with a fine bottom divider and a subtle gray hover mix. Identity, name, industry, opportunity, scope and actions form a consistent stack; preserve the responsive wrap. There is no canonical card primitive for directory collections. Filter stacks, welcome panels and message bubbles are tonal containers with the existing element/container corner vocabulary.
+Discovery cards show identity, rating, industry, description, opportunities and actions in that order. Filter stacks, welcome panels and message bubbles are tonal containers with the existing element/container corner vocabulary.
 
 ### Filter Stack and Confirmation
 
@@ -201,6 +201,9 @@ Save confirmations explicitly say the change is local. Durable demo state is sto
 
 ### Don't:
 - Don’t use badges for categories or status; badges are for counts.
-- Don’t turn directory collections into grids of decorative cards.
 - Don’t imply that demo messages, requests or documents reach real partners.
 - Don’t replace canonical scope matching with literal package-label matching.
+
+## Motion refinement
+
+Membership uses three illustrative tiers: Free, Pro and Team. The outgoing card arcs behind the next card over 560ms, and the selected tier indicator slides over 380ms. Page changes use native view-transition crossfades with immediate rendering as fallback. Reduced-motion preferences bypass these movements.
