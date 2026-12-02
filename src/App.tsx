@@ -79,6 +79,7 @@ import {
   matchesReach,
 } from "./DiscoveryFilters";
 import { PartnerCard } from "./PartnerCard";
+import discoverKeysLogo from "./discoverkeys-logo.svg";
 import { PartnerProfilePopup, ProfilePopup } from "./ProfilePopup";
 import { TierCarousel } from "./TierCarousel";
 import { readPreferredTier, tiers, type Tier } from "./membershipPlans";
@@ -150,17 +151,6 @@ function Copy({
         {children}
       </Text>
     </VStack>
-  );
-}
-function Mark() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" {...stylex.props(s.logoMark)}>
-      <path fill="currentColor" d="M15 2v9a7 7 0 1 0 7 8h9A16 16 0 1 1 15 2Z" />
-      <path
-        fill="currentColor"
-        d="M19 1h12v3A12 12 0 0 1 19 16v-7a5 5 0 0 0 5-5h-5Z"
-      />
-    </svg>
   );
 }
 function PartnerMark({ p }: { p: Partner }) {
@@ -373,7 +363,7 @@ export default function App() {
     </VStack>
   );
   const top = (
-    <HStack vAlign="center" gap={3} xstyle={s.top}>
+    <HStack vAlign="center" gap={mobile ? 2 : 3} xstyle={s.top}>
       {mobile && (
         <IconButton
           label="Open navigation"
@@ -391,8 +381,13 @@ export default function App() {
           }}
           {...stylex.props(s.brand)}
         >
-          <Mark />
-          DiscoverKeys
+          <img
+            src={discoverKeysLogo}
+            alt="DiscoverKeys"
+            width={724}
+            height={106}
+            {...stylex.props(s.brandImage)}
+          />
         </a>
       </VStack>
       {!mobile && (
@@ -413,12 +408,21 @@ export default function App() {
         variant="ghost"
         onClick={() => go("Messages")}
       />
-      <Button
-        label={mobile ? data.profile.name.split(" ")[0] : data.profile.name}
-        variant="ghost"
-        icon={<Avatar name={data.profile.name} size="sm" />}
-        onClick={() => go("My Profile")}
-      />
+      {mobile ? (
+        <IconButton
+          label={`My profile, ${data.profile.name}`}
+          variant="ghost"
+          icon={<Avatar name={data.profile.name} size="sm" />}
+          onClick={() => go("My Profile")}
+        />
+      ) : (
+        <Button
+          label={data.profile.name}
+          variant="ghost"
+          icon={<Avatar name={data.profile.name} size="sm" />}
+          onClick={() => go("My Profile")}
+        />
+      )}
     </HStack>
   );
   const filterProps = {

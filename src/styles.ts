@@ -152,15 +152,11 @@ export const s = stylex.create({
     gap: "var(--spacing-4)",
   },
   brand: {
-    fontSize: "clamp(1.125rem, 2vw, 1.75rem)",
-    fontWeight: 700,
-    letterSpacing: "-0.03em",
-    color: "var(--color-text-accent)",
-    textDecoration: "none",
-    display: "flex",
-    alignItems: "center",
-    gap: "var(--spacing-2)",
+    display: "block",
+    width: "100%",
+    maxWidth: "13.75rem",
   },
+  brandImage: { display: "block", width: "100%", height: "auto" },
   railLink: {
     display: "flex",
     alignItems: "center",
@@ -202,10 +198,12 @@ export const s = stylex.create({
     borderTopColor:
       "color-mix(in srgb, var(--color-text-primary) 15%, transparent)",
   },
-  logoMark: { width: "1.8rem", height: "1.8rem", flexShrink: 0 },
   top: {
     minHeight: "4.5rem",
-    paddingInline: "var(--spacing-6)",
+    paddingInline: {
+      default: "var(--spacing-6)",
+      "@media (max-width: 767px)": "var(--spacing-3)",
+    },
     borderBottomWidth: "0.0625rem",
     borderBottomStyle: "solid",
     borderBottomColor: "var(--color-border)",
