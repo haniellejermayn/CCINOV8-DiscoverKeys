@@ -90,22 +90,6 @@ export const s = stylex.create({
     alignItems: "start",
     gap: "var(--spacing-4)",
   },
-  pipeline: { display: "grid" },
-  pipelineRow: {
-    display: "grid",
-    gridTemplateColumns: {
-      default: "minmax(0,1fr)",
-      "@media (min-width: 900px)":
-        "minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)",
-    },
-    alignItems: "center",
-    gap: "var(--spacing-3)",
-    borderTop: "0.0625rem solid var(--color-border)",
-    paddingBlock: "var(--spacing-4)",
-  },
-  pipelineLabels: {
-    display: { default: "none", "@media (min-width: 900px)": "grid" },
-  },
   status: {
     justifySelf: "start",
     fontSize: "0.875rem",

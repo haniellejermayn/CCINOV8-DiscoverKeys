@@ -697,50 +697,91 @@ export default function App() {
         ))}
       </dl>
       <VStack xstyle={s.dashboardGrid}>
-        <VStack gap={4} xstyle={s.mvpPanel} padding={4}>
+        <section
+          className="dashboard-pipeline"
+          aria-labelledby="dashboard-pipeline-heading"
+        >
           <HStack justify="between" vAlign="center" gap={3} wrap="wrap">
-            <Heading level={2} className={stylex.props(s.heading).className}>
+            <Heading
+              id="dashboard-pipeline-heading"
+              level={2}
+              className={stylex.props(s.heading).className}
+            >
               Active collaboration pipeline
             </Heading>
             <Button
-              label="View more"
-              variant="primary"
+              label="All collaborations"
+              variant="secondary"
               onClick={() => go("Collaborations")}
             />
           </HStack>
-          <section
-            {...stylex.props(s.pipeline)}
-            aria-label="Active collaborations"
-          >
-            <VStack xstyle={[s.pipelineRow, s.pipelineLabels]}>
-              <Text weight="bold">Partner &amp; program</Text>
-              <Text weight="bold">Opportunity scope</Text>
-              <Text weight="bold">Status</Text>
-            </VStack>
-            {data.collabs.slice(0, 3).map((c) => (
-              <VStack key={c.id} xstyle={s.pipelineRow}>
-                <VStack gap={1}>
-                  <Text weight="bold">{byId(c.partnerId).name}</Text>
-                  <Text size="sm" color="secondary">
-                    {c.program}
-                  </Text>
-                </VStack>
-                <Text color="accent" size="sm">
-                  {c.scope}
-                </Text>
-                <span
-                  {...stylex.props(
-                    s.status,
-                    c.status === "Accepted" && s.statusAccepted,
-                    c.status === "Under Partner Review" && s.statusReview,
-                  )}
-                >
-                  {c.status}
-                </span>
-              </VStack>
-            ))}
-          </section>
-        </VStack>
+          {data.collabs.length ? (
+            <table
+              className="dashboard-pipeline__table"
+              role="table"
+              aria-labelledby="dashboard-pipeline-heading"
+            >
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">
+                    Partner &amp; program
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Opportunity scope
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Status
+                  </th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {data.collabs.slice(0, 3).map((c) => (
+                  <tr key={c.id} role="row">
+                    <th scope="row" role="rowheader">
+                      <span className="dashboard-pipeline__partner">
+                        {byId(c.partnerId).name}
+                      </span>
+                      <span className="dashboard-pipeline__program">
+                        {c.program}
+                      </span>
+                    </th>
+                    <td role="cell">
+                      <span
+                        className="dashboard-pipeline__compact-label"
+                        aria-hidden="true"
+                      >
+                        Opportunity scope
+                      </span>
+                      {c.scope}
+                    </td>
+                    <td role="cell">
+                      <span
+                        className="dashboard-pipeline__compact-label"
+                        aria-hidden="true"
+                      >
+                        Status
+                      </span>
+                      <span
+                        className={`dashboard-pipeline__status ${
+                          stylex.props(
+                            s.status,
+                            c.status === "Accepted" && s.statusAccepted,
+                            c.status === "Under Partner Review" &&
+                              s.statusReview,
+                          ).className
+                        }`}
+                      >
+                        {c.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p>No collaborations yet.</p>
+          )}
+        </section>
         <VStack gap={4}>
           <VStack gap={3} xstyle={s.mvpPanel} padding={4}>
             <Heading level={2} className={stylex.props(s.heading).className}>
