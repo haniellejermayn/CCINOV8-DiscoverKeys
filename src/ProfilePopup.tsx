@@ -42,7 +42,7 @@ export function ProfilePopup({
   return (
     <dialog
       ref={dialog}
-      className="profile-popup"
+      className="profile-popup workspace-popup"
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

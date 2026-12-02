@@ -72,6 +72,7 @@ import {
 } from "./data";
 import { s } from "./styles";
 import "./workspaceLayout.css";
+import "./popupMotion.css";
 import { MessagesWorkspace } from "./MessagesWorkspace";
 import {
   DiscoveryFilters,
@@ -110,7 +111,11 @@ const nav = [
 const icons = { Technology: Code2, Media: Camera, Environmental: Leaf };
 const uid = () => crypto.randomUUID();
 // DialogHeader is a Layout region; every dialog uses the documented header/content frame.
-function Dialog({ children, ...props }: ComponentProps<typeof CoreDialog>) {
+function Dialog({
+  children,
+  className,
+  ...props
+}: ComponentProps<typeof CoreDialog>) {
   const flatten = (nodes: ReactNode): ReactNode[] =>
     Children.toArray(nodes).flatMap((node) =>
       isValidElement<{ children?: ReactNode }>(node) && node.type === Fragment
@@ -123,7 +128,11 @@ function Dialog({ children, ...props }: ComponentProps<typeof CoreDialog>) {
   );
   const body = parts.filter((node) => node !== header);
   return (
-    <CoreDialog {...props} padding={0}>
+    <CoreDialog
+      {...props}
+      padding={0}
+      className={className ? `workspace-popup ${className}` : "workspace-popup"}
+    >
       <Layout
         padding={0}
         header={header ? <VStack padding={4}>{header}</VStack> : undefined}
