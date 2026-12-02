@@ -285,7 +285,6 @@ export type Doc = {
 export type Review = {
   id: string;
   partnerId: string;
-  collaborationId?: string;
   rating: number;
   body: string;
   author: string;

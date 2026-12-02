@@ -616,53 +616,6 @@
   color: var(--color-text-accent);
 }
 
-.pitch-review-rating {
-  display: grid;
-  gap: var(--spacing-2);
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.pitch-review-rating legend {
-  font-weight: 600;
-  margin-block-end: var(--spacing-2);
-}
-
-.pitch-review-star {
-  position: relative;
-  display: grid;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  border-radius: var(--radius-element);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-}
-
-.pitch-review-star[data-filled="true"] {
-  color: var(--color-text-accent);
-}
-
-.pitch-review-star:hover {
-  background: var(--discoverkeys-teal-wash);
-}
-
-.pitch-review-star input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.pitch-review-star:has(input:focus-visible) {
-  outline: 2px solid var(--focus-outline-color);
-  outline-offset: 2px;
-}
-
-
 .pitch-portfolio__records {
   margin: 0;
   padding: 0;
