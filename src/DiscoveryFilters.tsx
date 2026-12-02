@@ -68,15 +68,20 @@ export function DiscoveryFilters({
 
   return (
     <VStack xstyle={s.filterPanel}>
-      <HStack gap={2} vAlign="center" justify="between">
-        <HStack gap={2} vAlign="center">
-          <VStack xstyle={s.filterMark} aria-hidden="true">
-            <SlidersHorizontal size={19} />
-          </VStack>
-          <Heading level={2} className={stylex.props(s.filterTitle).className}>
-            Refine discovery
-          </Heading>
-        </HStack>
+      <HStack gap={2} vAlign="center" justify={onDone ? "end" : "between"}>
+        {!onDone && (
+          <HStack gap={2} vAlign="center">
+            <VStack xstyle={s.filterMark} aria-hidden="true">
+              <SlidersHorizontal size={19} />
+            </VStack>
+            <Heading
+              level={2}
+              className={stylex.props(s.filterTitle).className}
+            >
+              Refine discovery
+            </Heading>
+          </HStack>
+        )}
         <Button
           label="Reset"
           variant="ghost"
@@ -89,7 +94,6 @@ export function DiscoveryFilters({
       <VStack xstyle={s.filterVerified}>
         <Switch
           label="Verified only"
-          description="Show partners with verification listed"
           labelIcon={<ShieldCheck size={17} aria-hidden="true" />}
           labelPosition="start"
           labelSpacing="spread"

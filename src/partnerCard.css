@@ -43,6 +43,7 @@
   font-size: 1.125rem;
   line-height: 1.22;
   letter-spacing: -0.018em;
+  overflow-wrap: anywhere;
 }
 
 .partner-card button {
@@ -56,17 +57,6 @@
 .partner-card button:focus-visible {
   outline: 2px solid var(--card-action);
   outline-offset: 3px;
-}
-
-.partner-card .partner-card__name {
-  padding: 0;
-  text-align: start;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.partner-card .partner-card__name:hover {
-  color: var(--card-action);
 }
 
 .partner-card .partner-card__industry {

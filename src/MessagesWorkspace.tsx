@@ -216,10 +216,7 @@ export function MessagesWorkspace({
               <h2 id="message-thread-heading" ref={threadTitle} tabIndex={-1}>
                 {partner.name}
               </h2>
-              <p>
-                {partner.id === "confidently" ? "Bianca Rice · " : ""}
-                {partner.industry}
-              </p>
+              <p>{partner.industry}</p>
             </div>
             <button
               type="button"
@@ -261,7 +258,6 @@ export function MessagesWorkspace({
               <div className="messages-empty">
                 <MessageSquare size={24} aria-hidden="true" />
                 <h3>Start the conversation</h3>
-                <p>Write an introduction to {partner.name}.</p>
               </div>
             )}
             {relatedDocs.length > 0 && (
@@ -306,7 +302,7 @@ export function MessagesWorkspace({
               onChange={(event) => onDraft(event.target.value)}
             />
             <div className="messages-composer__footer">
-              <span>Saved in your workspace</span>
+              <span>Visible only in this workspace</span>
               <button type="submit" disabled={!draft.trim()}>
                 Save message
               </button>

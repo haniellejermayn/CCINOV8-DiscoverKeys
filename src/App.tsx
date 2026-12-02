@@ -29,7 +29,6 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { Dialog as CoreDialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import {
-  Bell,
   Compass,
   LayoutDashboard,
   Handshake,
@@ -73,6 +72,7 @@ import {
 import { s } from "./styles";
 import "./workspaceLayout.css";
 import "./popupMotion.css";
+import "./workspacePopup.css";
 import { MessagesWorkspace } from "./MessagesWorkspace";
 import {
   DiscoveryFilters,
@@ -108,14 +108,39 @@ const nav = [
   ["Organization Page", Building2],
   ["Membership", Crown],
 ] as const;
+const collaborationStatuses = [
+  "Pending Review",
+  "Under Partner Review",
+  "Accepted",
+  "Completed",
+] as const satisfies readonly Collab["status"][];
+const collaborationViews = ["All", ...collaborationStatuses] as const;
+
+const dashboardMetrics = [
+  { label: "Active inquiries", value: "6", Icon: MessageCircle, tone: "mist" },
+  {
+    label: "Confirmed collaborations",
+    value: "4",
+    Icon: Handshake,
+    tone: "sky",
+  },
+  { label: "Documents in review", value: "3", Icon: Files, tone: "cornflower" },
+  {
+    label: "Partner trust score",
+    value: "4.9",
+    outOf: "5",
+    Icon: Star,
+    tone: "navy",
+  },
+];
+
 const icons = { Technology: Code2, Media: Camera, Environmental: Leaf };
 const uid = () => crypto.randomUUID();
 // DialogHeader is a Layout region; every dialog uses the documented header/content frame.
 function Dialog({
   children,
-  className,
   ...props
-}: ComponentProps<typeof CoreDialog>) {
+}: Omit<ComponentProps<typeof CoreDialog>, "padding" | "className">) {
   const flatten = (nodes: ReactNode): ReactNode[] =>
     Children.toArray(nodes).flatMap((node) =>
       isValidElement<{ children?: ReactNode }>(node) && node.type === Fragment
@@ -131,11 +156,15 @@ function Dialog({
     <CoreDialog
       {...props}
       padding={0}
-      className={className ? `workspace-popup ${className}` : "workspace-popup"}
+      className="workspace-popup workspace-dialog"
     >
       <Layout
         padding={0}
-        header={header ? <VStack padding={4}>{header}</VStack> : undefined}
+        header={
+          header ? (
+            <VStack className="workspace-dialog__header">{header}</VStack>
+          ) : undefined
+        }
       >
         <LayoutContent padding={0}>{body}</LayoutContent>
       </Layout>
@@ -178,13 +207,13 @@ function Empty({
   action,
 }: {
   title: string;
-  body: string;
+  body?: string;
   action?: ReactNode;
 }) {
   return (
     <VStack xstyle={s.empty}>
       <Heading level={2}>{title}</Heading>
-      <Copy muted>{body}</Copy>
+      {body && <Copy muted>{body}</Copy>}
       {action}
     </VStack>
   );
@@ -219,7 +248,7 @@ export default function App() {
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
   const [reviewForm, setReviewForm] = useState(false);
   const [switchProfileOpen, setSwitchProfileOpen] = useState(false);
-  const [view, setView] = useState("All");
+  const [view, setView] = useState<(typeof collaborationViews)[number]>("All");
   const [resetOpen, setResetOpen] = useState(false);
   const preferredTier = readPreferredTier(data.preferredTier);
   const [tier, setTier] = useState<Tier>(preferredTier ?? "Free");
@@ -415,7 +444,7 @@ export default function App() {
           />
         </a>
       </VStack>
-      {!mobile && (
+      {!mobile && page !== "Discover" && (
         <TextInput
           label="Search directory"
           controlXstyle={s.searchControl}
@@ -427,24 +456,26 @@ export default function App() {
           startIcon={<Search size={18} />}
         />
       )}
-      <IconButton
-        label="Recent messages"
-        icon={<Bell size={20} />}
-        variant="ghost"
-        onClick={() => go("Messages")}
-      />
       {mobile ? (
         <IconButton
           label={`My profile, ${data.profile.name}`}
           variant="ghost"
-          icon={<Avatar name={data.profile.name} size="sm" />}
+          icon={
+            <span aria-hidden="true">
+              <Avatar name={data.profile.name} size="sm" />
+            </span>
+          }
           onClick={() => go("My Profile")}
         />
       ) : (
         <Button
           label={data.profile.name}
           variant="ghost"
-          icon={<Avatar name={data.profile.name} size="sm" />}
+          icon={
+            <span aria-hidden="true">
+              <Avatar name={data.profile.name} size="sm" />
+            </span>
+          }
           onClick={() => go("My Profile")}
         />
       )}
@@ -557,15 +588,7 @@ export default function App() {
       </LayoutContent>
     </Layout>
   );
-  function PageTitle({
-    title,
-    body,
-    action,
-  }: {
-    title: string;
-    body: string;
-    action?: ReactNode;
-  }) {
+  function PageTitle({ title, action }: { title: string; action?: ReactNode }) {
     return (
       <HStack
         gap={4}
@@ -578,16 +601,15 @@ export default function App() {
           <Heading level={1} className={stylex.props(s.title).className}>
             {title}
           </Heading>
-          <Copy muted>{body}</Copy>
         </VStack>
         {action}
       </HStack>
     );
   }
-  function CollabRows({ limit }: { limit?: number }) {
-    const rows = data.collabs
-      .filter((c) => view === "All" || c.status === view)
-      .slice(0, limit);
+  function CollabRows() {
+    const rows = data.collabs.filter(
+      (c) => view === "All" || c.status === view,
+    );
     return rows.length ? (
       <VStack>
         {rows.map((c) => (
@@ -598,36 +620,26 @@ export default function App() {
               <Copy>{c.program}</Copy>
               <Copy small>{c.scope}</Copy>
             </VStack>
-            <VStack gap={2}>
-              <Copy>{c.status}</Copy>
-              {!limit && (
-                <Selector
-                  label={`Update status for ${byId(c.partnerId).name}`}
-                  isLabelHidden
-                  size="sm"
-                  value={c.status}
-                  options={[
-                    "Pending Review",
-                    "Under Partner Review",
-                    "Accepted",
-                    "Completed",
-                  ]}
-                  onChange={(v) =>
-                    update(
-                      {
-                        ...data,
-                        collabs: data.collabs.map((x) =>
-                          x.id === c.id
-                            ? { ...x, status: v as Collab["status"] }
-                            : x,
-                        ),
-                      },
-                      "Collaboration status saved locally.",
-                    )
-                  }
-                />
-              )}
-            </VStack>
+            <Selector
+              label={`Update status for ${byId(c.partnerId).name}`}
+              isLabelHidden
+              size="sm"
+              value={c.status}
+              options={[...collaborationStatuses]}
+              onChange={(v) =>
+                update(
+                  {
+                    ...data,
+                    collabs: data.collabs.map((x) =>
+                      x.id === c.id
+                        ? { ...x, status: v as Collab["status"] }
+                        : x,
+                    ),
+                  },
+                  "Collaboration status saved locally.",
+                )
+              }
+            />
             <IconButton
               label={`Message ${byId(c.partnerId).name}`}
               icon={<MessageCircle size={19} />}
@@ -639,10 +651,10 @@ export default function App() {
       </VStack>
     ) : (
       <Empty
-        title="No collaborations in this view."
-        body="Discover a partner and start a conversation to begin."
-        action={
-          <Button label="Discover partners" onClick={() => go("Discover")} />
+        title={
+          view === "All"
+            ? "No collaborations yet"
+            : "No collaborations match this status"
         }
       />
     );
@@ -668,29 +680,22 @@ export default function App() {
           </Copy>
         </VStack>
       </HStack>
-      <VStack xstyle={s.metricsGrid}>
-        {[
-          ["Active inquiries", "6"],
-          ["Confirmed collaborations", "4"],
-          ["Documents in review", "3"],
-          ["Partner trust score", "4.9"],
-        ].map(([label, value]) => (
-          <VStack
-            key={label}
-            xstyle={[s.mvpPanel, s.metric]}
-            gap={3}
-            padding={4}
-          >
-            <Text weight="bold" size="sm">
+      <dl className="dashboard-metrics" aria-label="Partnership metrics">
+        {dashboardMetrics.map(({ label, value, outOf, Icon, tone }) => (
+          <div key={label} className="dashboard-metric" data-tone={tone}>
+            <dt>
+              <span className="dashboard-metric__icon">
+                <Icon size={19} aria-hidden="true" />
+              </span>
               {label}
-            </Text>
-            <HStack justify="end" vAlign="end" gap={1}>
-              <strong {...stylex.props(s.metricValue)}>{value}</strong>
-              {label === "Partner trust score" && <Text>/5.0</Text>}
-            </HStack>
-          </VStack>
+            </dt>
+            <dd>
+              {value}
+              {outOf && <span> / {outOf}</span>}
+            </dd>
+          </div>
         ))}
-      </VStack>
+      </dl>
       <VStack xstyle={s.dashboardGrid}>
         <VStack gap={4} xstyle={s.mvpPanel} padding={4}>
           <HStack justify="between" vAlign="center" gap={3} wrap="wrap">
@@ -789,7 +794,6 @@ export default function App() {
     <>
       <PageTitle
         title="Collaborations"
-        body="Every conversation, moving toward a shared goal."
         action={
           <Button
             label="Find a partner"
@@ -799,55 +803,31 @@ export default function App() {
           />
         }
       />
-      <div className="workspace-split">
-        <section
-          className="workspace-panel"
-          aria-label="Collaboration requests"
+      <section className="workspace-panel" aria-label="Collaboration requests">
+        <div
+          className="collaboration-filters"
+          role="group"
+          aria-label="Filter collaborations by status"
         >
-          <HStack gap={2} wrap="wrap">
-            {[
-              "All",
-              "Pending Review",
-              "Under Partner Review",
-              "Accepted",
-              "Completed",
-            ].map((v) => (
-              <Button
-                key={v}
-                label={v}
-                variant={view === v ? "secondary" : "ghost"}
-                onClick={() => setView(v)}
-              />
-            ))}
-          </HStack>
-          <CollabRows />
-        </section>
-        <aside className="workspace-panel" aria-labelledby="pipeline-overview">
-          <h2 id="pipeline-overview">Pipeline overview</h2>
-          <div className="workspace-context-list">
-            {(
-              [
-                "Pending Review",
-                "Under Partner Review",
-                "Accepted",
-                "Completed",
-              ] as const
-            ).map((status) => (
-              <button
-                type="button"
-                key={status}
-                aria-pressed={view === status}
-                onClick={() => setView(view === status ? "All" : status)}
-              >
-                {status}
-                <strong>
-                  {data.collabs.filter((item) => item.status === status).length}
-                </strong>
-              </button>
-            ))}
-          </div>
-        </aside>
-      </div>
+          {collaborationViews.map((status) => (
+            <button
+              key={status}
+              type="button"
+              aria-pressed={view === status}
+              onClick={() => setView(status)}
+            >
+              {status}
+              <span>
+                {status === "All"
+                  ? data.collabs.length
+                  : data.collabs.filter((item) => item.status === status)
+                      .length}
+              </span>
+            </button>
+          ))}
+        </div>
+        <CollabRows />
+      </section>
     </>
   );
   const chatIds = [
@@ -908,7 +888,6 @@ export default function App() {
     <>
       <PageTitle
         title="Documents"
-        body="Keep your partnership agreements in one place."
         action={
           <Button
             label="Add document"
@@ -945,8 +924,7 @@ export default function App() {
           {previewDoc ? (
             <>
               <p>
-                {byId(previewDoc.partnerId).name} · {previewDoc.date} ·{" "}
-                {previewDoc.status}
+                {byId(previewDoc.partnerId).name} · {previewDoc.date}
               </p>
               <pre className="workspace-agreement">{previewDoc.content}</pre>
               <Button
@@ -965,7 +943,6 @@ export default function App() {
     <>
       <PageTitle
         title="Reviews"
-        body="Share what made a collaboration work."
         action={
           <Button
             label="Write a review"
@@ -992,7 +969,7 @@ export default function App() {
             ))
           ) : (
             <Empty
-              title="Your experience can help the next partnership."
+              title="No reviews yet"
               body="After a collaboration, leave a thoughtful review about communication, expectations, and what you accomplished."
             />
           )}
@@ -1019,10 +996,7 @@ export default function App() {
   );
   const membership = (
     <>
-      <PageTitle
-        title="Membership"
-        body="Compare plans for finding partners and managing collaborations."
-      />
+      <PageTitle title="Membership" />
       <div className="membership-plans workspace-split">
         <TierCarousel tier={tier} onChange={setTier} />
         <div className="membership-settings-column">
@@ -1047,11 +1021,9 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <p aria-live="polite">
-              {preferredTier
-                ? `Saved preference: ${preferredTier}`
-                : "Choose a plan to save your preference."}
-            </p>
+            {preferredTier && (
+              <p aria-live="polite">Preferred plan: {preferredTier}</p>
+            )}
             <button
               type="button"
               className="membership-selection__save"
@@ -1063,9 +1035,7 @@ export default function App() {
                 )
               }
             >
-              {preferredTier === tier
-                ? "Preference saved"
-                : `Save ${tier} preference`}
+              Save preference
             </button>
             <p>Plan preferences are stored on this device.</p>
           </section>
@@ -1174,18 +1144,12 @@ export default function App() {
         onOpenChange={setMenu}
         width="19rem"
         maxHeight="90dvh"
-        padding={0}
       >
         <DialogHeader title="Navigation" onOpenChange={setMenu} />
         {rail}
       </Dialog>
-      <Dialog
-        isOpen={filtersOpen}
-        onOpenChange={setFiltersOpen}
-        width="24rem"
-        padding={0}
-      >
-        <DialogHeader title="Filters" onOpenChange={setFiltersOpen} />
+      <Dialog isOpen={filtersOpen} onOpenChange={setFiltersOpen} width="24rem">
+        <DialogHeader title="Refine discovery" onOpenChange={setFiltersOpen} />
         <DiscoveryFilters
           {...filterProps}
           onDone={() => setFiltersOpen(false)}
@@ -1247,28 +1211,20 @@ export default function App() {
           onOpenChange={() => setDoc(null)}
           width="42rem"
           purpose="info"
-          padding={4}
         >
-          <DialogHeader title={doc.name} onOpenChange={() => setDoc(null)} />
-          <VStack gap={4} padding={4}>
-            <Copy>
-              {byId(doc.partnerId).name} · {doc.status}
-            </Copy>
-            <pre {...stylex.props(s.preview)}>{doc.content}</pre>
-            <HStack gap={3} wrap="wrap">
-              <Button
-                label="Download text"
-                icon={<Download size={17} />}
-                onClick={() => {
-                  const a = document.createElement("a");
-                  a.href = URL.createObjectURL(
-                    new Blob([doc.content], { type: "text/plain" }),
-                  );
-                  a.download = `${doc.name}.txt`;
-                  a.click();
-                  URL.revokeObjectURL(a.href);
-                }}
-              />
+          <DialogHeader
+            title={doc.name}
+            subtitle={byId(doc.partnerId).name}
+            onOpenChange={() => setDoc(null)}
+          />
+          <VStack className="workspace-dialog__body" gap={4}>
+            <pre className="workspace-agreement">{doc.content}</pre>
+            <HStack
+              className="workspace-dialog__actions workspace-dialog__actions--document"
+              gap={3}
+              wrap="wrap"
+              vAlign="end"
+            >
               <Selector
                 label="Document status"
                 value={doc.status}
@@ -1283,6 +1239,20 @@ export default function App() {
                     },
                     "Document status saved locally.",
                   );
+                }}
+              />
+              <Button
+                label="Download text"
+                variant="secondary"
+                icon={<Download size={17} />}
+                onClick={() => {
+                  const a = document.createElement("a");
+                  a.href = URL.createObjectURL(
+                    new Blob([doc.content], { type: "text/plain" }),
+                  );
+                  a.download = `${doc.name}.txt`;
+                  a.click();
+                  URL.revokeObjectURL(a.href);
                 }}
               />
             </HStack>
@@ -1321,17 +1291,22 @@ export default function App() {
         />
       )}
       {resetOpen && (
-        <Dialog isOpen purpose="form" onOpenChange={setResetOpen} padding={4}>
+        <Dialog isOpen purpose="form" onOpenChange={setResetOpen}>
           <DialogHeader
             title="Reset this workspace?"
             onOpenChange={setResetOpen}
           />
-          <VStack padding={4} gap={4}>
+          <VStack className="workspace-dialog__body" gap={4}>
             <Copy>
               This replaces saved partners, requests, messages, documents,
               reviews, and profile changes with the starting workspace data.
             </Copy>
-            <HStack gap={3} justify="end">
+            <HStack
+              className="workspace-dialog__actions"
+              gap={3}
+              wrap="wrap"
+              justify="end"
+            >
               <Button
                 label="Keep my changes"
                 onClick={() => setResetOpen(false)}
@@ -1393,13 +1368,7 @@ function RequestForm({
   const [message, setMessage] = useState("");
   const [attempt, setAttempt] = useState(false);
   return (
-    <Dialog
-      isOpen
-      onOpenChange={onClose}
-      purpose="form"
-      width="36rem"
-      padding={4}
-    >
+    <Dialog isOpen onOpenChange={onClose} purpose="form" width="36rem">
       <DialogHeader
         title="Start a collaboration"
         subtitle={partner.name}
@@ -1407,8 +1376,8 @@ function RequestForm({
       />
       <VStack
         as="form"
-        gap={5}
-        padding={4}
+        className="workspace-dialog__body"
+        gap={4}
         onSubmit={(e: React.FormEvent) => {
           e.preventDefault();
           setAttempt(true);
@@ -1416,9 +1385,6 @@ function RequestForm({
             onSubmit(program.trim(), scope, message.trim());
         }}
       >
-        <Copy muted>
-          Introduce your idea and the opportunity you have in mind.
-        </Copy>
         <TextInput
           label="Program or event"
           value={program}
@@ -1450,8 +1416,13 @@ function RequestForm({
               : undefined
           }
         />
-        <Copy small>Save this request in your workspace for your records.</Copy>
-        <HStack gap={3} justify="end">
+        <Copy small>Requests are visible only in this workspace.</Copy>
+        <HStack
+          className="workspace-dialog__actions"
+          gap={3}
+          wrap="wrap"
+          justify="end"
+        >
           <Button label="Cancel" variant="ghost" onClick={onClose} />
           <Button label="Save request" variant="primary" type="submit" />
         </HStack>
@@ -1471,18 +1442,12 @@ function DocumentForm({
   const [content, setContent] = useState("");
   const [error, setError] = useState(false);
   return (
-    <Dialog
-      isOpen
-      onOpenChange={onClose}
-      purpose="form"
-      width="38rem"
-      padding={4}
-    >
+    <Dialog isOpen onOpenChange={onClose} purpose="form" width="38rem">
       <DialogHeader title="Add document" onOpenChange={onClose} />
       <VStack
         as="form"
-        gap={5}
-        padding={4}
+        className="workspace-dialog__body"
+        gap={4}
         onSubmit={(e: React.FormEvent) => {
           e.preventDefault();
           if (!name.trim() || !content.trim()) {
@@ -1523,7 +1488,9 @@ function DocumentForm({
           <Copy>Name the document and add its content before saving.</Copy>
         )}
         <Copy small>Documents are stored as text in this workspace.</Copy>
-        <Button label="Save document" variant="primary" type="submit" />
+        <HStack className="workspace-dialog__actions" justify="end">
+          <Button label="Save document" variant="primary" type="submit" />
+        </HStack>
       </VStack>
     </Dialog>
   );
@@ -1542,18 +1509,12 @@ function ReviewForm({
   const [body, setBody] = useState("");
   const [error, setError] = useState(false);
   return (
-    <Dialog
-      isOpen
-      onOpenChange={onClose}
-      purpose="form"
-      width="36rem"
-      padding={4}
-    >
+    <Dialog isOpen onOpenChange={onClose} purpose="form" width="36rem">
       <DialogHeader title="Write a review" onOpenChange={onClose} />
       <VStack
         as="form"
-        gap={5}
-        padding={4}
+        className="workspace-dialog__body"
+        gap={4}
         onSubmit={(e: React.FormEvent) => {
           e.preventDefault();
           if (!body.trim()) {
@@ -1602,7 +1563,9 @@ function ReviewForm({
         <Copy small>
           Reviews saved here are visible only in this workspace.
         </Copy>
-        <Button label="Save review" type="submit" variant="primary" />
+        <HStack className="workspace-dialog__actions" justify="end">
+          <Button label="Save review" type="submit" variant="primary" />
+        </HStack>
       </VStack>
     </Dialog>
   );

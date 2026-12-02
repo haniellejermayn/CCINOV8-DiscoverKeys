@@ -1,0 +1,50 @@
+.workspace-dialog {
+  --dialog-gutter: clamp(1rem, 4vw, 1.5rem);
+  --dialog-line: #cbddeb;
+  --dialog-heading-ink: #15354f;
+}
+
+dialog.workspace-dialog::backdrop {
+  background: #122b4666;
+}
+
+.workspace-dialog .workspace-dialog__header,
+.workspace-dialog .workspace-dialog__body {
+  padding: var(--dialog-gutter);
+}
+
+.workspace-dialog__header {
+  background: var(--discoverkeys-header-wash);
+  border-block-end: 1px solid var(--dialog-line);
+}
+
+.workspace-dialog__header h2 {
+  color: var(--dialog-heading-ink);
+  font-size: clamp(1.25rem, 3.4vw, 1.625rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.workspace-dialog__header h2 + span {
+  margin-block-start: var(--spacing-1);
+  color: #365870;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.workspace-dialog__body > .workspace-agreement {
+  margin: 0;
+  max-inline-size: none;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.workspace-dialog .workspace-dialog__actions {
+  padding-block-start: var(--spacing-3);
+  border-block-start: 1px solid var(--dialog-line);
+}
+
+.workspace-dialog .workspace-dialog__actions--document {
+  justify-content: space-between;
+}

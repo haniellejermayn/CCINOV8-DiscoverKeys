@@ -125,13 +125,7 @@ export function PartnershipProfile({
               ? profile.organization || "Organization page"
               : profile.name || "My profile"}
           </h1>
-          <p>
-            {organization
-              ? "Organization page"
-              : [profile.role, profile.organization]
-                  .filter(Boolean)
-                  .join(" · ")}
-          </p>
+          {!organization && profile.role && <p>{profile.role}</p>}
         </div>
         <button
           className="profile-primary"
@@ -416,7 +410,7 @@ export function PartnershipProfile({
                 {organization ? profile.name : profile.organization}
               </strong>
             </p>
-            {profile.role && <p>{profile.role}</p>}
+            {organization && profile.role && <p>{profile.role}</p>}
             {organization && profile.email && <p>{profile.email}</p>}
             <ProfileLink
               onClick={() =>

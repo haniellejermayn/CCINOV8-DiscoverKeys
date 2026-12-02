@@ -50,15 +50,7 @@ export function PartnerCard({
           {partner.initials}
         </span>
         <div className="partner-card__identity">
-          <h2 id={titleId}>
-            <button
-              type="button"
-              className="partner-card__name"
-              onClick={onOpen}
-            >
-              {partner.name}
-            </button>
-          </h2>
+          <h2 id={titleId}>{partner.name}</h2>
           <p className="partner-card__industry">
             {partner.verified && (
               <ShieldCheck

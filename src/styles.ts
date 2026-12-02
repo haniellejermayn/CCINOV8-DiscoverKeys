@@ -81,20 +81,6 @@ export const s = stylex.create({
     borderBlockStart: "0.375rem solid var(--discoverkeys-header-wash)",
   },
   dashboardTitle: { fontSize: "clamp(1.2rem, 2.1vw, 1.7rem)", fontWeight: 700 },
-  metricsGrid: {
-    display: "grid",
-    gridTemplateColumns: {
-      default: "repeat(2,minmax(0,1fr))",
-      "@media (min-width: 1050px)": "repeat(4,minmax(0,1fr))",
-    },
-    gap: "var(--spacing-4)",
-  },
-  metric: { justifyContent: "space-between" },
-  metricValue: {
-    fontSize: "clamp(2rem, 4vw, 3.75rem)",
-    lineHeight: 1,
-    fontVariantNumeric: "tabular-nums",
-  },
   dashboardGrid: {
     display: "grid",
     gridTemplateColumns: {
@@ -455,15 +441,6 @@ export const s = stylex.create({
     paddingBlock: "var(--spacing-10)",
     maxWidth: "34rem",
     gap: "var(--spacing-4)",
-  },
-  preview: {
-    whiteSpace: "pre-wrap",
-    fontFamily: "inherit",
-    fontSize: "1rem",
-    lineHeight: 1.65,
-    padding: "var(--spacing-5)",
-    backgroundColor: "var(--color-background-body)",
-    borderRadius: "var(--radius-container)",
   },
   sectionNav: { marginTop: "var(--spacing-4)" },
   switcher: {

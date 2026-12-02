@@ -117,17 +117,6 @@ export function TierCarousel({
         >
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
-        {tiers.map((name) => (
-          <button
-            key={name}
-            type="button"
-            aria-label={`Show ${name} tier`}
-            aria-pressed={name === tier}
-            onClick={() => onChange(name)}
-          >
-            <span className="membership-carousel__dot" aria-hidden="true" />
-          </button>
-        ))}
         <button type="button" aria-label="Next tier" onClick={() => move(1)}>
           <ChevronRight size={18} aria-hidden="true" />
         </button>

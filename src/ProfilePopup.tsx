@@ -168,9 +168,6 @@ export function PartnerProfilePopup({
         </section>
       </div>
       <footer className="profile-popup__footer">
-        <button type="button" onClick={onClose}>
-          Close
-        </button>
         <button
           type="button"
           className="profile-popup__primary"
