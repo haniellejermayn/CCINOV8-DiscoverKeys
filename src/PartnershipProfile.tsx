@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Building2, Pencil, UserRound } from "lucide-react";
+import { ArrowUpRight, Building2, Pencil } from "lucide-react";
 import {
   byId,
   partnershipFormats,
@@ -28,7 +28,7 @@ function ProfileSection({
   children: ReactNode;
 }) {
   return (
-    <section className="workspace-panel profile-section" aria-label={title}>
+    <section className="profile-section" aria-label={title}>
       <header>
         <h2>{title}</h2>
         {action}
@@ -84,22 +84,6 @@ export function PartnershipProfile({
       return true;
     });
   const savedPartners = data.saved.map(byId).filter(Boolean);
-  const metrics = organization
-    ? [
-        ["Collaboration requests", data.collabs.length],
-        [
-          "Confirmed collaborations",
-          data.collabs.filter(
-            (item) => item.status === "Accepted" || item.status === "Completed",
-          ).length,
-        ],
-        ["Partnership documents", data.docs.length],
-      ]
-    : [
-        ["Saved partners", savedPartners.length],
-        ["Conversations", recentConversations.length],
-        ["Reviews written", data.reviews.length],
-      ];
   const bio = organization ? profile.organizationBio : profile.bio;
 
   useLayoutEffect(() => {
@@ -119,10 +103,21 @@ export function PartnershipProfile({
   }
 
   return (
-    <div className="partnership-profile">
-      <header className="workspace-panel profile-hero">
+    <div
+      className={`partnership-profile partnership-profile--${organization ? "organization" : "personal"}`}
+    >
+      <header className="profile-hero">
         <span className="profile-hero__icon" aria-hidden="true">
-          {organization ? <Building2 size={26} /> : <UserRound size={26} />}
+          {organization ? (
+            <Building2 size={26} />
+          ) : (
+            profile.name
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((part) => part[0])
+              .join("")
+          )}
         </span>
         <div>
           <h1>
@@ -152,19 +147,7 @@ export function PartnershipProfile({
         </button>
       </header>
 
-      <dl
-        className="profile-metrics"
-        aria-label={organization ? "Organization activity" : "Your activity"}
-      >
-        {metrics.map(([label, value]) => (
-          <div className="workspace-panel" key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="workspace-split">
+      <div className="profile-layout">
         <div className="profile-column">
           {draft && (
             <ProfileSection
@@ -356,24 +339,37 @@ export function PartnershipProfile({
               }
             >
               {data.collabs.length ? (
-                <ul className="profile-records" role="list">
-                  {data.collabs.slice(0, 4).map((item) => (
-                    <li key={item.id}>
-                      <div>
-                        <strong>{item.program}</strong>
-                        <span>
-                          {byId(item.partnerId).name} · {item.scope}
+                <>
+                  <p className="profile-pipeline-count">
+                    {data.collabs.length} tracked ·{" "}
+                    {
+                      data.collabs.filter(
+                        (item) =>
+                          item.status === "Accepted" ||
+                          item.status === "Completed",
+                      ).length
+                    }{" "}
+                    confirmed
+                  </p>
+                  <ul className="profile-records" role="list">
+                    {data.collabs.slice(0, 4).map((item) => (
+                      <li key={item.id}>
+                        <div>
+                          <strong>{item.program}</strong>
+                          <span>
+                            {byId(item.partnerId).name} · {item.scope}
+                          </span>
+                        </div>
+                        <span
+                          className="profile-status"
+                          data-status={item.status}
+                        >
+                          {item.status}
                         </span>
-                      </div>
-                      <span
-                        className="profile-status"
-                        data-status={item.status}
-                      >
-                        {item.status}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                      </li>
+                    ))}
+                  </ul>
+                </>
               ) : (
                 <p>No collaboration requests yet.</p>
               )}

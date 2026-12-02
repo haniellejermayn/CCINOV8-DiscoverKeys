@@ -1,0 +1,203 @@
+.signup-page {
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+}
+
+.signup-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 69% 23%, #e0faf6 0, transparent 50%),
+    linear-gradient(145deg, #4b939b, #b9e5e6 50%, #1b727b);
+}
+
+.signup-art::before,
+.signup-art::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: 42%;
+}
+
+.signup-art::before {
+  width: 104%;
+  height: 145%;
+  top: -13%;
+  left: -24%;
+  transform: rotate(-32deg);
+  background: linear-gradient(
+    92deg,
+    #125f6f 1%,
+    #4a9aa5 55%,
+    #cff2ed 94%,
+    #76bbc2
+  );
+  box-shadow: 2rem 1rem 4rem #15515c52;
+}
+
+.signup-art::after {
+  width: 110%;
+  height: 110%;
+  top: 19%;
+  left: 49%;
+  transform: rotate(27deg);
+  background: linear-gradient(116deg, #e5fbf6 3%, #93d1d0 37%, #287f8c 75%);
+  box-shadow: -0.5rem 0 1.5rem #225a613b;
+}
+
+.signup-content {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: clamp(1.25rem, 4vw, 4rem);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  min-width: 0;
+}
+
+.signup-back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  color: var(--color-text-accent);
+  text-decoration: none;
+}
+.signup-back:hover {
+  text-decoration: underline;
+}
+.signup-form-panel {
+  align-self: center;
+  width: min(100%, 27rem);
+  margin: 0 auto;
+  padding-bottom: 1rem;
+}
+.signup-logo {
+  display: block;
+  width: min(13.5rem, 80%);
+  height: auto;
+  margin-bottom: 1.75rem;
+}
+.signup-form-panel h1 {
+  font-size: clamp(1.85rem, 4vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+  margin: 0;
+}
+.signup-form-panel p {
+  margin: 0.65rem 0 0;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+.signup-form {
+  display: grid;
+  gap: 0.875rem;
+  margin-top: 1.5rem;
+}
+.signup-form label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 650;
+  font-size: 0.875rem;
+  min-width: 0;
+}
+.signup-form input:not([type="radio"]) {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.625rem;
+  border-radius: var(--radius-element);
+  border: 1px solid var(--color-border-emphasized);
+  background: var(--color-background-surface);
+  font: inherit;
+  font-weight: 400;
+}
+.signup-form fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.signup-form legend {
+  margin-bottom: 0.4rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.signup-roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.signup-roles label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--color-border-emphasized);
+  border-radius: var(--radius-element);
+  cursor: pointer;
+}
+.signup-roles label:has(:checked) {
+  background: var(--discoverkeys-teal-wash);
+  border-color: var(--color-accent);
+  color: var(--color-text-accent);
+}
+.signup-roles input {
+  accent-color: var(--color-accent);
+  margin: 0;
+  flex: none;
+}
+.signup-form button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.875rem;
+  margin-top: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-element);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.signup-form button:hover {
+  background: var(--color-text-accent);
+}
+.signup-page :is(a, button, input):focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: 2px;
+}
+.signup-form .signup-helper,
+.signup-form .signup-error {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+.signup-form .signup-error {
+  color: #9a291f;
+}
+
+@media (max-width: 52rem) {
+  .signup-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 7rem auto;
+  }
+  .signup-content {
+    gap: 1.5rem;
+  }
+  .signup-form-panel {
+    align-self: start;
+  }
+  .signup-logo {
+    margin-bottom: 1.25rem;
+  }
+}

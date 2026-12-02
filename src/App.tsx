@@ -80,6 +80,7 @@ import {
 } from "./DiscoveryFilters";
 import { PartnerCard } from "./PartnerCard";
 import { PartnershipProfile } from "./PartnershipProfile";
+import { SignupPage } from "./SignupPage";
 import discoverKeysLogo from "./discoverkeys-logo.svg";
 import { PartnerProfilePopup, ProfilePopup } from "./ProfilePopup";
 import { TierCarousel } from "./TierCarousel";
@@ -93,7 +94,8 @@ type Page =
   | "Reviews"
   | "My Profile"
   | "Organization Page"
-  | "Membership";
+  | "Membership"
+  | "Sign up";
 const nav = [
   ["Dashboard", LayoutDashboard],
   ["Discover", Compass],
@@ -184,7 +186,9 @@ export default function App() {
   const [storageError, setStorageError] = useState(loaded.error);
   const initial = decodeURI(location.hash.slice(1)) as Page;
   const [page, setPage] = useState<Page>(
-    nav.some((n) => n[0] === initial) ? initial : "Discover",
+    initial === "Sign up" || nav.some((n) => n[0] === initial)
+      ? initial
+      : "Discover",
   );
   const [mobile, setMobile] = useState(window.innerWidth < 768);
   const [wide, setWide] = useState(window.innerWidth >= 1240);
@@ -205,7 +209,7 @@ export default function App() {
   const [docForm, setDocForm] = useState(false);
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
   const [reviewForm, setReviewForm] = useState(false);
-  const [auth, setAuth] = useState<"login" | "signup" | null>(null);
+  const [switchProfileOpen, setSwitchProfileOpen] = useState(false);
   const [view, setView] = useState("All");
   const [resetOpen, setResetOpen] = useState(false);
   const preferredTier = readPreferredTier(data.preferredTier);
@@ -232,7 +236,7 @@ export default function App() {
     window.addEventListener("resize", resize);
     const hash = () => {
       const v = decodeURI(location.hash.slice(1));
-      if (nav.some((n) => n[0] === v)) setPage(v as Page);
+      if (v === "Sign up" || nav.some((n) => n[0] === v)) setPage(v as Page);
     };
     window.addEventListener("hashchange", hash);
     return () => {
@@ -353,12 +357,23 @@ export default function App() {
           onClick={(e) => {
             e.preventDefault();
             setMenu(false);
-            setAuth("login");
+            setSwitchProfileOpen(true);
           }}
           {...stylex.props(s.railLink)}
         >
           <LogOut size={18} />
           Switch profile
+        </a>
+        <a
+          href="#Sign%20up"
+          onClick={(event) => {
+            event.preventDefault();
+            go("Sign up");
+          }}
+          {...stylex.props(s.railLink)}
+        >
+          <Plus size={18} aria-hidden="true" />
+          Sign up
         </a>
       </VStack>
     </VStack>
@@ -1099,6 +1114,25 @@ export default function App() {
               : page === "Membership"
                 ? membership
                 : profile;
+  if (page === "Sign up") {
+    return (
+      <VStack ref={appRef} xstyle={s.root}>
+        <SignupPage
+          onBack={() => go("Discover")}
+          onSignup={(profile) => {
+            const next = { ...data, profile: { ...data.profile, ...profile } };
+            const error = persist(next);
+            if (error) return error;
+            setStorageError("");
+            setData(next);
+            notify("Workspace profile created.");
+            go("My Profile");
+            return "";
+          }}
+        />
+      </VStack>
+    );
+  }
   return (
     <VStack ref={appRef} xstyle={s.root}>
       <AppShell
@@ -1259,18 +1293,20 @@ export default function App() {
           }}
         />
       )}
-      {auth && (
+      {switchProfileOpen && (
         <AccountForm
-          mode={auth}
           profileName={data.profile.name}
-          onMode={setAuth}
-          onClose={() => setAuth(null)}
+          onSignup={() => {
+            setSwitchProfileOpen(false);
+            go("Sign up");
+          }}
+          onClose={() => setSwitchProfileOpen(false)}
           onEnter={(profile) => {
             update(
               { ...data, profile: { ...data.profile, ...profile } },
               "Workspace profile updated.",
             );
-            setAuth(null);
+            setSwitchProfileOpen(false);
             go("Dashboard");
           }}
         />
@@ -1563,22 +1599,18 @@ function ReviewForm({
   );
 }
 function AccountForm({
-  mode,
   profileName,
-  onMode,
+  onSignup,
   onClose,
   onEnter,
 }: {
-  mode: "login" | "signup";
   profileName: string;
-  onMode: (v: "login" | "signup") => void;
+  onSignup: () => void;
   onClose: () => void;
   onEnter: (p: Partial<DemoState["profile"]>) => void;
 }) {
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("Student Organization Representative");
-  const signup = mode === "signup";
   const initials = profileName
     .trim()
     .split(/\s+/)
@@ -1587,7 +1619,7 @@ function AccountForm({
     .join("");
   return (
     <ProfilePopup
-      title={signup ? "Set up your profile" : "Switch profile"}
+      title="Switch profile"
       subtitle={profileName}
       initials={initials}
       onClose={onClose}
@@ -1597,22 +1629,11 @@ function AccountForm({
         onSubmit={(event) => {
           event.preventDefault();
           onEnter({
-            ...(name.trim() ? { name: name.trim() } : {}),
             ...(email.trim() ? { email: email.trim() } : {}),
             role,
           });
         }}
       >
-        {signup && (
-          <label>
-            <span>Full name</span>
-            <input
-              autoComplete="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </label>
-        )}
         <label>
           <span>Email address</span>
           <input
@@ -1634,14 +1655,11 @@ function AccountForm({
         </label>
         <p>Your profile is stored on this device.</p>
         <footer className="profile-popup__footer">
-          <button
-            type="button"
-            onClick={() => onMode(signup ? "login" : "signup")}
-          >
-            {signup ? "Use current profile" : "Set up a profile"}
+          <button type="button" onClick={onSignup}>
+            Set up a profile
           </button>
           <button type="submit" className="profile-popup__primary">
-            {signup ? "Save profile" : "Open workspace"}
+            Open workspace
           </button>
         </footer>
       </form>
