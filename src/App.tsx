@@ -50,7 +50,6 @@ import {
   MapPin,
   ChevronDown,
   Download,
-  ShieldCheck,
   LogOut,
   ArrowUpRight,
   Leaf,
@@ -80,6 +79,7 @@ import {
   matchesReach,
 } from "./DiscoveryFilters";
 import { PartnerCard } from "./PartnerCard";
+import { PartnerProfilePopup, ProfilePopup } from "./ProfilePopup";
 import { TierCarousel } from "./TierCarousel";
 import { readPreferredTier, tiers, type Tier } from "./membershipPlans";
 type Page =
@@ -168,17 +168,6 @@ function PartnerMark({ p }: { p: Partner }) {
     <VStack xstyle={s.imageInitial} aria-hidden="true">
       {p.initials}
     </VStack>
-  );
-}
-function Chips({ items }: { items: string[] }) {
-  return (
-    <HStack gap={2} wrap="wrap">
-      {items.map((x) => (
-        <VStack key={x} xstyle={s.tag}>
-          <Text>{x}</Text>
-        </VStack>
-      ))}
-    </HStack>
   );
 }
 function Empty({
@@ -438,69 +427,6 @@ export default function App() {
     industryCounts,
     total: filtered.length,
   };
-  function Details({ p }: { p: Partner }) {
-    return (
-      <VStack gap={5} padding={6}>
-        <HStack justify="between" vAlign="center">
-          <Copy small>Partner profile</Copy>
-          <IconButton
-            label="Close partner profile"
-            icon={<X size={18} />}
-            variant="ghost"
-            onClick={() => setDetail(null)}
-          />
-        </HStack>
-        <PartnerMark p={p} />
-        <VStack gap={2}>
-          <Heading level={2}>{p.name}</Heading>
-          <Copy muted>{p.industry}</Copy>
-          <HStack gap={2} vAlign="center">
-            <Star size={16} />
-            <Text>
-              {p.reviews
-                ? `${p.rating} · ${p.reviews} reviews`
-                : "No reviews yet"}
-            </Text>
-          </HStack>
-        </VStack>
-        <Copy>{p.description}</Copy>
-        {p.demoStudentReach !== undefined && (
-          <Copy small>
-            Estimated student reach:{" "}
-            {p.demoStudentReach.toLocaleString("en-US")}
-          </Copy>
-        )}
-        <VStack gap={3} xstyle={s.rule}>
-          <Heading level={3}>Partnership opportunities</Heading>
-          <Chips items={p.formats} />
-        </VStack>
-        <HStack gap={2} vAlign="center">
-          <ShieldCheck size={18} />
-          <Copy small>
-            {p.verified ? "Verification listed" : "Verification unavailable"}
-          </Copy>
-        </HStack>
-        <Button
-          label="Start a collaboration"
-          variant="primary"
-          icon={<Handshake size={18} />}
-          onClick={() => setRequest(p)}
-        />
-        <HStack gap={2}>
-          <Button
-            label="Message"
-            icon={<MessageCircle size={17} />}
-            onClick={() => messagePartner(p)}
-          />
-          <Button
-            label={data.saved.includes(p.id) ? "Saved" : "Save partner"}
-            icon={<Bookmark size={17} />}
-            onClick={() => toggleSave(p.id)}
-          />
-        </HStack>
-      </VStack>
-    );
-  }
   const discovered = (
     <Layout height="fill" padding={0}>
       <LayoutContent padding={0} label="Partner directory">
@@ -1203,24 +1129,19 @@ export default function App() {
           onDone={() => setFiltersOpen(false)}
         />
       </Dialog>
-      <Dialog
-        isOpen={Boolean(detail)}
-        onOpenChange={(v) => {
-          if (!v) setDetail(null);
-        }}
-        width="32rem"
-        padding={0}
-      >
-        {detail && (
-          <>
-            <DialogHeader
-              title={detail.name}
-              onOpenChange={() => setDetail(null)}
-            />
-            <Details p={detail} />
-          </>
-        )}
-      </Dialog>
+      {detail && (
+        <PartnerProfilePopup
+          partner={detail}
+          saved={data.saved.includes(detail.id)}
+          onClose={() => setDetail(null)}
+          onMessage={() => messagePartner(detail)}
+          onSave={() => toggleSave(detail.id)}
+          onCollaborate={() => {
+            setRequest(detail);
+            setDetail(null);
+          }}
+        />
+      )}
       {request && (
         <RequestForm
           partner={request}
@@ -1322,6 +1243,7 @@ export default function App() {
       {auth && (
         <AccountForm
           mode={auth}
+          profileName={data.profile.name}
           onMode={setAuth}
           onClose={() => setAuth(null)}
           onEnter={(profile) => {
@@ -1730,11 +1652,13 @@ function ReviewForm({
 }
 function AccountForm({
   mode,
+  profileName,
   onMode,
   onClose,
   onEnter,
 }: {
   mode: "login" | "signup";
+  profileName: string;
   onMode: (v: "login" | "signup") => void;
   onClose: () => void;
   onEnter: (p: Partial<DemoState["profile"]>) => void;
@@ -1742,26 +1666,24 @@ function AccountForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("Student Organization Representative");
+  const signup = mode === "signup";
+  const initials = profileName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("");
   return (
-    <Dialog
-      isOpen
-      onOpenChange={onClose}
-      purpose="form"
-      width="34rem"
-      padding={4}
+    <ProfilePopup
+      title={signup ? "Set up your profile" : "Switch profile"}
+      subtitle={profileName}
+      initials={initials}
+      onClose={onClose}
     >
-      <DialogHeader
-        title={
-          mode === "signup" ? "Set up your profile" : "Welcome to DiscoverKeys"
-        }
-        onOpenChange={onClose}
-      />
-      <VStack
-        as="form"
-        padding={4}
-        gap={5}
-        onSubmit={(e: React.FormEvent) => {
-          e.preventDefault();
+      <form
+        className="profile-popup__form"
+        onSubmit={(event) => {
+          event.preventDefault();
           onEnter({
             ...(name.trim() ? { name: name.trim() } : {}),
             ...(email.trim() ? { email: email.trim() } : {}),
@@ -1769,41 +1691,48 @@ function AccountForm({
           });
         }}
       >
-        <Copy muted>Unlock partnerships. Discover possibilities.</Copy>
-        {mode === "signup" && (
-          <TextInput label="Full name" value={name} onChange={setName} />
+        {signup && (
+          <label>
+            <span>Full name</span>
+            <input
+              autoComplete="name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </label>
         )}
-        <TextInput
-          label="Email address"
-          type="email"
-          value={email}
-          onChange={setEmail}
-        />
-        <Selector
-          label="Workspace role"
-          value={role}
-          onChange={setRole}
-          options={[
-            "Student Organization Representative",
-            "Company Representative",
-          ]}
-        />
-        <Copy small>Your profile is stored on this device.</Copy>
-        <Button
-          label={mode === "signup" ? "Save profile" : "Open workspace"}
-          variant="primary"
-          type="submit"
-        />
-        <Button
-          label={
-            mode === "signup"
-              ? "Continue with your current profile"
-              : "Set up a profile"
-          }
-          variant="ghost"
-          onClick={() => onMode(mode === "signup" ? "login" : "signup")}
-        />
-      </VStack>
-    </Dialog>
+        <label>
+          <span>Email address</span>
+          <input
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </label>
+        <label>
+          <span>Workspace role</span>
+          <select
+            value={role}
+            onChange={(event) => setRole(event.target.value)}
+          >
+            <option>Student Organization Representative</option>
+            <option>Company Representative</option>
+          </select>
+        </label>
+        <p>Your profile is stored on this device.</p>
+        <footer className="profile-popup__footer">
+          <button
+            type="button"
+            onClick={() => onMode(signup ? "login" : "signup")}
+          >
+            {signup ? "Use current profile" : "Set up a profile"}
+          </button>
+          <button type="submit" className="profile-popup__primary">
+            {signup ? "Save profile" : "Open workspace"}
+          </button>
+        </footer>
+      </form>
+    </ProfilePopup>
   );
 }
