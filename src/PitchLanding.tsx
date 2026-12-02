@@ -7,6 +7,7 @@ import {
   Play,
 } from "lucide-react";
 import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import {
   HStack,
   Layout,
@@ -66,25 +67,25 @@ const campusPhotos = [
 function CampusMarquee() {
   const [paused, setPaused] = useState(false);
   const MotionIcon = paused ? Play : Pause;
+  const motionLabel = paused ? "Resume gallery motion" : "Pause gallery motion";
 
   return (
     <VStack
       as="section"
       className="pitch-landing__marquee"
       data-paused={paused}
-      gap={2}
     >
       <HStack
         className="pitch-landing__motion-controls"
-        justify="end"
         xstyle={s.landingMotionOnly}
       >
-        <Button
-          label={paused ? "Resume photos" : "Pause photos"}
-          variant="ghost"
-          size="sm"
-          icon={<MotionIcon size={15} aria-hidden="true" />}
-          onClick={() => setPaused(!paused)}
+        <IconButton
+          label={motionLabel}
+          tooltip={motionLabel}
+          variant="secondary"
+          size="lg"
+          icon={<MotionIcon size={18} aria-hidden="true" />}
+          onClick={() => setPaused((current) => !current)}
         />
       </HStack>
       <VStack
@@ -204,7 +205,7 @@ export function PitchLanding({
               id="pitch-heading"
               className="pitch-landing__heading"
             >
-              Unlock partnerships. <strong>Discover possibilities.</strong>
+              Where campus meets <em>industry</em>
             </Heading>
             <Text as="p" color="secondary" className="pitch-landing__lede">
               DiscoverKeys connects student organizations with companies for

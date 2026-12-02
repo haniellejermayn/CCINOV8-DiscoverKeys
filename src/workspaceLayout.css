@@ -369,10 +369,11 @@
   animation: pitch-heading-arrive 540ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.pitch-landing__heading strong {
-  display: block;
+.pitch-landing__heading em {
   color: var(--color-text-accent);
-  font-weight: 600;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.04em;
 }
 
 .pitch-landing__marquee {
@@ -380,11 +381,14 @@
   --photo-height: clamp(12rem, 22vw, 19rem);
   --photo-corner: clamp(2.5rem, 6vw, 5rem);
   min-inline-size: 0;
+  position: relative;
 }
 
 .pitch-landing__motion-controls {
-  inline-size: min(calc(100% - 2 * var(--pitch-inset)), 82rem);
-  margin-inline: auto;
+  position: absolute;
+  inset-inline-end: var(--spacing-4);
+  inset-block-end: var(--spacing-4);
+  z-index: 1;
 }
 
 .pitch-landing__marquee-window {
@@ -729,6 +733,10 @@
   padding: var(--spacing-4) var(--spacing-5);
 }
 
+.pitch-review-empty {
+  border-block-start: 0.0625rem solid var(--color-border);
+}
+
 .pitch-review .pitch-quote {
   margin: 0;
   max-inline-size: 65ch;
@@ -751,10 +759,12 @@
   margin: 0;
   padding: 0;
   border: 0;
+  text-align: center;
 }
 
 .review-stars legend {
   margin-block-end: var(--spacing-1);
+  margin-inline: auto;
   padding: 0;
   font-weight: 600;
 }

@@ -247,6 +247,26 @@ function Empty({
   );
 }
 
+function ReviewEmpty({
+  title,
+  body,
+  action,
+}: {
+  title: string;
+  body: string;
+  action?: ReactNode;
+}) {
+  return (
+    <VStack className="pitch-review pitch-review-empty" gap={3} hAlign="start">
+      <VStack gap={1}>
+        <Heading level={3}>{title}</Heading>
+        <Text color="secondary">{body}</Text>
+      </VStack>
+      {action}
+    </VStack>
+  );
+}
+
 function AgreementText({ doc }: { doc: Doc }) {
   if (!doc.kind)
     return <pre className="workspace-agreement">{doc.content}</pre>;
@@ -1454,12 +1474,13 @@ export default function App() {
                 ))}
               </VStack>
             ) : (
-              <Empty
+              <ReviewEmpty
                 title="No collaborations to review"
-                body="Completed collaborations appear here until you leave feedback."
+                body="Newly completed collaborations will appear here."
                 action={
                   <Button
                     label="View collaborations"
+                    variant="secondary"
                     onClick={() => go("Collaborations")}
                   />
                 }
@@ -1514,7 +1535,7 @@ export default function App() {
               ))}
             </VStack>
           ) : (
-            <Empty
+            <ReviewEmpty
               title={
                 reviewView === "Received"
                   ? "No feedback received"
@@ -1529,6 +1550,7 @@ export default function App() {
                 reviewView === "Written" && (
                   <Button
                     label="See collaborations to review"
+                    variant="secondary"
                     onClick={() => setReviewView("To review")}
                   />
                 )
@@ -2319,37 +2341,37 @@ function ReviewForm({
               {byId(collaboration.partnerId).name}
             </Text>
           </VStack>
-          <VStack as="fieldset" className="review-stars" gap={1}>
+          <VStack
+            as="fieldset"
+            className="review-stars"
+            gap={1}
+            hAlign="center"
+          >
             <legend>Rating</legend>
-            <HStack gap={2} vAlign="center" wrap="wrap">
-              <HStack gap={1}>
-                {[1, 2, 3, 4, 5].map((value) => (
-                  <label
-                    className="review-stars__option"
-                    key={value}
-                    data-filled={value <= rating}
-                  >
-                    <input
-                      ref={value === 1 ? firstStar : undefined}
-                      type="radio"
-                      name="review-rating"
-                      value={value}
-                      aria-label={`${value} out of 5 stars`}
-                      aria-invalid={ratingError || undefined}
-                      aria-describedby={ratingError ? ratingErrorId : undefined}
-                      checked={value === rating}
-                      onChange={() => setRating(value)}
-                      required
-                    />
-                    <Star size={24} aria-hidden="true" />
-                  </label>
-                ))}
-              </HStack>
-              <Text color="secondary" size="sm">
-                {rating ? `${rating} out of 5` : "Select a rating"}
-              </Text>
+            <HStack gap={1} justify="center">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <label
+                  className="review-stars__option"
+                  key={value}
+                  data-filled={value <= rating}
+                >
+                  <input
+                    ref={value === 1 ? firstStar : undefined}
+                    type="radio"
+                    name="review-rating"
+                    value={value}
+                    aria-label={`${value} out of 5 stars`}
+                    aria-invalid={ratingError || undefined}
+                    aria-describedby={ratingError ? ratingErrorId : undefined}
+                    checked={value === rating}
+                    onChange={() => setRating(value)}
+                    required
+                  />
+                  <Star size={24} aria-hidden="true" />
+                </label>
+              ))}
             </HStack>
-            {ratingError && (
+            {ratingError ? (
               <Text
                 id={ratingErrorId}
                 role="alert"
@@ -2357,6 +2379,10 @@ function ReviewForm({
                 className="review-stars__error"
               >
                 Select a star rating to continue.
+              </Text>
+            ) : (
+              <Text color="secondary" size="sm">
+                {rating ? `${rating} out of 5` : "Select a rating"}
               </Text>
             )}
           </VStack>
