@@ -98,7 +98,7 @@ export function DiscoveryFilters({
       <VStack xstyle={s.filterVerified}>
         <Switch
           label="Verified only"
-          description="Verification from the prototype"
+          description="Show partners with verification listed"
           labelIcon={<ShieldCheck size={17} aria-hidden="true" />}
           labelPosition="start"
           labelSpacing="spread"
@@ -200,7 +200,7 @@ export function DiscoveryFilters({
           ))}
         </VStack>
         <Text size="sm" color="secondary">
-          Sample audience sizes for student organizations.
+          Estimated audience sizes for student organizations.
         </Text>
       </VStack>
 

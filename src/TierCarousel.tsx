@@ -107,7 +107,6 @@ export function TierCarousel({
               {name}
             </Text>
             <Heading level={2}>{titles[index]}</Heading>
-            <Text color="secondary">Illustrative membership preview</Text>
             {[
               "Partner discovery",
               "Collaboration requests",
@@ -119,7 +118,7 @@ export function TierCarousel({
               </HStack>
             ))}
             <Text color="secondary" size="sm">
-              Plan benefits and pricing are not yet specified.
+              Plan details and pricing are currently unavailable.
             </Text>
           </VStack>
         ))}

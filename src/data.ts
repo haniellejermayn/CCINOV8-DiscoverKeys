@@ -18,7 +18,7 @@ export type Partner = {
   demoStudentReach?: number;
 };
 // Names, visible descriptions, scores and scopes transcribed from the user's Canva.
-// Details not shown in Canva are explicitly presented in the UI as illustrative demo data.
+// Student reach figures are estimates.
 export const partners: Partner[] = [
   {
     id: "apex",
@@ -177,6 +177,9 @@ export type DemoState = {
   };
   member: boolean;
 };
+const legacyAgreementContent =
+  "Illustrative local demo document.\n\nSubmit Signed MOA to Apex Cloud\nHackathon 2026 contractual sponsorship\nDue Nov. 20, 2026\n\nReplace this sample with your approved agreement before real use.";
+
 export const seed: DemoState = {
   version: 1,
   saved: [],
@@ -226,7 +229,7 @@ export const seed: DemoState = {
       status: "In review",
       date: "2026-11-20",
       content:
-        "Illustrative local demo document.\n\nSubmit Signed MOA to Apex Cloud\nHackathon 2026 contractual sponsorship\nDue Nov. 20, 2026\n\nReplace this sample with your approved agreement before real use.",
+        "Hackathon 2026 contractual sponsorship\n\nNext step: submit the signed MOA to Apex Cloud Solutions.\nDue: November 20, 2026.",
     },
   ],
   reviews: [],
@@ -256,12 +259,19 @@ export function loadState(): { state: DemoState; error: string } {
       typeof d.profile.name !== "string"
     )
       throw Error();
-    return { state: d, error: "" };
+    const initialAgreement = seed.docs[0];
+    const state: DemoState = d;
+    state.docs = state.docs.map((doc) =>
+      doc?.id === initialAgreement.id && doc.content === legacyAgreementContent
+        ? { ...doc, content: initialAgreement.content }
+        : doc,
+    );
+    return { state, error: "" };
   } catch {
     return {
       state: structuredClone(seed),
       error:
-        "Saved demo data could not be read. The original sample data is loaded.",
+        "Saved changes could not be opened. The workspace has loaded its starting data.",
     };
   }
 }

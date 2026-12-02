@@ -64,7 +64,7 @@ export function PartnerCard({
               <ShieldCheck
                 size={15}
                 role="img"
-                aria-label="Verified in prototype"
+                aria-label="Verification listed"
               />
             )}
             {partner.industry}

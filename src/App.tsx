@@ -327,7 +327,7 @@ export default function App() {
       },
       data.saved.includes(id)
         ? "Partner removed from saved."
-        : "Partner saved on this browser.",
+        : "Partner saved.",
     );
   const clear = () => {
     setFilters(emptyFilters);
@@ -371,7 +371,7 @@ export default function App() {
           {...stylex.props(s.railLink)}
         >
           <LogOut size={18} />
-          Switch account
+          Switch profile
         </a>
       </VStack>
     </VStack>
@@ -452,14 +452,15 @@ export default function App() {
             <Text>
               {p.reviews
                 ? `${p.rating} · ${p.reviews} reviews`
-                : "Canva sample partner"}
+                : "No reviews yet"}
             </Text>
           </HStack>
         </VStack>
         <Copy>{p.description}</Copy>
         {p.demoStudentReach !== undefined && (
           <Copy small>
-            Student reach (demo): {p.demoStudentReach.toLocaleString("en-US")}
+            Estimated student reach:{" "}
+            {p.demoStudentReach.toLocaleString("en-US")}
           </Copy>
         )}
         <VStack gap={3} xstyle={s.rule}>
@@ -469,9 +470,7 @@ export default function App() {
         <HStack gap={2} vAlign="center">
           <ShieldCheck size={18} />
           <Copy small>
-            {p.verified
-              ? "Verified in prototype"
-              : "Verification not shown in prototype"}
+            {p.verified ? "Verification listed" : "Verification unavailable"}
           </Copy>
         </HStack>
         <Button
@@ -492,10 +491,6 @@ export default function App() {
             onClick={() => toggleSave(p.id)}
           />
         </HStack>
-        <Copy small>
-          Sample profile from Canva. Additional operational details in this demo
-          are illustrative.
-        </Copy>
       </VStack>
     );
   }
@@ -820,9 +815,6 @@ export default function App() {
           </VStack>
         </VStack>
       </VStack>
-      <Text size="sm" color="secondary">
-        Summary figures and deadline from the Canva draft.
-      </Text>
     </VStack>
   );
   const collaborations = (
@@ -890,8 +882,7 @@ export default function App() {
               <Copy small>
                 {activeChat === "confidently"
                   ? "Bianca Rice"
-                  : "Partner conversation"}{" "}
-                · Local demo
+                  : "Partner conversation"}
               </Copy>
             </VStack>
           </HStack>
@@ -910,8 +901,7 @@ export default function App() {
                 ))
             ) : (
               <Copy muted>
-                No messages yet. Introduce your organization and what you’d like
-                to create together.
+                No messages yet. Write an introduction to get started.
               </Copy>
             )}
           </VStack>
@@ -935,7 +925,7 @@ export default function App() {
                     },
                   ],
                 },
-                "Message saved locally. No external message was sent.",
+                "Message saved to your workspace.",
               );
               setDraft("");
             }}
@@ -948,7 +938,7 @@ export default function App() {
               rows={3}
             />
             <HStack justify="between" vAlign="center" wrap="wrap" gap={3}>
-              <Copy small>Messages stay on this browser.</Copy>
+              <Copy small>Saving keeps this message in your workspace.</Copy>
               <Button
                 label="Save message"
                 type="submit"
@@ -976,10 +966,6 @@ export default function App() {
           />
         }
       />
-      <Copy small>
-        This demo stores document text locally. Use approved agreements for real
-        partnerships.
-      </Copy>
       {data.docs.map((d) => (
         <HStack key={d.id} xstyle={s.row} gap={4} wrap="wrap" vAlign="center">
           <Files size={26} />
@@ -1011,10 +997,6 @@ export default function App() {
           />
         }
       />
-      <Copy small>
-        The partner ratings in Discover come from Canva. Reviews written here
-        are local demo content.
-      </Copy>
       {data.reviews.length ? (
         data.reviews.map((r) => (
           <VStack key={r.id} xstyle={s.row}>
@@ -1067,14 +1049,13 @@ export default function App() {
               </button>
             ))}
           </HStack>
-          <Copy muted>Preview the membership tiers in this demo.</Copy>
           <Button
             label={`Preview ${tier}`}
             variant="primary"
             onClick={() => {
               update(
                 { ...data, member: tier !== "Free" },
-                `${tier} preview saved locally. No payment was taken.`,
+                `${tier} preview saved on this device.`,
               );
             }}
           />
@@ -1082,12 +1063,12 @@ export default function App() {
       </HStack>
       <VStack maxWidth="40rem" gap={5}>
         <VStack xstyle={s.rule} gap={3}>
-          <Heading level={2}>Demo data</Heading>
+          <Heading level={2}>Workspace settings</Heading>
           <Copy muted>
-            Restore the original Canva samples to start another walkthrough.
-            This clears only changes saved in this browser.
+            Restore your workspace to its starting state. Your saved changes on
+            this device will be removed.
           </Copy>
-          <Button label="Reset demo data" onClick={() => setResetOpen(true)} />
+          <Button label="Reset workspace" onClick={() => setResetOpen(true)} />
         </VStack>
       </VStack>
     </>
@@ -1097,9 +1078,7 @@ export default function App() {
       key={page}
       data={data}
       organization={page === "Organization Page"}
-      onSave={(profile) =>
-        update({ ...data, profile }, "Profile saved on this browser.")
-      }
+      onSave={(profile) => update({ ...data, profile }, "Profile saved.")}
     />
   );
   const content =
@@ -1215,10 +1194,7 @@ export default function App() {
         <DocumentForm
           onClose={() => setDocForm(false)}
           onSave={(d) => {
-            update(
-              { ...data, docs: [d, ...data.docs] },
-              "Document saved on this browser.",
-            );
+            update({ ...data, docs: [d, ...data.docs] }, "Document saved.");
             setDocForm(false);
           }}
         />
@@ -1292,7 +1268,7 @@ export default function App() {
           onEnter={(profile) => {
             update(
               { ...data, profile: { ...data.profile, ...profile } },
-              "Demo account opened. No real authentication was performed.",
+              "Workspace profile updated.",
             );
             setAuth(null);
             go("Dashboard");
@@ -1301,11 +1277,14 @@ export default function App() {
       )}
       {resetOpen && (
         <Dialog isOpen purpose="form" onOpenChange={setResetOpen} padding={4}>
-          <DialogHeader title="Reset demo data?" onOpenChange={setResetOpen} />
+          <DialogHeader
+            title="Reset this workspace?"
+            onOpenChange={setResetOpen}
+          />
           <VStack padding={4} gap={4}>
             <Copy>
-              Your locally saved requests, messages, documents, reviews and
-              profile edits will be replaced by the original sample data.
+              This replaces saved partners, requests, messages, documents,
+              reviews, and profile changes with the starting workspace data.
             </Copy>
             <HStack gap={3} justify="end">
               <Button
@@ -1313,13 +1292,10 @@ export default function App() {
                 onClick={() => setResetOpen(false)}
               />
               <Button
-                label="Restore sample data"
+                label="Reset workspace"
                 variant="destructive"
                 onClick={() => {
-                  update(
-                    structuredClone(seed),
-                    "Original sample data restored.",
-                  );
+                  update(structuredClone(seed), "Workspace reset.");
                   setResetOpen(false);
                   clear();
                   setDetail(null);
@@ -1425,10 +1401,7 @@ function RequestForm({
               : undefined
           }
         />
-        <Copy small>
-          This request is saved locally for the demo. It will not be sent to the
-          partner.
-        </Copy>
+        <Copy small>Save this request in your workspace for your records.</Copy>
         <HStack gap={3} justify="end">
           <Button label="Cancel" variant="ghost" onClick={onClose} />
           <Button label="Save request" variant="primary" type="submit" />
@@ -1517,7 +1490,6 @@ function ProfileForm({
           rows={5}
         />
         <Button label="Save changes" type="submit" variant="primary" />
-        <Copy small>Your changes stay on this browser.</Copy>
       </VStack>
     </VStack>
   );
@@ -1580,14 +1552,12 @@ function DocumentForm({
           onChange={setContent}
           rows={7}
           isRequired
-          placeholder="Paste your sample agreement or meeting notes."
+          placeholder="Paste agreement text or meeting notes."
         />
         {error && (
           <Copy>Name the document and add its content before saving.</Copy>
         )}
-        <Copy small>
-          Stored locally as text; this does not upload a signed agreement.
-        </Copy>
+        <Copy small>Documents are stored as text in this workspace.</Copy>
         <Button label="Save document" variant="primary" type="submit" />
       </VStack>
     </Dialog>
@@ -1664,7 +1634,9 @@ function ReviewForm({
               : undefined
           }
         />
-        <Copy small>This review is demo content saved on this browser.</Copy>
+        <Copy small>
+          Reviews saved here are visible only in this workspace.
+        </Copy>
         <Button label="Save review" type="submit" variant="primary" />
       </VStack>
     </Dialog>
@@ -1694,9 +1666,7 @@ function AccountForm({
     >
       <DialogHeader
         title={
-          mode === "signup"
-            ? "Create a demo account"
-            : "Welcome to DiscoverKeys"
+          mode === "signup" ? "Set up your profile" : "Welcome to DiscoverKeys"
         }
         onOpenChange={onClose}
       />
@@ -1724,7 +1694,7 @@ function AccountForm({
           onChange={setEmail}
         />
         <Selector
-          label="I am registering as a…"
+          label="Workspace role"
           value={role}
           onChange={setRole}
           options={[
@@ -1732,22 +1702,17 @@ function AccountForm({
             "Company Representative",
           ]}
         />
-        <Copy small>
-          This is a local demo. No password is collected and no real account is
-          created.
-        </Copy>
+        <Copy small>Your profile is stored on this device.</Copy>
         <Button
-          label={
-            mode === "signup" ? "Create demo profile" : "Enter demo workspace"
-          }
+          label={mode === "signup" ? "Save profile" : "Open workspace"}
           variant="primary"
           type="submit"
         />
         <Button
           label={
             mode === "signup"
-              ? "Already have a demo profile? Log in"
-              : "Create a demo profile"
+              ? "Continue with your current profile"
+              : "Set up a profile"
           }
           variant="ghost"
           onClick={() => onMode(mode === "signup" ? "login" : "signup")}
