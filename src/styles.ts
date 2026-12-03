@@ -61,12 +61,29 @@ export const s = stylex.create({
   discoverWide: {
     gridTemplateColumns: "clamp(15rem, 19vw, 19rem) minmax(0, 1fr)",
   },
-  landingMotionOnly: {
+  // Landing layout. Display modes live here because stack defaults win over
+  // plain CSS; sizing and motion live in pitchLanding.css.
+  landingStage: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "var(--rail-w) minmax(0, 1fr) var(--rail-w)",
+      "@media (max-width: 56rem)": "minmax(0, 1fr)",
+    },
+  },
+  landingRail: {
     display: {
       default: "flex",
+      "@media (max-width: 56rem)": "none",
+    },
+  },
+  landingMotion: {
+    display: {
+      default: "flex",
+      "@media (max-width: 56rem)": "none",
       "@media (prefers-reduced-motion: reduce)": "none",
     },
   },
+  landingGrid: { display: "grid" },
   pitchSplit: {
     display: "grid",
     gridTemplateColumns: {

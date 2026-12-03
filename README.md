@@ -18,7 +18,7 @@ npm run preview
 
 ## Demo behavior
 
-Choose **Get Started** to open Claudia Alves’s student organization workspace or Cynthia Ethans’s company workspace. Use **Switch profile** in the navigation to change perspectives. Each workspace keeps its own browser-local records. Opportunity posts are visible from both workspaces in the same browser. Incoming inquiries are sample scenarios, and the **Demo status** control simulates progress.
+On the introduction, choose **Student organization** or **Company** to see what each side can gain, then **Make it happen!** to open Claudia Alves’s student organization workspace or Cynthia Ethans’s company workspace. The benefits describe the intended value of the platform, not guaranteed outcomes. Use **Switch profile** in the navigation to change perspectives. Each workspace keeps its own browser-local records. Opportunity posts are visible from both workspaces in the same browser. Incoming inquiries are sample scenarios, and the **Demo status** control simulates progress.
 
 Requests, messages, portfolio outcomes, reviews, and ratings illustrate the prototype. Documents are text records with local status and download. Membership shows proposed offers and stores a plan preference. **Membership → Reset workspace** restores the current persona’s samples and clears its locally posted opportunities after confirmation.
 
@@ -28,7 +28,7 @@ Sample programs and outcomes expand on the supplied names, scopes, and ratings. 
 
 ## Landing photography
 
-The landing page bundles cropped, optimized WebP photographs in `src/landing-photos/`. They illustrate campus and workplace collaboration. The source licenses allow reuse and modification.
+The landing page bundles cropped, optimized WebP photographs in `src/landing-photos/` and shows them in two slow vertical rails beside the main content, with a pause control. The rails stay still when the system asks for reduced motion and hide on narrow screens. They illustrate campus and workplace collaboration. The source licenses allow reuse and modification.
 
 | Asset | Photographer and source | License |
 | --- | --- | --- |

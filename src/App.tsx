@@ -1790,7 +1790,7 @@ export default function App() {
     return (
       <VStack ref={appRef} xstyle={s.root}>
         <PitchLanding
-          onStart={() => setSwitchProfileOpen(true)}
+          onEnter={enterPersona}
           onLogin={() => go("Log in")}
           onSignup={() => go("Sign up")}
         />

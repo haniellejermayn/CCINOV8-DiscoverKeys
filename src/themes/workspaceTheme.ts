@@ -19,6 +19,19 @@ export const workspaceTheme = defineTheme({
     "--discoverkeys-amber-ink": "#78511a",
     "--discoverkeys-green-wash": "#e9f3ec",
     "--discoverkeys-green-ink": "#275b40",
+    // Landing illustration palette: muted teal companions, gold for money.
+    "--discoverkeys-art-mist": "#dcece9",
+    "--discoverkeys-art-line": "#a6c8c3",
+    "--discoverkeys-art-sage": "#8fc1b9",
+    "--discoverkeys-art-sage-deep": "#5a9a91",
+    "--discoverkeys-art-slate": "#8fafb8",
+    "--discoverkeys-art-gold": "#e4bd6b",
+    "--discoverkeys-art-gold-light": "#f3d898",
+    "--discoverkeys-art-gold-deep": "#c3944a",
+    "--discoverkeys-art-skin": "#cfa283",
+    "--discoverkeys-art-skin-shade": "#ad7f64",
+    "--discoverkeys-art-hair": "#283f40",
+    "--discoverkeys-art-rose": "#c98f86",
   },
   components: {
     button: {
