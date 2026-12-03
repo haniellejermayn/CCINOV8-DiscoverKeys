@@ -2,17 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   activeRefinementCount,
-  cardsThatFit,
   emptyRefinements,
   filterPartners,
-  isValidReach,
   mediaFor,
   reachLabel,
-  recentlySaved,
   resultHeading,
   sortPartners,
   sponsoredPlacements,
 } from "../src/partnerDiscoveryLogic.ts";
+import {
+  cardsThatFit,
+  isValidRange as isValidReach,
+  recentlySaved,
+} from "../src/discoverLogic.ts";
 import { canonicalFormat, partners } from "../src/data.ts";
 
 const base = {

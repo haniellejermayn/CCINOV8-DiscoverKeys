@@ -1,7 +1,7 @@
 // Discover → Partners: search, filter, sort and showcase helpers.
 // Kept free of React and CSS so the rules can be tested on their own.
 // Type-only import keeps this module runnable by `node --test` directly.
-import type { Partner } from "./data";
+import type { MediaItem, Partner } from "./data";
 
 /** Maps a listed scope (e.g. "Silver Tier Package") to its filter format. */
 export type Canonicalize = (scope: string) => string;
@@ -60,15 +60,6 @@ export function reachApplies(type: string) {
 
 export function hasReach(filters: Refinements) {
   return filters.minReach !== "" || filters.maxReach !== "";
-}
-
-const wholeNumber = (value: string) =>
-  value === "" || (/^\d+$/.test(value.trim()) && Number.isSafeInteger(+value));
-
-/** A range is valid when each bound is empty or a whole number, and min ≤ max. */
-export function isValidReach(min: string, max: string) {
-  if (!wholeNumber(min) || !wholeNumber(max)) return false;
-  return min === "" || max === "" || Number(min) <= Number(max);
 }
 
 export function reachLabel(filters: Refinements) {
@@ -192,13 +183,7 @@ export function resultHeading({
 // Showcase media
 // ---------------------------------------------------------------------------
 
-export type PartnerMedia = {
-  type: "image" | "video";
-  src: string;
-  /** Still frame for a video; also used as the static thumbnail. */
-  poster?: string;
-  alt?: string;
-};
+export type PartnerMedia = MediaItem;
 
 /**
  * Promotional media from each partner's organization page, keyed by partner
@@ -215,19 +200,6 @@ export function mediaFor(partner: Partner, source = partnerMedia) {
     ...media.filter((item) => item.type === "video"),
     ...media.filter((item) => item.type !== "video"),
   ];
-}
-
-export function thumbnailFor(partner: Partner, source = partnerMedia) {
-  const media = mediaFor(partner, source);
-  const image = media.find((item) => item.type === "image");
-  return image?.src ?? media.find((item) => item.poster)?.poster;
-}
-
-/** Stable cover tone for partners without a thumbnail. */
-export function coverTone(partner: Partner) {
-  let hash = 0;
-  for (const char of partner.id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return hash % 6;
 }
 
 // ---------------------------------------------------------------------------
@@ -261,18 +233,4 @@ export function sponsoredPlacements(
   return eligibleIds
     .map((id) => visible.find((partner) => partner.id === id))
     .filter((partner): partner is Partner => Boolean(partner));
-}
-
-/** Most recently saved first; unknown ids are skipped. */
-export function recentlySaved(saved: readonly string[], list: readonly Partner[]) {
-  return [...saved]
-    .reverse()
-    .map((id) => list.find((partner) => partner.id === id))
-    .filter((partner): partner is Partner => Boolean(partner));
-}
-
-/** Whole cards that fit a column of the given height. */
-export function cardsThatFit(available: number, cardHeight: number, gap: number) {
-  if (available <= 0 || cardHeight <= 0) return 0;
-  return Math.max(0, Math.floor((available + gap) / (cardHeight + gap)));
 }

@@ -41,13 +41,12 @@
 }
 
 .dk-dashboard .dk-welcome {
-  align-items: stretch;
+  align-items: center;
 }
 
-.dk-dashboard .dk-welcome__identity {
+.dk-dashboard .dk-welcome__greeting {
   flex: 1 1 24rem;
   min-inline-size: 0;
-  justify-content: center;
 }
 
 .dk-welcome__greeting {
@@ -69,27 +68,6 @@
 .dk-welcome__account {
   margin: 0;
   line-height: 1.4;
-}
-
-.dk-welcome__discover {
-  align-self: flex-start;
-  max-inline-size: 100%;
-}
-
-/* The highest preference needs no promotional column or reserved space. */
-.dk-welcome[data-upgrade="false"] .dk-welcome__identity {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.dk-welcome[data-upgrade="false"] .dk-welcome__greeting {
-  flex: 1 1 24rem;
-}
-
-.dk-welcome[data-upgrade="false"] .dk-welcome__discover {
-  align-self: center;
 }
 
 .dk-welcome__title {

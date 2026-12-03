@@ -95,7 +95,8 @@ import { signupIdentityFromHash, type SignupIdentity } from "./authLogic";
 import discoverKeysLogo from "./discoverkeys-logo.svg";
 import { PartnerProfilePopup } from "./ProfilePopup";
 import { PitchLanding, PersonaOptions } from "./PitchLanding";
-import { OpportunityBoard, OpportunityForm } from "./OpportunityBoard";
+import { OpportunitiesDiscovery } from "./OpportunitiesDiscovery";
+import { OpportunityForm } from "./OpportunityForm";
 import { MembershipPage } from "./MembershipPage";
 import { Dashboard, isUnreadIncoming } from "./Dashboard";
 import { type CollaborationView } from "./collaborationLogic";
@@ -315,6 +316,7 @@ export default function App() {
   const [opportunityId, setOpportunityId] = useState<string | null>(null);
   const [lastPublishedId, setLastPublishedId] = useState<string>();
   const [postOpen, setPostOpen] = useState(false);
+  const [editingPost, setEditingPost] = useState<Opportunity | null>(null);
   const [mobile, setMobile] = useState(window.innerWidth < 768);
   const [wide, setWide] = useState(window.innerWidth >= 1240);
   const [menu, setMenu] = useState(false);
@@ -529,6 +531,20 @@ export default function App() {
         ? "Partner removed from saved."
         : "Partner saved.",
     );
+  // Saved opportunities are kept apart from saved partners.
+  const savedOpportunities = data.savedOpportunities ?? [];
+  const toggleSaveOpportunity = (id: string) =>
+    update(
+      {
+        ...data,
+        savedOpportunities: savedOpportunities.includes(id)
+          ? savedOpportunities.filter((x) => x !== id)
+          : [...savedOpportunities, id],
+      },
+      savedOpportunities.includes(id)
+        ? "Opportunity removed from saved."
+        : "Opportunity saved.",
+    );
   const clear = () => {
     setFilters(emptyFilters);
     setQuery("");
@@ -640,18 +656,18 @@ export default function App() {
           />
         </a>
       </VStack>
-      {!mobile && page !== "Discover" && (
-        <TextInput
-          label="Search directory"
-          controlXstyle={s.searchControl}
-          isLabelHidden
-          value={query}
-          onChange={setQuery}
-          onEnter={() => openDiscover("Partners")}
-          placeholder="Search partners…"
-          startIcon={<Search size={18} />}
-        />
-      )}
+      <Button
+        label="Discover partners"
+        variant="primary"
+        isIconOnly={mobile}
+        icon={mobile ? <ArrowRight size={17} aria-hidden="true" /> : undefined}
+        endContent={
+          mobile ? undefined : <ArrowRight size={17} aria-hidden="true" />
+        }
+        tooltip={mobile ? "Discover partners" : undefined}
+        style={{ flexShrink: 0 }}
+        onClick={() => openDiscover("Partners")}
+      />
       {mobile ? (
         <IconButton
           label={`My profile, ${data.profile.name}`}
@@ -687,10 +703,15 @@ export default function App() {
   const partnerOptions = requestPartners
     .filter((partner) => partner.id !== ownPartner.id)
     .map((partner) => ({ value: partner.id, label: partner.name }));
+  // An edited sample post is stored with the browser's posts and replaces
+  // the original sample.
+  const samplePosts = opportunitySamples.filter(
+    (sample) => !posts.some((post) => post.id === sample.id),
+  );
   const allPosts = [
     ...posts,
-    ...opportunitySamples.filter((post) => post.partnerId !== ownPartner.id),
-    ...opportunitySamples.filter((post) => post.partnerId === ownPartner.id),
+    ...samplePosts.filter((post) => post.partnerId !== ownPartner.id),
+    ...samplePosts.filter((post) => post.partnerId === ownPartner.id),
   ];
   const discovered = (
     <Layout height="fill" padding={0}>
@@ -716,19 +737,27 @@ export default function App() {
             ))}
           </HStack>
           {discoverView === "Opportunities" ? (
-            <OpportunityBoard
-              key={lastPublishedId}
+            <OpportunitiesDiscovery
+              // A profile switch or a new post starts the board fresh.
+              key={`${persona}-${lastPublishedId ?? ""}`}
               posts={allPosts}
               ownId={ownPartner.id}
-              selectedId={opportunityId}
-              onSelect={setOpportunityId}
+              partnerOf={(id) =>
+                requestPartners.find((partner) => partner.id === id)
+              }
+              ownFormats={
+                data.profile.partnershipFormats ?? ownPartner.formats
+              }
+              saved={savedOpportunities}
+              onToggleSave={toggleSaveOpportunity}
               onPost={() => setPostOpen(true)}
+              onEdit={setEditingPost}
               onProfile={(id) =>
                 id === ownPartner.id
                   ? go("Organization Page")
                   : setDetail(byId(id))
               }
-              onRequest={(opportunity) =>
+              onCollaborate={(opportunity) =>
                 setRequest({
                   partner: byId(opportunity.partnerId),
                   opportunity,
@@ -1292,7 +1321,12 @@ export default function App() {
           <OpportunityForm
             onClose={() => setPostOpen(false)}
             onSave={(values) => {
-              const post = { ...values, id: uid(), partnerId: ownPartner.id };
+              const post = {
+                ...values,
+                id: uid(),
+                partnerId: ownPartner.id,
+                postedAt: new Date().toISOString(),
+              };
               const next = [post, ...posts];
               const stored = savePosts(next);
               setPosts(next);
@@ -1303,6 +1337,38 @@ export default function App() {
                 stored
                   ? "Opportunity published in this browser."
                   : "Opportunity is visible in this tab. Your browser could not save it.",
+              );
+            }}
+          />
+        </Dialog>
+      )}
+      {editingPost && (
+        <Dialog
+          isOpen
+          onOpenChange={(open) => !open && setEditingPost(null)}
+          purpose="form"
+          width="38rem"
+        >
+          <DialogHeader
+            title="Edit opportunity"
+            subtitle={data.profile.organization}
+            onOpenChange={(open) => !open && setEditingPost(null)}
+          />
+          <OpportunityForm
+            initial={editingPost}
+            onClose={() => setEditingPost(null)}
+            onSave={(values) => {
+              const post = { ...editingPost, ...values };
+              const next = posts.some((item) => item.id === post.id)
+                ? posts.map((item) => (item.id === post.id ? post : item))
+                : [post, ...posts];
+              const stored = savePosts(next);
+              setPosts(next);
+              setEditingPost(null);
+              notify(
+                stored
+                  ? "Opportunity updated in this browser."
+                  : "Changes are visible in this tab. Your browser could not save them.",
               );
             }}
           />

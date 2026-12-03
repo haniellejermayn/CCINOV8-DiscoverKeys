@@ -235,7 +235,6 @@ const recorded = new Intl.DateTimeFormat("en", {
 export function Dashboard({
   data,
   roleLabel,
-  onDiscover,
   onOpenCollab,
   onViewCollabs,
   onOpenDoc,
@@ -313,11 +312,7 @@ export function Dashboard({
 
   return (
     <VStack className="dk-dashboard" gap={4}>
-      <DashboardWelcome
-        data={data}
-        roleLabel={roleLabel}
-        onDiscover={onDiscover}
-      />
+      <DashboardWelcome data={data} roleLabel={roleLabel} />
 
       <VStack className="dk-grid" xstyle={s.dashboardFrames}>
         <Frame

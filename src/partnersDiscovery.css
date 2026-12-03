@@ -1,5 +1,5 @@
-/* Discover → Partners (approved V11 design). Every rule is scoped to .pd so
-   nothing here reaches other pages. */
+/* Discover (Partners and Opportunities): the shared V11 design. Every rule is
+   scoped to .pd so nothing here reaches other pages. */
 .pd {
   --pd-teal: var(--color-accent, #0b777c);
   --pd-teal-ink: var(--color-text-accent, #055d61);
@@ -1180,11 +1180,11 @@
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
-.pd-compact__rating {
+.pd-compact__trail {
   flex: none;
   text-align: right;
 }
-.pd-compact__rating .pd-rating {
+.pd-compact__trail .pd-rating {
   flex-direction: row;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -1193,18 +1193,18 @@
   font-size: 14px;
   line-height: 1.2;
 }
-.pd-compact__rating .pd-rating strong {
+.pd-compact__trail .pd-rating strong {
   color: #fff;
   font-weight: 700;
 }
-.pd-compact__rating .pd-rating small {
+.pd-compact__trail .pd-rating small {
   flex-basis: 100%;
   margin-top: 3px;
   color: rgb(227 238 238 / 81%);
   font-size: 10px;
   text-align: right;
 }
-.pd-compact__rating .pd-rating--none {
+.pd-compact__trail .pd-rating--none {
   color: rgb(227 238 238 / 81%);
   font-size: 10px;
   white-space: normal;
@@ -1292,14 +1292,14 @@
   width: 11px;
   height: 11px;
 }
-.pd-compact--rail .pd-compact__rating .pd-rating {
+.pd-compact--rail .pd-compact__trail .pd-rating {
   font-size: clamp(10px, 3.5cqw, 13px);
 }
-.pd-compact--rail .pd-compact__rating .pd-rating svg {
+.pd-compact--rail .pd-compact__trail .pd-rating svg {
   width: 11px;
   height: 11px;
 }
-.pd-compact--rail .pd-compact__rating .pd-rating small {
+.pd-compact--rail .pd-compact__trail .pd-rating small {
   display: none;
 }
 
@@ -1322,6 +1322,161 @@
 }
 .pd-empty p {
   margin: 0 0 15px;
+}
+
+/* ------------------------------------------- toolbar action (optional) */
+.pd-toolbar--action {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "search controls saved action";
+}
+.pd-toolbar--action.pd-toolbar--narrow {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "search saved"
+    "controls action";
+}
+.pd-toolbar-action {
+  grid-area: action;
+  justify-self: end;
+  min-height: 40px;
+}
+
+/* ------------------------------------------ opportunity card content */
+/* Poster name in a feed card subtitle opens the partner profile. */
+.pd-orglink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+.pd-orglink:hover {
+  color: var(--pd-teal-ink);
+  text-decoration: underline;
+}
+.pd-own {
+  align-self: start;
+  color: var(--pd-teal-ink);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+/* Format, timing and audience: one quiet wrapping line. */
+.pd-facts {
+  display: flex;
+  flex: 1 1 220px;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  min-width: 0;
+  padding: 0;
+  list-style: none;
+  color: #4d6168;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.pd-facts li {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pd-facts svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--pd-teal);
+}
+.pd-facts li:first-child {
+  color: var(--pd-teal-ink);
+  font-weight: 600;
+}
+
+/* Compact trailing slot: event timing over the format, like a rating. */
+.pd-when {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  max-width: 112px;
+  color: #fff;
+  text-align: right;
+}
+.pd-when strong {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.pd-when small {
+  color: rgb(227 238 238 / 81%);
+  font-size: 10px;
+  line-height: 1.2;
+}
+/* Long opportunity titles stop at two lines over the cover. */
+.pd-clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pd-compact--rail .pd-when strong {
+  font-size: clamp(10px, 3.5cqw, 13px);
+}
+.pd-compact--rail .pd-when small {
+  display: none;
+}
+
+/* Text cover for an opportunity without media: the brief, when there is room. */
+.pd-cover__excerpt {
+  display: none;
+}
+@container (min-width: 250px) {
+  .pd-compact--grid .pd-cover--excerpt .pd-cover__mark {
+    display: none;
+  }
+  .pd-compact--grid .pd-cover--excerpt .pd-cover__excerpt {
+    position: absolute;
+    top: 58px;
+    right: 16px;
+    left: 16px;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    color: rgb(255 255 255 / 88%);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+/* -------------------------------------------------------- details dialog */
+.pd-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 14px;
+  overflow: auto;
+  border: 0;
+  border-radius: 16px;
+  background: var(--pd-page);
+  color: var(--pd-ink);
+  box-shadow: 0 24px 60px rgb(16 42 53 / 28%);
+}
+.pd-dialog::backdrop {
+  background: rgb(16 42 53 / 45%);
+}
+.pd-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 2px 10px;
+}
+.pd-dialog__head h2 {
+  font-size: 15px;
+  font-weight: 650;
+  color: #415b64;
+}
+.pd-dialog .pd-feedcard {
+  box-shadow: none;
 }
 
 /* ------------------------------------------------------------ responsive */
@@ -1360,7 +1515,7 @@
   .pd-compact__industry {
     font-size: 10px;
   }
-  .pd-compact__rating .pd-rating {
+  .pd-compact__trail .pd-rating {
     font-size: 12px;
   }
   .pd-compact__save {
@@ -1377,6 +1532,7 @@
   }
   .pd-search,
   .pd-saved-btn,
+  .pd-toolbar-action,
   .pd-controls .pd-btn,
   .pd-viewtoggle {
     min-height: 34px;
@@ -1478,14 +1634,14 @@
   .pd-compact__industry {
     font-size: 9px;
   }
-  .pd-compact__rating {
+  .pd-compact__trail {
     margin-left: 34px;
   }
-  .pd-compact__rating .pd-rating {
+  .pd-compact__trail .pd-rating {
     max-width: none;
     font-size: 11px;
   }
-  .pd-compact__rating .pd-rating small {
+  .pd-compact__trail .pd-rating small {
     flex-basis: auto;
     margin: 0 0 0 3px;
   }
@@ -1554,6 +1710,31 @@
   }
   .pd-media__dots button.is-current {
     width: 22px;
+  }
+  .pd-toolbar-action {
+    min-height: 34px;
+    padding: 7px;
+  }
+  .pd-actionlabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .pd-when {
+    max-width: none;
+    justify-items: start;
+    text-align: left;
+  }
+  .pd-when strong {
+    font-size: 11px;
+  }
+  .pd-when small {
+    display: none;
+  }
+  .pd-facts {
+    font-size: 12px;
   }
 }
 @media (max-width: 390px) {

@@ -9,11 +9,9 @@ import { dashboardUpgrade } from "./dashboardMembership";
 export function DashboardWelcome({
   data,
   roleLabel,
-  onDiscover,
 }: {
   data: DemoState;
   roleLabel: string;
-  onDiscover: () => void;
 }) {
   const promotedTier = dashboardUpgrade(data.preferredTier);
   return (
@@ -25,35 +23,27 @@ export function DashboardWelcome({
       gap={4}
       wrap="wrap"
     >
-      <VStack className="dk-welcome__identity" gap={3}>
-        <HStack gap={3} vAlign="stretch" className="dk-welcome__greeting">
-          <Avatar
-            className="dk-welcome__avatar"
-            name={data.profile.name}
-            size="lg"
-            shape="rounded"
-          />
-          <VStack className="dk-welcome__words" gap={1}>
-            <Heading
-              level={1}
-              id="dashboard-welcome-title"
-              className="dk-welcome__title"
-            >
-              Welcome back, {data.profile.name}
-            </Heading>
-            <Text as="p" color="secondary" className="dk-welcome__account">
-              {data.profile.organization} · {roleLabel}
-            </Text>
-          </VStack>
-        </HStack>
-        <Button
-          className="dk-welcome__discover"
-          label="Discover opportunities"
-          variant="primary"
-          endContent={<ArrowRight size={17} aria-hidden="true" />}
-          onClick={onDiscover}
+      <HStack gap={3} vAlign="stretch" className="dk-welcome__greeting">
+        <Avatar
+          className="dk-welcome__avatar"
+          name={data.profile.name}
+          size="lg"
+          shape="rounded"
         />
-      </VStack>
+        <VStack className="dk-welcome__words" gap={1}>
+          <Heading
+            level={1}
+            id="dashboard-welcome-title"
+            className="dk-welcome__title"
+          >
+            Welcome back, {data.profile.name}
+          </Heading>
+          <Text as="p" color="secondary" className="dk-welcome__account">
+            {data.profile.organization} · {roleLabel}
+          </Text>
+        </VStack>
+      </HStack>
+
       {promotedTier && (
         <HStack
           as="aside"

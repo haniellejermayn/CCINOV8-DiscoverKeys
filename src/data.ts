@@ -182,6 +182,15 @@ export const personas = {
 } as const;
 export type Persona = keyof typeof personas;
 
+/** Promotional media shown in Discover cards (partner showcases, opportunity posts). */
+export type MediaItem = {
+  type: "image" | "video";
+  src: string;
+  /** Still frame for a video; also used as the static thumbnail. */
+  poster?: string;
+  alt?: string;
+};
+
 export type Opportunity = {
   id: string;
   partnerId: string;
@@ -190,6 +199,10 @@ export type Opportunity = {
   timing: string;
   audience: string;
   description: string;
+  /** Optional promotional media; the first item is the cover. */
+  media?: MediaItem[];
+  /** When the post was published in this browser (ISO). Seeded samples have none. */
+  postedAt?: string;
 };
 
 export const opportunitySamples: Opportunity[] = [
@@ -240,7 +253,20 @@ const POST_KEY = "discoverkeys-demo-posts";
 export function loadPosts(): Opportunity[] {
   try {
     const posts = JSON.parse(localStorage.getItem(POST_KEY) ?? "[]");
-    return Array.isArray(posts) ? posts : [];
+    if (!Array.isArray(posts)) return [];
+    // Posts saved before media existed have no `media`; drop malformed items.
+    return posts
+      .filter((post) => post && typeof post.id === "string")
+      .map((post: Opportunity) =>
+        Array.isArray(post.media)
+          ? {
+              ...post,
+              media: post.media.filter(
+                (item) => item && typeof item.src === "string",
+              ),
+            }
+          : { ...post, media: undefined },
+      );
   } catch {
     return [];
   }
@@ -298,7 +324,10 @@ export type Review = {
 };
 export type DemoState = {
   version: 1;
+  /** Saved partner ids. */
   saved: string[];
+  /** Saved opportunity ids, kept apart from saved partners. Absent in older saves. */
+  savedOpportunities?: string[];
   collabs: Collab[];
   messages: Message[];
   docs: Doc[];
