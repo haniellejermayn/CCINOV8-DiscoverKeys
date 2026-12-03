@@ -98,7 +98,8 @@ import { PitchLanding, PersonaOptions } from "./PitchLanding";
 import { OpportunitiesDiscovery } from "./OpportunitiesDiscovery";
 import { OpportunityForm } from "./OpportunityForm";
 import { MembershipPage } from "./MembershipPage";
-import { Dashboard, isUnreadIncoming } from "./Dashboard";
+import { Dashboard } from "./Dashboard";
+import { markConversationUnread, readConversation } from "./messageLogic";
 import { type CollaborationView } from "./collaborationLogic";
 import { CollaborationsWorkspace } from "./CollaborationsWorkspace";
 import { DocumentsWorkspace } from "./DocumentsWorkspace";
@@ -156,11 +157,11 @@ function locationPage(): Page {
   }
 }
 
-const formatMessageTime = () =>
+const formatMessageTime = (date = new Date()) =>
   new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",
     timeStyle: "short",
-  }).format(new Date());
+  }).format(date);
 
 const uid = () => crypto.randomUUID();
 // DialogHeader is a Layout region; every dialog uses the documented header/content frame.
@@ -386,15 +387,9 @@ export default function App() {
   useEffect(() => {
     if (page !== "Messages") return;
     if (!chatOpen && window.matchMedia("(max-width: 59.99rem)").matches) return;
-    const unseen = (m: DemoState["messages"][number]) =>
-      m.partnerId === activeChat && isUnreadIncoming(m);
-    if (!data.messages.some(unseen)) return;
-    const next = {
-      ...data,
-      messages: data.messages.map((m) =>
-        unseen(m) ? { ...m, read: true } : m,
-      ),
-    };
+    // Viewing marks messages read but keeps a manual "Mark as unread".
+    const next = readConversation(data, activeChat, false);
+    if (next === data) return;
     setData(next);
     setStorageError(persist(next, persona));
   }, [page, activeChat, chatOpen, data, persona]);
@@ -873,11 +868,19 @@ export default function App() {
     <MessagesWorkspace
       conversationIds={chatIds}
       messages={data.messages}
+      collabs={data.collabs}
+      marks={data.conversationMarks}
       documents={data.docs}
       activeId={activeChat}
       threadOpen={chatOpen}
       draft={drafts[activeChat] ?? ""}
       onSelect={(id) => {
+        // Opening a conversation clears a manual unread mark as well.
+        const next = readConversation(data, id, true);
+        if (next !== data) {
+          setData(next);
+          setStorageError(persist(next, persona));
+        }
         setActiveChat(id);
         setChatOpen(true);
       }}
@@ -885,10 +888,11 @@ export default function App() {
       onDraft={(value) =>
         setDrafts((current) => ({ ...current, [activeChat]: value }))
       }
-      onSave={() => {
+      onSend={() => {
         const body = drafts[activeChat]?.trim();
         if (!body) return;
-        update(
+        const sentAt = new Date();
+        const next = readConversation(
           {
             ...data,
             messages: [
@@ -898,14 +902,25 @@ export default function App() {
                 partnerId: activeChat,
                 body,
                 mine: true,
-                time: formatMessageTime(),
+                time: formatMessageTime(sentAt),
+                sentAt: sentAt.toISOString(),
               },
             ],
           },
-          "Message saved to your workspace.",
+          activeChat,
+          true,
         );
+        // The new bubble confirms a send; only a failed save is announced.
+        setData(next);
+        const error = persist(next, persona);
+        setStorageError(error);
+        if (error) notify(error);
         setDrafts((current) => ({ ...current, [activeChat]: "" }));
       }}
+      onMarkUnread={(id) =>
+        update(markConversationUnread(data, id), "")
+      }
+      onMarkRead={(id) => update(readConversation(data, id, true), "")}
       onProfile={setDetail}
       onDocument={setDoc}
     />
@@ -1411,6 +1426,7 @@ export default function App() {
                     body: message,
                     mine: true,
                     time: formatMessageTime(),
+                    sentAt: new Date().toISOString(),
                   },
                 ],
               },

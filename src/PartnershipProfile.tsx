@@ -1,5 +1,21 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Pencil } from "lucide-react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
+import {
+  ArrowUpRight,
+  Bookmark,
+  Building2,
+  Check,
+  ChevronRight,
+  MessageCircle,
+  Pencil,
+  SquareUser,
+  UserRoundPen,
+} from "lucide-react";
 import {
   byId,
   partnershipFormats,
@@ -9,6 +25,7 @@ import {
 } from "./data";
 import "./partnershipProfile.css";
 import { OrganizationPage } from "./OrganizationPage";
+import { recentConversations, unreadBadgeLabel } from "./profileLogic";
 
 type Profile = DemoState["profile"];
 type Destination =
@@ -18,20 +35,40 @@ type Destination =
   | "Messages"
   | "My Profile"
   | "Organization Page";
+type IconType = ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
 
-function ProfileSection({
+const initialsOf = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+/** Section container; same markup and classes as the Organization page's panels. */
+function ProfilePanel({
+  id,
   title,
+  Icon,
   action,
+  className = "",
   children,
 }: {
+  id: string;
   title: string;
+  Icon: IconType;
   action?: ReactNode;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <section className="profile-section" aria-label={title}>
-      <header>
-        <h2>{title}</h2>
+    <section className={`org-panel ${className}`} aria-labelledby={id}>
+      <header className="org-panel__head">
+        <h2 id={id}>
+          <Icon size={19} aria-hidden />
+          {title}
+        </h2>
         {action}
       </header>
       {children}
@@ -39,6 +76,7 @@ function ProfileSection({
   );
 }
 
+/** Secondary text link that sits directly beside a section title. */
 function ProfileLink({
   children,
   onClick,
@@ -47,10 +85,57 @@ function ProfileLink({
   onClick: () => void;
 }) {
   return (
-    <button type="button" className="profile-link" onClick={onClick}>
+    <button type="button" className="org-text-link" onClick={onClick}>
       {children}
-      <ArrowUpRight size={15} aria-hidden="true" />
+      <ArrowUpRight size={14} aria-hidden />
     </button>
+  );
+}
+
+/** A whole-row button: leading avatar, two lines of text, optional badge, chevron. */
+function ProfileRow({
+  leading,
+  title,
+  detail,
+  badge,
+  srDetail,
+  unread = false,
+  onOpen,
+}: {
+  leading: ReactNode;
+  title: string;
+  detail?: string;
+  badge?: string;
+  srDetail?: string;
+  unread?: boolean;
+  onOpen: () => void;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        className="profile-row"
+        data-unread={unread || undefined}
+        onClick={onOpen}
+      >
+        <span className="profile-row__leading" aria-hidden="true">
+          {leading}
+        </span>
+        <span className="profile-row__body">
+          <span className="profile-row__title">{title}</span>
+          {detail && <span className="profile-row__detail">{detail}</span>}
+          {srDetail && (
+            <span className="profile-visually-hidden">{srDetail}</span>
+          )}
+        </span>
+        {badge && (
+          <span className="profile-row__badge" aria-hidden="true">
+            {badge}
+          </span>
+        )}
+        <ChevronRight className="profile-row__chevron" size={16} aria-hidden />
+      </button>
+    </li>
   );
 }
 
@@ -82,16 +167,6 @@ export function PartnershipProfile({
   const firstField = useRef<HTMLInputElement>(null);
   const editButton = useRef<HTMLButtonElement>(null);
   const profile = draft ?? data.profile;
-  const conversationIds = new Set<string>();
-  const recentConversations = data.messages
-    .slice()
-    .reverse()
-    .filter((message) => {
-      if (conversationIds.has(message.partnerId)) return false;
-      conversationIds.add(message.partnerId);
-      return true;
-    });
-  const savedPartners = data.saved.map(byId).filter(Boolean);
   const bio = organization ? profile.organizationBio : profile.bio;
 
   useLayoutEffect(() => {
@@ -182,7 +257,7 @@ export function PartnershipProfile({
       <label>
         {organization ? "About the organization" : "Partnership introduction"}
         <textarea
-          rows={3}
+          rows={organization ? 3 : 4}
           value={bio ?? ""}
           onChange={(event) =>
             setDraft(
@@ -215,7 +290,9 @@ export function PartnershipProfile({
                 <label key={format}>
                   <input
                     type="checkbox"
-                    checked={draft.partnershipFormats?.includes(format) ?? false}
+                    checked={
+                      draft.partnershipFormats?.includes(format) ?? false
+                    }
                     onChange={(event) => {
                       const current = draft.partnershipFormats ?? [];
                       setDraft({
@@ -238,6 +315,7 @@ export function PartnershipProfile({
           Cancel
         </button>
         <button type="submit" className="profile-primary">
+          {!organization && <Check size={16} aria-hidden />}
           Save changes
         </button>
       </div>
@@ -262,118 +340,163 @@ export function PartnershipProfile({
       />
     );
 
+  // Unknown partner ids (e.g. from an older save) are skipped rather than crashing.
+  const conversations = recentConversations(data.messages).filter((c) =>
+    byId(c.partnerId),
+  );
+  const savedPartners = data.saved.map(byId).filter(Boolean);
+  const ownOrganization = byId(partnerId) as Partner | undefined;
+  const editing = Boolean(draft);
+
   return (
-    <div className="partnership-profile partnership-profile--personal">
-      <header className="profile-hero">
-        <span className="profile-hero__icon" aria-hidden="true">
-          {profile.name
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map((part) => part[0])
-            .join("")}
-        </span>
-        <div>
-          <h1>{profile.name || "My profile"}</h1>
-          {profile.role && <p>{profile.role}</p>}
-        </div>
-        <button
-          className="profile-primary"
-          type="button"
-          ref={editButton}
-          aria-expanded={Boolean(draft)}
-          onClick={toggleEditor}
-        >
-          <Pencil size={16} aria-hidden="true" /> Edit profile
-        </button>
-      </header>
-
-      <div className="profile-layout">
-        <div className="profile-column">
-          {editor && (
-            <ProfileSection title="Profile details">{editor}</ProfileSection>
-          )}
-
-          <ProfileSection title="Partnership introduction">
-            <p className="profile-prose">
-              {bio?.trim() ||
-                "Add an introduction that explains your role and the partnerships you’re looking to build."}
-            </p>
-          </ProfileSection>
-
-          <ProfileSection
-            title="Saved partners"
-            action={
-              <ProfileLink onClick={() => onNavigate("Discover")}>
-                Discover partners
-              </ProfileLink>
+    <div className="org-page profile-page">
+      <header className="org-hero profile-hero">
+        <div className="org-hero__actions">
+          {/* One button in both modes so focus can return to it after editing.
+              While editing it is an indicator that jumps back to the form. */}
+          <button
+            type="button"
+            className={`org-button ${editing ? "org-button--secondary" : "org-button--primary"}`}
+            ref={editButton}
+            aria-expanded={editing}
+            onClick={() =>
+              editing ? firstField.current?.focus() : toggleEditor()
             }
           >
-            {savedPartners.length ? (
-              <ul className="profile-records" role="list">
-                {savedPartners.slice(0, 4).map((partner) => (
-                  <li key={partner.id}>
-                    <div>
-                      <strong>{partner.name}</strong>
-                      <span>{partner.industry}</span>
-                    </div>
-                    <ProfileLink onClick={() => onPartner(partner)}>
-                      View profile
-                    </ProfileLink>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>
-                Save organizations and companies from Discover to keep a
-                shortlist here.
-              </p>
-            )}
-          </ProfileSection>
+            <Pencil size={16} aria-hidden />
+            {editing ? "Editing profile" : "Edit profile"}
+          </button>
         </div>
+        <div className="org-hero__identity">
+          <span className="profile-hero__avatar" aria-hidden="true">
+            {initialsOf(profile.name) || <SquareUser size={32} />}
+          </span>
+          <div className="org-hero__text">
+            <h1>{profile.name || "My profile"}</h1>
+            {profile.role && (
+              <p className="org-hero__subtitle">{profile.role}</p>
+            )}
+          </div>
+        </div>
+      </header>
 
-        <div className="profile-column">
-          <ProfileSection title="Organization">
-            <p>
-              <strong>{profile.organization}</strong>
-            </p>
-            <ProfileLink onClick={() => onNavigate("Organization Page")}>
-              Organization page
-            </ProfileLink>
-          </ProfileSection>
-          <ProfileSection
+      <div className="org-columns">
+        <div className="org-stack">
+          {editing ? (
+            <ProfilePanel
+              id="profile-details"
+              title="Profile details"
+              Icon={UserRoundPen}
+            >
+              {editor}
+            </ProfilePanel>
+          ) : (
+            <ProfilePanel
+              id="profile-intro"
+              title="Partnership introduction"
+              Icon={SquareUser}
+            >
+              <p className="org-prose">
+                {bio?.trim() ||
+                  "Add an introduction that explains your role and the partnerships you’re looking to build."}
+              </p>
+            </ProfilePanel>
+          )}
+
+          <ProfilePanel
+            id="profile-conversations"
             title="Recent conversations"
+            Icon={MessageCircle}
             action={
               <ProfileLink onClick={() => onNavigate("Messages")}>
                 Open inbox
               </ProfileLink>
             }
           >
-            {recentConversations.length ? (
-              <ul className="profile-records" role="list">
-                {recentConversations.slice(0, 3).map((item) => (
-                  <li key={item.id}>
-                    <div>
-                      <strong>{byId(item.partnerId).name}</strong>
-                      <span className="profile-record-snippet">
-                        {item.body}
-                      </span>
-                    </div>
-                    <ProfileLink
-                      onClick={() => onMessage(byId(item.partnerId))}
-                    >
-                      Open
-                    </ProfileLink>
-                  </li>
-                ))}
+            {conversations.length ? (
+              <ul className="profile-rows" role="list">
+                {conversations
+                  .slice(0, 3)
+                  .map(({ partnerId, latest, unread }) => {
+                    const partner = byId(partnerId);
+                    const badge = unreadBadgeLabel(unread);
+                    return (
+                      <ProfileRow
+                        key={partnerId}
+                        leading={partner.initials}
+                        title={partner.name}
+                        detail={latest.body}
+                        badge={badge}
+                        unread={Boolean(badge)}
+                        srDetail={
+                          badge
+                            ? `, ${badge} unread ${unread === 1 ? "message" : "messages"}`
+                            : undefined
+                        }
+                        onOpen={() => onMessage(partner)}
+                      />
+                    );
+                  })}
               </ul>
             ) : (
-              <p>
+              <p className="org-prose">
                 Conversations with partners appear here after a message is
                 saved.
               </p>
             )}
-          </ProfileSection>
+          </ProfilePanel>
+        </div>
+
+        <div className="org-stack">
+          <ProfilePanel
+            id="profile-organization"
+            title="Organization"
+            Icon={Building2}
+          >
+            <ul className="profile-rows" role="list">
+              <ProfileRow
+                leading={<Building2 size={19} />}
+                title={profile.organization || "Organization page"}
+                detail={ownOrganization?.type}
+                onOpen={() => onNavigate("Organization Page")}
+              />
+            </ul>
+          </ProfilePanel>
+
+          <ProfilePanel
+            id="profile-saved"
+            title="Saved partners"
+            Icon={Bookmark}
+            action={
+              savedPartners.length ? (
+                <ProfileLink onClick={() => onNavigate("Discover")}>
+                  Discover partners
+                </ProfileLink>
+              ) : undefined
+            }
+          >
+            {savedPartners.length ? (
+              <ul className="profile-rows" role="list">
+                {savedPartners.slice(0, 4).map((partner) => (
+                  <ProfileRow
+                    key={partner.id}
+                    leading={partner.initials}
+                    title={partner.name}
+                    detail={partner.industry}
+                    onOpen={() => onPartner(partner)}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <div className="profile-empty">
+                <Bookmark size={26} strokeWidth={1.5} aria-hidden />
+                <p>No saved partners yet.</p>
+                <ProfileLink onClick={() => onNavigate("Discover")}>
+                  Discover partners
+                </ProfileLink>
+              </div>
+            )}
+          </ProfilePanel>
         </div>
       </div>
     </div>

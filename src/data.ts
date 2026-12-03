@@ -297,8 +297,22 @@ export type Message = {
   body: string;
   mine: boolean;
   time: string;
+  /** ISO timestamp. Absent on older saves, which only kept the `time` label. */
+  sentAt?: string;
   /** Set once the recipient has viewed the conversation. Unset means unread. */
   read?: boolean;
+};
+/**
+ * Personal inbox reminders for one conversation. These never change a
+ * message's `read` state; they only affect this workspace's inbox badge.
+ */
+export type ConversationMark = {
+  /** Manual "Mark as unread" count shown on top of real unread messages. */
+  markedUnread?: number;
+  /** Unread count immediately before the conversation was last read. */
+  lastUnread?: number;
+  /** First unread message id at that moment, for the "New messages" line. */
+  lastUnreadFrom?: string;
 };
 export type Doc = {
   id: string;
@@ -330,6 +344,8 @@ export type DemoState = {
   savedOpportunities?: string[];
   collabs: Collab[];
   messages: Message[];
+  /** Per-partner inbox reminders. Absent in older saves. */
+  conversationMarks?: Record<string, ConversationMark>;
   docs: Doc[];
   reviews: Review[];
   profile: {
