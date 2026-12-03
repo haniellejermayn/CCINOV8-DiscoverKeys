@@ -1156,6 +1156,10 @@ export default function App() {
       onPartner={setDetail}
       onMessage={messagePartner}
       onDocument={setDoc}
+      onCollaboration={(id) => {
+        go("Collaborations");
+        setCollabId(id);
+      }}
     />
   );
   const content =
@@ -1300,13 +1304,14 @@ export default function App() {
       </Dialog>
       {detail && (
         <PartnerProfilePopup
+          key={detail.id}
           partner={detail}
-          saved={data.saved.includes(detail.id)}
+          savedIds={data.saved}
+          ownPartnerId={ownPartner.id}
           onClose={() => setDetail(null)}
-          onMessage={() => messagePartner(detail)}
-          onSave={() => toggleSave(detail.id)}
-          onCollaborate={() => {
-            setRequest({ partner: detail });
+          onSave={toggleSave}
+          onCollaborate={(partner) => {
+            setRequest({ partner });
             setDetail(null);
           }}
         />
@@ -1612,7 +1617,7 @@ function RequestForm({
   return (
     <Dialog isOpen onOpenChange={onClose} purpose="form" width="36rem">
       <DialogHeader
-        title="Start a collaboration"
+        title="Request collaboration"
         subtitle={partner.name}
         onOpenChange={onClose}
       />
