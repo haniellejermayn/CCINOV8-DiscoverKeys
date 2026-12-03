@@ -101,6 +101,12 @@ import { Dashboard, isUnreadIncoming } from "./Dashboard";
 import { type CollaborationView } from "./collaborationLogic";
 import { CollaborationsWorkspace } from "./CollaborationsWorkspace";
 import { DocumentsWorkspace } from "./DocumentsWorkspace";
+import {
+  RailLink,
+  SidebarToggle,
+  compactRail,
+  useSidebarCollapse,
+} from "./SidebarRail";
 
 const reviewViews = ["Received", "Written", "To review"] as const;
 type ReviewView = (typeof reviewViews)[number];
@@ -338,6 +344,8 @@ export default function App() {
   const [view, setView] = useState<CollaborationView>("All");
   const [collabId, setCollabId] = useState<string | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
+  const sidebar = useSidebarCollapse();
+  const railId = useId();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const appRef = useRef<HTMLElement>(null);
   const [navigationSequence, setNavigationSequence] = useState(0);
@@ -533,54 +541,77 @@ export default function App() {
     setDetail(null);
   }
   const count = data.saved.length;
-  const rail = (
-    <VStack xstyle={s.rail} as="nav" aria-label="Main navigation">
-      <VStack gap={1}>
-        {nav.map(([label, Icon]) => (
-          <Fragment key={label}>
-            <a
-              href={`#${encodeURI(label)}`}
-              onClick={(e) => {
-                e.preventDefault();
-                if (label === "Discover") openDiscover("Partners");
-                else go(label);
-              }}
-              aria-current={page === label ? "page" : undefined}
-              {...stylex.props(s.railLink, page === label && s.selected)}
-            >
-              <Icon size={19} />
-              {label}
-            </a>
-          </Fragment>
-        ))}
+  // The inline rail can collapse to icons; the mobile menu dialog always shows labels.
+  const renderRail = (inline: boolean) => {
+    const collapsed = inline && sidebar.collapsed;
+    return (
+      <VStack
+        xstyle={[s.rail, collapsed && compactRail.rail]}
+        as="nav"
+        aria-label="Main navigation"
+        id={inline ? railId : undefined}
+        className={collapsed ? "dk-rail dk-rail--collapsed" : "dk-rail"}
+      >
+        {inline && (
+          <HStack className="dk-rail-toggle-row">
+            <SidebarToggle
+              collapsed={collapsed}
+              onToggle={sidebar.toggle}
+              controls={railId}
+            />
+          </HStack>
+        )}
+        <VStack gap={1}>
+          {nav.map(([label, Icon]) => (
+            <Fragment key={label}>
+              <RailLink
+                href={`#${encodeURI(label)}`}
+                label={label}
+                icon={<Icon size={19} />}
+                collapsed={collapsed}
+                current={page === label}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (label === "Discover") openDiscover("Partners");
+                  else go(label);
+                }}
+                {...stylex.props(
+                  s.railLink,
+                  page === label && s.selected,
+                  collapsed && compactRail.link,
+                )}
+              />
+            </Fragment>
+          ))}
+        </VStack>
+        <VStack gap={3} xstyle={s.railBottom}>
+          <RailLink
+            href="#Welcome"
+            label="Switch profile"
+            icon={<LogOut size={18} />}
+            collapsed={collapsed}
+            onClick={(e) => {
+              e.preventDefault();
+              setMenu(false);
+              setSwitchProfileOpen(true);
+            }}
+            {...stylex.props(s.railLink, collapsed && compactRail.link)}
+          />
+          <RailLink
+            href="#Sign%20up"
+            label="Sign up"
+            icon={<Plus size={18} aria-hidden="true" />}
+            collapsed={collapsed}
+            onClick={(event) => {
+              event.preventDefault();
+              go("Sign up");
+            }}
+            {...stylex.props(s.railLink, collapsed && compactRail.link)}
+          />
+        </VStack>
       </VStack>
-      <VStack gap={3} xstyle={s.railBottom}>
-        <a
-          href="#Welcome"
-          onClick={(e) => {
-            e.preventDefault();
-            setMenu(false);
-            setSwitchProfileOpen(true);
-          }}
-          {...stylex.props(s.railLink)}
-        >
-          <LogOut size={18} />
-          Switch profile
-        </a>
-        <a
-          href="#Sign%20up"
-          onClick={(event) => {
-            event.preventDefault();
-            go("Sign up");
-          }}
-          {...stylex.props(s.railLink)}
-        >
-          <Plus size={18} aria-hidden="true" />
-          Sign up
-        </a>
-      </VStack>
-    </VStack>
-  );
+    );
+  };
   const top = (
     <HStack vAlign="center" gap={mobile ? 2 : 3} xstyle={s.top}>
       {mobile && (
@@ -1201,7 +1232,7 @@ export default function App() {
         height="fill"
         variant="surface"
         topNav={top}
-        sideNav={mobile ? undefined : rail}
+        sideNav={mobile ? undefined : renderRail(true)}
         mobileNav={false}
         contentPadding={0}
       >
@@ -1229,7 +1260,7 @@ export default function App() {
         maxHeight="90dvh"
       >
         <DialogHeader title="Navigation" onOpenChange={setMenu} />
-        {rail}
+        {renderRail(false)}
       </Dialog>
       <Dialog isOpen={filtersOpen} onOpenChange={setFiltersOpen} width="24rem">
         <DialogHeader title="Refine discovery" onOpenChange={setFiltersOpen} />
