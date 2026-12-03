@@ -1,0 +1,597 @@
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import { VStack, HStack } from "@astryxdesign/core/Layout";
+import { Button } from "@astryxdesign/core/Button";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import {
+  BarChart3,
+  Building2,
+  Check,
+  ChevronDown,
+  Columns3,
+  Files,
+  FolderClosed,
+  Inbox,
+  MessageCircle,
+  Plus,
+  Search,
+  ShieldCheck,
+  Table2,
+  Target,
+  FileText,
+  X,
+} from "lucide-react";
+import {
+  membershipFeatures,
+  membershipPlans,
+  readPreferredOfferings,
+  readPreferredTier,
+  tiers,
+  type MembershipOffering,
+  type Tier,
+} from "./membershipPlans";
+import freeArt from "./membership-art/free.svg";
+import proArt from "./membership-art/pro.svg";
+import teamArt from "./membership-art/team.svg";
+import campaignsArt from "./membership-art/campaigns.svg";
+import promotionsArt from "./membership-art/promotions.svg";
+import { membershipStyles as m } from "./membershipStyles";
+import "./membership.css";
+
+const illustrations = [freeArt, proArt, teamArt];
+const stages = ["Connect", "Grow", "Scale"];
+const featureIcons = [
+  [Building2, Search, MessageCircle, Files],
+  [Target, BarChart3, FileText],
+  [Inbox, ShieldCheck, FolderClosed],
+];
+const offerings = [
+  {
+    id: "campaigns",
+    title: "Campaign & opportunity postings",
+    description: "Launch targeted campus campaigns.",
+    note: "One-time paid posting",
+    art: campaignsArt,
+  },
+  {
+    id: "promotions",
+    title: "Featured listings & promotions",
+    description: "Increase profile and opportunity visibility.",
+    note: "Paid promotion",
+    art: promotionsArt,
+  },
+] satisfies {
+  id: MembershipOffering;
+  title: string;
+  description: string;
+  note: string;
+  art: string;
+}[];
+
+type Preferences = {
+  preferredTier?: Tier;
+  preferredOfferings?: MembershipOffering[];
+};
+
+function PreferenceButton({
+  selected,
+  name,
+  onClick,
+}: {
+  selected: boolean;
+  name: string;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      className="membership-save"
+      xstyle={selected ? m.activeButton : m.saveButton}
+      label={selected ? "Preferred" : "Save preference"}
+      aria-label={
+        selected ? `Remove ${name} preference` : `Save ${name} preference`
+      }
+      aria-pressed={selected}
+      icon={selected ? <Check size={15} aria-hidden="true" /> : undefined}
+      size="sm"
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick();
+      }}
+    />
+  );
+}
+
+export function MembershipPage({
+  preferredTier: savedTier,
+  preferredOfferings: savedOfferings,
+  onPreferenceChange,
+  onReset,
+}: Preferences & {
+  onPreferenceChange: (preferences: Preferences, message: string) => void;
+  onReset: () => void;
+}) {
+  const preferredTier = readPreferredTier(savedTier);
+  const preferredOfferings = readPreferredOfferings(savedOfferings);
+  const [view, setView] = useState<"overview" | "compare">("overview");
+  const [expanded, setExpanded] = useState(false);
+  const [hovered, setHovered] = useState(-1);
+  const plansRef = useRef<HTMLElement>(null);
+  const coverageRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const plans = plansRef.current;
+    const coverage = coverageRef.current;
+    if (!plans || !coverage || hovered < 0 || view !== "overview") return;
+    const measure = () => {
+      const first = plans.querySelector<HTMLElement>('[data-tier="Free"]');
+      const last = plans.querySelector<HTMLElement>(
+        `[data-tier="${tiers[hovered]}"]`,
+      );
+      if (!first || !last) return;
+      const start = first.getBoundingClientRect();
+      const end = last.getBoundingClientRect();
+      coverage.style.setProperty(
+        "--coverage-width",
+        `${end.right - start.left}px`,
+      );
+      coverage.style.setProperty(
+        "--coverage-height",
+        `${end.bottom - start.top}px`,
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(plans);
+    return () => observer.disconnect();
+  }, [hovered, expanded, view]);
+
+  function chooseTier(tier: Tier) {
+    const next = preferredTier === tier ? undefined : tier;
+    onPreferenceChange(
+      { preferredTier: next },
+      next
+        ? `${next} saved as your preferred plan on this device.`
+        : "Membership preference cleared.",
+    );
+  }
+
+  function chooseOffering(offering: MembershipOffering) {
+    const selected = preferredOfferings.includes(offering);
+    const next = selected
+      ? preferredOfferings.filter((id) => id !== offering)
+      : [...preferredOfferings, offering];
+    const title = offerings.find(({ id }) => id === offering)!.title;
+    onPreferenceChange(
+      { preferredOfferings: next },
+      selected
+        ? `${title} preference cleared.`
+        : `${title} saved as a preference on this device.`,
+    );
+  }
+
+  const hint =
+    hovered < 0 || view === "compare"
+      ? "Each plan includes the benefits of the previous one."
+      : [
+          "Free includes core partnership tools.",
+          "Pro includes Free + advanced tools.",
+          "Team includes Free + Pro + team tools.",
+        ][hovered];
+
+  return (
+    <VStack
+      as="section"
+      className="membership-page"
+      gap={0}
+      aria-label="Membership plans"
+    >
+      <HStack
+        className="membership-control-row"
+        justify="between"
+        vAlign="center"
+        gap={4}
+        wrap="wrap"
+      >
+        <HStack
+          className="membership-toolbar"
+          padding={2}
+          gap={3}
+          vAlign="center"
+        >
+          <HStack
+            className="membership-view-switch"
+            role="group"
+            aria-label="Membership view"
+            padding={1}
+            gap={1}
+          >
+            <Button
+              label="Overview"
+              xstyle={view === "overview" ? m.activeButton : m.button}
+              icon={<Columns3 size={15} aria-hidden="true" />}
+              aria-pressed={view === "overview"}
+              onClick={() => {
+                setView("overview");
+                setHovered(-1);
+              }}
+              size="sm"
+            />
+            <Button
+              label="Compare plans"
+              xstyle={view === "compare" ? m.activeButton : m.button}
+              icon={<Table2 size={15} aria-hidden="true" />}
+              aria-pressed={view === "compare"}
+              onClick={() => {
+                setView("compare");
+                setHovered(-1);
+              }}
+              size="sm"
+            />
+          </HStack>
+          <Button
+            className="membership-details-toggle"
+            xstyle={m.button}
+            label={expanded ? "Hide feature details" : "Show feature details"}
+            aria-expanded={expanded}
+            aria-controls="membership-overview"
+            isDisabled={view === "compare"}
+            endContent={<ChevronDown size={15} aria-hidden="true" />}
+            onClick={() => setExpanded(!expanded)}
+            size="sm"
+          />
+        </HStack>
+        <HStack className="membership-hint" gap={2} vAlign="center">
+          <Plus size={15} aria-hidden="true" />
+          <Text size="xsm" color="secondary">
+            {hint}
+          </Text>
+        </HStack>
+      </HStack>
+
+      <VStack className="membership-layout" xstyle={m.grid} gap={6}>
+        <VStack className="membership-primary" gap={4}>
+          <VStack
+            id="membership-overview"
+            className="membership-overview"
+            hidden={view !== "overview"}
+            gap={4}
+          >
+            <VStack
+              className="membership-plans"
+              xstyle={m.grid}
+              data-expanded={expanded}
+              ref={plansRef}
+              gap={4}
+              onPointerLeave={() => setHovered(-1)}
+            >
+              <VStack
+                ref={coverageRef}
+                className="membership-coverage"
+                data-visible={hovered >= 0}
+                aria-hidden="true"
+              />
+              {tiers.map((tier, index) => {
+                const selected = preferredTier === tier;
+                return (
+                  <VStack
+                    as="article"
+                    key={tier}
+                    data-tier={tier}
+                    data-selected={selected}
+                    data-included={hovered >= index}
+                    className="membership-plan"
+                    gap={0}
+                    aria-labelledby={`membership-${tier}-title`}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType !== "touch") setHovered(index);
+                    }}
+                    onPointerLeave={() => setHovered(-1)}
+                    onClick={() => chooseTier(tier)}
+                  >
+                    <VStack
+                      className="membership-plan-head"
+                      gap={1}
+                      padding={4}
+                      justify="end"
+                    >
+                      {selected && (
+                        <HStack
+                          className="membership-chosen"
+                          gap={1}
+                          vAlign="center"
+                        >
+                          <Check size={13} aria-hidden="true" />
+                          <Text color="inherit" size="xsm" weight="semibold">
+                            Preferred
+                          </Text>
+                        </HStack>
+                      )}
+                      <img
+                        className="membership-plan-art"
+                        src={illustrations[index]}
+                        alt=""
+                      />
+                      <Heading
+                        level={2}
+                        color="inherit"
+                        id={`membership-${tier}-title`}
+                      >
+                        {tier}
+                      </Heading>
+                      <Text
+                        className="membership-stage"
+                        color="inherit"
+                        size="sm"
+                        weight="semibold"
+                      >
+                        {stages[index]}
+                      </Text>
+                    </VStack>
+                    <VStack
+                      className="membership-plan-body"
+                      gap={3}
+                      padding={4}
+                    >
+                      <HStack
+                        className="membership-inherit"
+                        gap={2}
+                        vAlign="center"
+                      >
+                        <HStack
+                          className="membership-tier-marker"
+                          gap={0}
+                          aria-hidden="true"
+                          vAlign="center"
+                          justify="center"
+                        >
+                          {index === 0 ? (
+                            <Check size={14} />
+                          ) : index === 1 ? (
+                            <Plus size={14} />
+                          ) : (
+                            <>
+                              <Plus size={12} />
+                              <Plus size={12} />
+                            </>
+                          )}
+                        </HStack>
+                        <Text color="inherit" size="xsm" weight="semibold">
+                          {index === 0
+                            ? "Core partnership tools"
+                            : `Everything in ${tiers[index - 1]}, plus`}
+                        </Text>
+                      </HStack>
+                      <VStack as="ul" className="membership-features" gap={2}>
+                        {membershipFeatures[tier].map(
+                          (feature, featureIndex) => {
+                            const Icon = featureIcons[index][featureIndex];
+                            return (
+                              <HStack
+                                as="li"
+                                className="membership-feature"
+                                key={feature.title}
+                                gap={2}
+                                vAlign={expanded ? "start" : "center"}
+                              >
+                                <VStack
+                                  className="membership-feature-icon"
+                                  hAlign="center"
+                                  vAlign="center"
+                                  aria-hidden="true"
+                                >
+                                  <Icon size={18} />
+                                </VStack>
+                                <VStack gap={1}>
+                                  <Heading level={3}>{feature.title}</Heading>
+                                  <Text
+                                    as="p"
+                                    className="membership-feature-description"
+                                    hidden={!expanded}
+                                    size="sm"
+                                    color="secondary"
+                                  >
+                                    {feature.description}
+                                  </Text>
+                                </VStack>
+                              </HStack>
+                            );
+                          },
+                        )}
+                      </VStack>
+                      <VStack className="membership-plan-footer" gap={0}>
+                        <PreferenceButton
+                          selected={selected}
+                          name={tier}
+                          onClick={() => chooseTier(tier)}
+                        />
+                      </VStack>
+                    </VStack>
+                  </VStack>
+                );
+              })}
+            </VStack>
+            <Text className="membership-note" size="xsm" color="secondary">
+              Free for organizations and companies. Pro and Team are planned
+              company subscriptions.
+            </Text>
+          </VStack>
+
+          {view === "compare" && (
+            <>
+              <VStack
+                className="membership-comparison-wrap"
+                role="region"
+                aria-label="Membership feature comparison"
+                tabIndex={0}
+              >
+                <table className="membership-comparison">
+                  <caption>Compare membership features</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">
+                        <Heading level={2}>Compare features</Heading>
+                        <Text size="sm" color="secondary">
+                          See what each membership includes.
+                        </Text>
+                      </th>
+                      {tiers.map((tier, index) => (
+                        <th scope="col" key={tier}>
+                          <VStack
+                            className="membership-compare-tier"
+                            data-tier={tier}
+                            padding={3}
+                            gap={1}
+                            hAlign="center"
+                          >
+                            <Text color="inherit" size="xl" weight="bold">
+                              {tier}
+                            </Text>
+                            <Text color="inherit" size="sm">
+                              {index === 0 ? "Free to use" : "Coming soon"}
+                            </Text>
+                          </VStack>
+                          <PreferenceButton
+                            selected={preferredTier === tier}
+                            name={tier}
+                            onClick={() => chooseTier(tier)}
+                          />
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {([2, 1, 0] as const).map((group) => (
+                      <Fragment key={group}>
+                        <tr className="membership-comparison-group">
+                          <th colSpan={4} scope="colgroup">
+                            {
+                              [
+                                "Essential partnership tools",
+                                "Advanced partnership tools",
+                                "Team management",
+                              ][group]
+                            }
+                          </th>
+                        </tr>
+                        {membershipPlans[tiers[group]].features.map(
+                          (feature, featureIndex) => {
+                            const Icon = featureIcons[group][featureIndex];
+                            return (
+                              <tr key={feature}>
+                                <th scope="row">
+                                  <HStack gap={2} vAlign="center">
+                                    <Icon size={18} aria-hidden="true" />
+                                    <Text size="sm">{feature}</Text>
+                                  </HStack>
+                                </th>
+                                {tiers.map((tier, tierIndex) => (
+                                  <td key={tier}>
+                                    <HStack
+                                      className="membership-compare-mark"
+                                      data-included={tierIndex >= group}
+                                      aria-label={
+                                        tierIndex >= group
+                                          ? "Included"
+                                          : "Not included"
+                                      }
+                                      justify="center"
+                                      vAlign="center"
+                                    >
+                                      {tierIndex >= group ? (
+                                        <Check size={17} aria-hidden="true" />
+                                      ) : (
+                                        <X size={17} aria-hidden="true" />
+                                      )}
+                                    </HStack>
+                                  </td>
+                                ))}
+                              </tr>
+                            );
+                          },
+                        )}
+                      </Fragment>
+                    ))}
+                  </tbody>
+                </table>
+              </VStack>
+              <Text className="membership-note" size="xsm" color="secondary">
+                Pro and Team are planned company subscriptions. Checkmarks show
+                proposed inclusions; pricing has not been announced.
+              </Text>
+            </>
+          )}
+        </VStack>
+
+        <VStack
+          as="aside"
+          className="membership-more"
+          gap={3}
+          aria-labelledby="membership-more-title"
+        >
+          <VStack gap={1}>
+            <Heading level={2} color="accent" id="membership-more-title">
+              More plans
+            </Heading>
+            <Text className="membership-more-note" size="xsm" color="secondary">
+              Optional paid services for companies
+            </Text>
+          </VStack>
+          <VStack className="membership-extras" xstyle={m.grid} gap={3}>
+            {offerings.map((offering) => (
+              <VStack
+                as="article"
+                className="membership-extra"
+                key={offering.id}
+                data-offering={offering.id}
+                data-selected={preferredOfferings.includes(offering.id)}
+                gap={3}
+                padding={3}
+                onClick={() => chooseOffering(offering.id)}
+                aria-labelledby={`membership-${offering.id}-title`}
+              >
+                <HStack gap={2} vAlign="start">
+                  <img
+                    className="membership-extra-art"
+                    src={offering.art}
+                    alt=""
+                  />
+                  <VStack gap={1}>
+                    <Heading level={3} id={`membership-${offering.id}-title`}>
+                      {offering.title}
+                    </Heading>
+                    <Text as="p" size="xsm" color="secondary">
+                      {offering.description}
+                    </Text>
+                    <Text
+                      className="membership-offering-note"
+                      color="accent"
+                      size="xsm"
+                      weight="semibold"
+                    >
+                      {offering.note}
+                    </Text>
+                  </VStack>
+                </HStack>
+                <PreferenceButton
+                  selected={preferredOfferings.includes(offering.id)}
+                  name={offering.title}
+                  onClick={() => chooseOffering(offering.id)}
+                />
+              </VStack>
+            ))}
+          </VStack>
+        </VStack>
+      </VStack>
+
+      <details className="membership-workspace-settings">
+        <summary>Workspace settings</summary>
+        <HStack gap={3} vAlign="center" justify="between" wrap="wrap">
+          <Text size="sm" color="secondary">
+            Restore your workspace to its starting state. Your saved changes on
+            this device will be removed.
+          </Text>
+          <Button label="Reset workspace" size="sm" onClick={onReset} />
+        </HStack>
+      </details>
+    </VStack>
+  );
+}

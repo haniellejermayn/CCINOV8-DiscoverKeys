@@ -60,7 +60,7 @@ const statusUI = {
   },
 } as const;
 
-function toneStyle(tone: string): CSSProperties {
+export function toneStyle(tone: string): CSSProperties {
   const prefix = `--discoverkeys-status-${tone === "teal" ? "green" : tone}`;
   const values =
     tone === "amber" || tone === "blue"

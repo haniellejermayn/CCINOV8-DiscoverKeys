@@ -1,4 +1,4 @@
-import type { Tier } from "./membershipPlans";
+import type { MembershipOffering, Tier } from "./membershipPlans";
 
 export const partnershipFormats = [
   "Hackathon Title",
@@ -314,6 +314,7 @@ export type DemoState = {
     partnershipFormats?: string[];
   };
   preferredTier?: Tier;
+  preferredOfferings?: MembershipOffering[];
 };
 const legacyAgreementContent =
   "Illustrative local demo document.\n\nSubmit Signed MOA to Apex Cloud\nHackathon 2026 contractual sponsorship\nDue Nov. 20, 2026\n\nReplace this sample with your approved agreement before real use.";
