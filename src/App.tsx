@@ -99,6 +99,13 @@ import { PitchLanding, PersonaOptions } from "./PitchLanding";
 import { OpportunityBoard, OpportunityForm } from "./OpportunityBoard";
 import { TierCarousel } from "./TierCarousel";
 import { readPreferredTier, tiers, type Tier } from "./membershipPlans";
+import {
+  Dashboard,
+  isUnreadIncoming,
+  matchesCollabGroup,
+  type CollabGroup,
+  type CollabPageView,
+} from "./Dashboard";
 
 const reviewViews = ["Received", "Written", "To review"] as const;
 type ReviewView = (typeof reviewViews)[number];
@@ -142,7 +149,26 @@ const collaborationStatuses = [
   "Accepted",
   "Completed",
 ] as const satisfies readonly Collab["status"][];
-const collaborationViews = ["All", ...collaborationStatuses] as const;
+// Grouped views let Dashboard filters and "View all" links open the same
+// selection here.
+const collaborationGroups = [
+  "Current",
+  "Active inquiries",
+  "Needs my review",
+] as const satisfies readonly CollabGroup[];
+const collaborationViews = [
+  "All",
+  ...collaborationGroups,
+  ...collaborationStatuses,
+] as const satisfies readonly ("All" | CollabPageView)[];
+const matchesCollabView = (
+  item: Collab,
+  view: (typeof collaborationViews)[number],
+) =>
+  view === "All" ||
+  ((collaborationGroups as readonly string[]).includes(view)
+    ? matchesCollabGroup(item, view as CollabGroup)
+    : item.status === view);
 
 function locationPage(): Page {
   try {
@@ -386,6 +412,23 @@ export default function App() {
       if (timer.current) clearTimeout(timer.current);
     };
   }, []);
+  // A conversation counts as read once its thread is on screen: always on wide
+  // layouts, and only after opening the thread below the inbox breakpoint.
+  useEffect(() => {
+    if (page !== "Messages") return;
+    if (!chatOpen && window.matchMedia("(max-width: 59.99rem)").matches) return;
+    const unseen = (m: DemoState["messages"][number]) =>
+      m.partnerId === activeChat && isUnreadIncoming(m);
+    if (!data.messages.some(unseen)) return;
+    const next = {
+      ...data,
+      messages: data.messages.map((m) =>
+        unseen(m) ? { ...m, read: true } : m,
+      ),
+    };
+    setData(next);
+    setStorageError(persist(next, persona));
+  }, [page, activeChat, chatOpen, data, persona]);
   function notify(text: string) {
     setNotice(text);
     if (timer.current) clearTimeout(timer.current);
@@ -415,7 +458,17 @@ export default function App() {
     setDetail(null);
     setView("All");
   }
-  function activatePersona(next: Persona, state: DemoState, error: string) {
+  function activatePersona(
+    next: Persona,
+    state: DemoState,
+    error: string,
+    destination: Page,
+  ) {
+    // Leave the current page in the same render as the data swap. go() runs
+    // its page change inside a view transition, so without this the incoming
+    // profile's data could render on the outgoing profile's Messages page and
+    // mark a conversation as read that nobody opened.
+    setPage(destination);
     rememberPersona(next);
     setPersona(next);
     setData(state);
@@ -446,7 +499,7 @@ export default function App() {
       return;
     }
     const restored = loadState(next);
-    activatePersona(next, restored.state, restored.error);
+    activatePersona(next, restored.state, restored.error, "Dashboard");
     setSwitchProfileOpen(false);
     go("Dashboard");
   }
@@ -788,233 +841,33 @@ export default function App() {
   );
   const byStatus = (status: Collab["status"]) =>
     data.collabs.filter((item) => item.status === status).length;
-  const dashboardMetrics = [
-    {
-      label: "Active inquiries",
-      value: byStatus("Pending Review") + byStatus("Under Partner Review"),
-      Icon: MessageCircle,
-      tone: "mist",
-    },
-    {
-      label: "Accepted collaborations",
-      value: byStatus("Accepted"),
-      Icon: Handshake,
-      tone: "sky",
-    },
-    {
-      label: "Documents in review",
-      value: data.docs.filter((item) => item.status === "In review").length,
-      Icon: Files,
-      tone: "cornflower",
-    },
-    {
-      label: "Completed partnerships",
-      value: byStatus("Completed"),
-      Icon: CheckCircle2,
-      tone: "navy",
-    },
-  ];
-  const latestMessage = data.messages.at(-1);
-  const nextDocument = data.docs.find((item) => item.status === "In review");
-  const pipelineCollaborations = data.collabs
-    .filter((item) => item.status !== "Completed")
-    .slice(0, 3);
   const dashboard = (
-    <VStack gap={4}>
-      <HStack
-        xstyle={[s.mvpPanel, s.welcomeFrame]}
-        gap={4}
-        padding={4}
-        vAlign="center"
-        wrap="wrap"
-      >
-        <Avatar name={data.profile.name} size="lg" shape="rounded" />
-        <VStack gap={1} className="pitch-welcome-copy">
-          <Heading
-            level={1}
-            className={stylex.props(s.dashboardTitle).className}
-          >
-            Welcome back, {data.profile.name}
-          </Heading>
-          <Copy muted>
-            {data.profile.organization} · {personas[persona].label}
-          </Copy>
-        </VStack>
-        <Button
-          label="Browse opportunities"
-          variant="primary"
-          endContent={<ArrowRight size={17} aria-hidden="true" />}
-          onClick={() => openDiscover("Opportunities")}
-        />
-      </HStack>
-      <dl className="dashboard-metrics" aria-label="Partnership metrics">
-        {dashboardMetrics.map(({ label, value, Icon, tone }) => (
-          <VStack key={label} className="dashboard-metric" data-tone={tone}>
-            <dt>
-              <VStack
-                className="dashboard-metric__icon"
-                hAlign="center"
-                vAlign="center"
-              >
-                <Icon size={19} aria-hidden="true" />
-              </VStack>
-              {label}
-            </dt>
-            <dd>{value}</dd>
-          </VStack>
-        ))}
-      </dl>
-      <VStack xstyle={s.dashboardGrid}>
-        <section
-          className="dashboard-pipeline"
-          aria-labelledby="dashboard-pipeline-heading"
-        >
-          <HStack justify="between" vAlign="center" gap={3} wrap="wrap">
-            <Heading
-              id="dashboard-pipeline-heading"
-              level={2}
-              className={stylex.props(s.heading).className}
-            >
-              Active collaboration pipeline
-            </Heading>
-            <Button
-              label="All collaborations"
-              variant="secondary"
-              onClick={() => go("Collaborations")}
-            />
-          </HStack>
-          {pipelineCollaborations.length ? (
-            <table
-              className="dashboard-pipeline__table"
-              role="table"
-              aria-labelledby="dashboard-pipeline-heading"
-            >
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th scope="col" role="columnheader">
-                    Partner &amp; program
-                  </th>
-                  <th scope="col" role="columnheader">
-                    Opportunity scope
-                  </th>
-                  <th scope="col" role="columnheader">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                {pipelineCollaborations.map((c) => (
-                  <tr key={c.id} role="row">
-                    <th scope="row" role="rowheader">
-                      <span className="dashboard-pipeline__partner">
-                        {byId(c.partnerId).name}
-                      </span>
-                      <span className="dashboard-pipeline__program">
-                        {c.program}
-                      </span>
-                    </th>
-                    <td role="cell">
-                      <span
-                        className="dashboard-pipeline__compact-label"
-                        aria-hidden="true"
-                      >
-                        Opportunity scope
-                      </span>
-                      {c.scope}
-                    </td>
-                    <td role="cell">
-                      <span
-                        className="dashboard-pipeline__compact-label"
-                        aria-hidden="true"
-                      >
-                        Status
-                      </span>
-                      <span
-                        className={`dashboard-pipeline__status ${
-                          stylex.props(
-                            s.status,
-                            c.status === "Accepted" && s.statusAccepted,
-                            c.status === "Under Partner Review" &&
-                              s.statusReview,
-                          ).className
-                        }`}
-                      >
-                        {c.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <Copy muted>No active collaborations.</Copy>
-          )}
-        </section>
-        <VStack gap={4}>
-          <VStack gap={3} xstyle={s.mvpPanel} padding={4}>
-            <Heading level={2} className={stylex.props(s.heading).className}>
-              Recent communications
-            </Heading>
-            {latestMessage ? (
-              <HStack gap={3} xstyle={s.messagePreview} padding={3}>
-                <Avatar name={byId(latestMessage.partnerId).name} size="sm" />
-                <VStack gap={1}>
-                  <Text weight="bold">
-                    {byId(latestMessage.partnerId).name}
-                  </Text>
-                  <Text color="accent" size="sm">
-                    {latestMessage.mine
-                      ? "Last message from you"
-                      : "Latest partner message"}
-                  </Text>
-                  <Text
-                    color="secondary"
-                    size="sm"
-                    className="pitch-message-snippet"
-                  >
-                    “{latestMessage.body}”
-                  </Text>
-                </VStack>
-              </HStack>
-            ) : (
-              <Copy muted>No messages yet.</Copy>
-            )}
-            <Button
-              label="View all messages"
-              variant="primary"
-              onClick={() => go("Messages")}
-            />
-          </VStack>
-          <VStack gap={3} xstyle={s.mvpPanel} padding={4}>
-            <Heading level={2} className={stylex.props(s.heading).className}>
-              Document to review
-            </Heading>
-            {nextDocument ? (
-              <>
-                <Text weight="bold">{nextDocument.name}</Text>
-                <Text color="secondary" size="sm">
-                  {nextDocument.summary ?? byId(nextDocument.partnerId).name}
-                </Text>
-                <Button
-                  label="Open document"
-                  variant="ghost"
-                  onClick={() => {
-                    go("Documents");
-                    setPreviewDocId(nextDocument.id);
-                    setDoc(nextDocument);
-                  }}
-                />
-              </>
-            ) : (
-              <Copy muted>No agreements awaiting review.</Copy>
-            )}
-          </VStack>
-        </VStack>
-      </VStack>
-    </VStack>
+    <Dashboard
+      // A profile switch reopens the Dashboard, so its default tab and
+      // filter are chosen again from that profile's items.
+      key={persona}
+      data={data}
+      roleLabel={personas[persona].label}
+      onDiscover={() => openDiscover("Opportunities")}
+      onOpenCollab={(id) => {
+        go("Collaborations");
+        setCollabId(id);
+      }}
+      onViewCollabs={(next) => {
+        go("Collaborations");
+        setView(next);
+      }}
+      onOpenDoc={(id) => {
+        go("Documents");
+        setPreviewDocId(id);
+      }}
+      onViewDocs={() => go("Documents")}
+      onOpenChat={(id) => messagePartner(byId(id))}
+      onViewMessages={() => go("Messages")}
+    />
   );
-  const visibleCollaborations = data.collabs.filter(
-    (item) => view === "All" || item.status === view,
+  const visibleCollaborations = data.collabs.filter((item) =>
+    matchesCollabView(item, view),
   );
   const selectedCollab =
     visibleCollaborations.find((item) => item.id === collabId) ??
@@ -1065,7 +918,11 @@ export default function App() {
               >
                 {status}
                 <small>
-                  {status === "All" ? data.collabs.length : byStatus(status)}
+                  {
+                    data.collabs.filter((item) =>
+                      matchesCollabView(item, status),
+                    ).length
+                  }
                 </small>
               </button>
             ))}
@@ -1838,7 +1695,7 @@ export default function App() {
             };
             const error = persist(next, nextPersona);
             if (error) return error;
-            activatePersona(nextPersona, next, "");
+            activatePersona(nextPersona, next, "", "My Profile");
             notify("Profile created for this preview.");
             go("My Profile");
             return "";

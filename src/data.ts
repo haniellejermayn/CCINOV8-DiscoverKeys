@@ -271,6 +271,8 @@ export type Message = {
   body: string;
   mine: boolean;
   time: string;
+  /** Set once the recipient has viewed the conversation. Unset means unread. */
+  read?: boolean;
 };
 export type Doc = {
   id: string;
