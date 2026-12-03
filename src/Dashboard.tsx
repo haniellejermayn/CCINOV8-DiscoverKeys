@@ -20,23 +20,13 @@ import {
 } from "./data";
 import { s } from "./styles";
 import "./dashboard.css";
-
-/** Grouped collaboration views shared by the Dashboard and Collaborations page. */
-export type CollabGroup = "Current" | "Active inquiries" | "Needs my review";
-
-/** Inquiries the signed-in workspace has received and has not yet answered. */
-export const needsMyReview = (c: Collab) =>
-  c.status === "Pending Review" && !!c.incoming;
-
-export const isActiveInquiry = (c: Collab) =>
-  c.status === "Pending Review" || c.status === "Under Partner Review";
-
-export function matchesCollabGroup(c: Collab, group: CollabGroup) {
-  if (group === "Current") return c.status !== "Completed";
-  // Same rule as the To-do Inquiries tab: received, still awaiting our review.
-  if (group === "Needs my review") return needsMyReview(c);
-  return isActiveInquiry(c);
-}
+import {
+  needsMyReview,
+  isActiveInquiry,
+  needsDocumentReview,
+  prioritiseCollaborations,
+  type CollabPageView,
+} from "./collaborationLogic";
 
 export const isUnreadIncoming = (m: Message) => !m.mine && !m.read;
 
@@ -50,23 +40,6 @@ function cardKind(c: Collab): CardKind {
   if (c.status === "Completed") return "completed";
   if (c.status === "Accepted") return "accepted";
   return needsMyReview(c) ? "action" : "waiting";
-}
-
-// What I need to do -> what I am waiting for -> what is ongoing -> what is done.
-const kindRank: Record<CardKind, number> = {
-  action: 0,
-  waiting: 1,
-  accepted: 2,
-  completed: 3,
-};
-
-function prioritise(list: Collab[]) {
-  return [...list].sort(
-    (a, b) =>
-      kindRank[cardKind(a)] - kindRank[cardKind(b)] ||
-      // Oldest first within a level: the longest-waiting item leads.
-      a.createdAt.localeCompare(b.createdAt),
-  );
 }
 
 const stageMatch: Record<StageFilter, (c: Collab) => boolean> = {
@@ -84,7 +57,6 @@ const stageHeading: Record<StageFilter, string> = {
 };
 
 /** Collaborations page view that "View all" opens for each dashboard filter. */
-export type CollabPageView = CollabGroup | Collab["status"];
 const stageView: Record<StageFilter, CollabPageView> = {
   Current: "Current",
   "Active inquiries": "Active inquiries",
@@ -287,14 +259,17 @@ export function Dashboard({
     {},
   );
 
-  const shown = prioritise(data.collabs.filter(stageMatch[stage]));
+  const shown = prioritiseCollaborations(
+    data.collabs.filter(stageMatch[stage]),
+    data.docs,
+  );
   const attention = data.collabs.filter(needsMyReview);
 
-  const inquiries = prioritise(attention);
+  const inquiries = prioritiseCollaborations(attention, data.docs);
   // No assignee or deadline is stored, so every document "In review" counts,
   // and the one recorded earliest has waited longest.
   const docs = data.docs
-    .filter((d) => d.status === "In review")
+    .filter(needsDocumentReview)
     .sort((a, b) => a.date.localeCompare(b.date));
   const conversations = unreadConversations(data.messages);
   const unread = conversations.reduce((n, c) => n + c.count, 0);

@@ -7,6 +7,8 @@ dist/
 .impeccable/question/
 
 *.tsbuildinfo
+.playwright-cli/
+output/playwright/
 .impeccable/questions/
 themes/**/preview*.png
 themes/**/sheet*.png

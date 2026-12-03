@@ -99,13 +99,9 @@ import { PitchLanding, PersonaOptions } from "./PitchLanding";
 import { OpportunityBoard, OpportunityForm } from "./OpportunityBoard";
 import { TierCarousel } from "./TierCarousel";
 import { readPreferredTier, tiers, type Tier } from "./membershipPlans";
-import {
-  Dashboard,
-  isUnreadIncoming,
-  matchesCollabGroup,
-  type CollabGroup,
-  type CollabPageView,
-} from "./Dashboard";
+import { Dashboard, isUnreadIncoming } from "./Dashboard";
+import { type CollaborationView } from "./collaborationLogic";
+import { CollaborationsWorkspace } from "./CollaborationsWorkspace";
 
 const reviewViews = ["Received", "Written", "To review"] as const;
 type ReviewView = (typeof reviewViews)[number];
@@ -143,33 +139,6 @@ const nav = [
   ["Organization Page", Building2],
   ["Membership", Crown],
 ] as const;
-const collaborationStatuses = [
-  "Pending Review",
-  "Under Partner Review",
-  "Accepted",
-  "Completed",
-] as const satisfies readonly Collab["status"][];
-// Grouped views let Dashboard filters and "View all" links open the same
-// selection here.
-const collaborationGroups = [
-  "Current",
-  "Active inquiries",
-  "Needs my review",
-] as const satisfies readonly CollabGroup[];
-const collaborationViews = [
-  "All",
-  ...collaborationGroups,
-  ...collaborationStatuses,
-] as const satisfies readonly ("All" | CollabPageView)[];
-const matchesCollabView = (
-  item: Collab,
-  view: (typeof collaborationViews)[number],
-) =>
-  view === "All" ||
-  ((collaborationGroups as readonly string[]).includes(view)
-    ? matchesCollabGroup(item, view as CollabGroup)
-    : item.status === view);
-
 function locationPage(): Page {
   try {
     const hash = decodeURI(location.hash.slice(1));
@@ -180,15 +149,6 @@ function locationPage(): Page {
     return "Welcome";
   }
 }
-
-const nextSteps: Record<Collab["status"], string> = {
-  "Pending Review":
-    "Review the introduction and confirm whether the scope fits.",
-  "Under Partner Review":
-    "Follow up in Messages once the partner has reviewed the proposal.",
-  Accepted: "Confirm logistics and record the agreement in Documents.",
-  Completed: "Share the outcome and leave feedback in Reviews.",
-};
 
 const formatMessageTime = () =>
   new Intl.DateTimeFormat(undefined, {
@@ -374,9 +334,8 @@ export default function App() {
   const [reviewCollabId, setReviewCollabId] = useState<string | null>(null);
   const [reviewView, setReviewView] = useState<ReviewView>("Received");
   const [switchProfileOpen, setSwitchProfileOpen] = useState(false);
-  const [view, setView] = useState<(typeof collaborationViews)[number]>("All");
+  const [view, setView] = useState<CollaborationView>("All");
   const [collabId, setCollabId] = useState<string | null>(null);
-  const collabDetail = useRef<HTMLElement>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const preferredTier = readPreferredTier(data.preferredTier);
   const [tier, setTier] = useState<Tier>(preferredTier ?? "Free");
@@ -839,8 +798,6 @@ export default function App() {
       </LayoutContent>
     </Layout>
   );
-  const byStatus = (status: Collab["status"]) =>
-    data.collabs.filter((item) => item.status === status).length;
   const dashboard = (
     <Dashboard
       // A profile switch reopens the Dashboard, so its default tab and
@@ -866,14 +823,6 @@ export default function App() {
       onViewMessages={() => go("Messages")}
     />
   );
-  const visibleCollaborations = data.collabs.filter((item) =>
-    matchesCollabView(item, view),
-  );
-  const selectedCollab =
-    visibleCollaborations.find((item) => item.id === collabId) ??
-    visibleCollaborations[0];
-  const selectedReview =
-    selectedCollab && reviewFor(selectedCollab, data.reviews);
   const awaitingReviews = data.collabs.filter(
     (item) => item.status === "Completed" && !reviewFor(item, data.reviews),
   );
@@ -895,184 +844,37 @@ export default function App() {
           />
         }
       />
-      <VStack xstyle={s.pitchSplit}>
-        <VStack
-          as="section"
-          className="workspace-panel pitch-list-panel"
-          aria-label="Collaboration requests"
-        >
-          <HStack as="header" className="pitch-panel-heading">
-            <Heading level={2}>Partnership pipeline</Heading>
-          </HStack>
-          <HStack
-            className="collaboration-filters"
-            role="group"
-            aria-label="Filter collaborations by status"
-          >
-            {collaborationViews.map((status) => (
-              <button
-                key={status}
-                type="button"
-                aria-pressed={view === status}
-                onClick={() => setView(status)}
-              >
-                {status}
-                <small>
-                  {
-                    data.collabs.filter((item) =>
-                      matchesCollabView(item, status),
-                    ).length
-                  }
-                </small>
-              </button>
-            ))}
-          </HStack>
-          {visibleCollaborations.length ? (
-            <VStack as="ul" className="pitch-records">
-              {visibleCollaborations.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className="pitch-record-button pitch-record-button--collab"
-                    aria-pressed={item.id === selectedCollab?.id}
-                    onClick={() => {
-                      setCollabId(item.id);
-                      if (window.matchMedia("(max-width: 65.99rem)").matches)
-                        collabDetail.current?.focus();
-                    }}
-                  >
-                    <Text as="span" weight="bold">
-                      {item.program}
-                    </Text>
-                    <Text size="sm" color="secondary">
-                      {byId(item.partnerId).name} ·{" "}
-                      {item.incoming ? "Incoming" : "Sent"}
-                    </Text>
-                    <Text
-                      as="span"
-                      size="sm"
-                      className="pitch-status"
-                      data-status={item.status}
-                    >
-                      {item.status}
-                    </Text>
-                    <ChevronRight size={17} aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </VStack>
-          ) : (
-            <Empty title="No collaborations match this status" />
-          )}
-        </VStack>
-        {selectedCollab && (
-          <VStack
-            as="section"
-            className="workspace-panel pitch-opportunity-detail"
-            gap={4}
-            aria-label="Collaboration details"
-            tabIndex={-1}
-            ref={collabDetail}
-          >
-            <header>
-              <Heading level={2}>{selectedCollab.program}</Heading>
-              <Text color="secondary">
-                {byId(selectedCollab.partnerId).name} ·{" "}
-                {selectedCollab.incoming ? "Incoming inquiry" : "Sent inquiry"}
-              </Text>
-            </header>
-            <HStack
-              gap={2}
-              wrap="wrap"
-              className="pitch-opportunity-detail__facts"
-            >
-              <Text
-                as="span"
-                size="sm"
-                className="pitch-status"
-                data-status={selectedCollab.status}
-              >
-                {selectedCollab.status}
-              </Text>
-              <Text size="sm">{selectedCollab.scope}</Text>
-            </HStack>
-            <VStack gap={1}>
-              <Heading level={3}>
-                {selectedCollab.status === "Completed"
-                  ? "Collaboration outcome"
-                  : "Introduction"}
-              </Heading>
-              <Text color="secondary">{selectedCollab.message}</Text>
-            </VStack>
-            <VStack gap={1} className="pitch-next-step">
-              <Heading level={3}>Next step</Heading>
-              <Text size="sm" color="secondary">
-                {selectedCollab.status === "Pending Review" &&
-                !selectedCollab.incoming
-                  ? "Follow up in Messages if your partner needs clarification."
-                  : selectedCollab.status === "Completed" && selectedReview
-                    ? "Feedback for this collaboration is in Written reviews."
-                    : nextSteps[selectedCollab.status]}
-              </Text>
-            </VStack>
-            <HStack gap={2} wrap="wrap" vAlign="end" as="footer">
-              <Selector
-                label="Status"
-                size="sm"
-                value={selectedCollab.status}
-                options={[...collaborationStatuses]}
-                onChange={(value) =>
-                  update(
-                    {
-                      ...data,
-                      collabs: data.collabs.map((item) =>
-                        item.id === selectedCollab.id
-                          ? { ...item, status: value as Collab["status"] }
-                          : item,
-                      ),
-                    },
-                    "Collaboration status updated in the preview.",
-                  )
-                }
-              />
-              {selectedCollab.status === "Completed" ? (
-                <Button
-                  label={
-                    selectedReview ? "See written reviews" : "Write a review"
-                  }
-                  variant={selectedReview ? "secondary" : "primary"}
-                  onClick={() => {
-                    if (!selectedReview) setReviewCollabId(selectedCollab.id);
-                    else {
-                      setReviewView("Written");
-                      go("Reviews");
-                    }
-                  }}
-                />
-              ) : (
-                <Button
-                  label={
-                    selectedCollab.status === "Accepted"
-                      ? "Open agreements"
-                      : `Message ${byId(selectedCollab.partnerId).name}`
-                  }
-                  variant="primary"
-                  onClick={() => {
-                    if (selectedCollab.status === "Accepted") {
-                      setPreviewDocId(
-                        data.docs.find(
-                          (item) => item.partnerId === selectedCollab.partnerId,
-                        )?.id ?? null,
-                      );
-                      go("Documents");
-                    } else messagePartner(byId(selectedCollab.partnerId));
-                  }}
-                />
-              )}
-            </HStack>
-          </VStack>
-        )}
-      </VStack>
+      <CollaborationsWorkspace
+        data={data}
+        view={view}
+        selectedId={collabId}
+        onView={setView}
+        onSelect={setCollabId}
+        hasReview={(collab) => !!reviewFor(collab, data.reviews)}
+        onMessage={(partnerId) => messagePartner(byId(partnerId))}
+        onDocuments={(id) => {
+          setPreviewDocId(id);
+          go("Documents");
+        }}
+        onReview={(collab) => {
+          if (!reviewFor(collab, data.reviews)) setReviewCollabId(collab.id);
+          else {
+            setReviewView("Written");
+            go("Reviews");
+          }
+        }}
+        onStatus={(id, status) =>
+          update(
+            {
+              ...data,
+              collabs: data.collabs.map((item) =>
+                item.id === id ? { ...item, status } : item,
+              ),
+            },
+            "Demo status updated in this browser.",
+          )
+        }
+      />
     </>
   );
   const chatIds = [

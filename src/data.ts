@@ -278,6 +278,8 @@ export type Doc = {
   id: string;
   name: string;
   partnerId: string;
+  /** Optional: partner identity alone cannot identify a collaboration. */
+  collaborationId?: string;
   status: "In review" | "Signed" | "Draft";
   date: string;
   content: string;
@@ -320,6 +322,7 @@ const initialAgreementContent =
 
 const hackathonAgreement = {
   id: "d1",
+  collaborationId: "c1",
   name: "Campus Buildathon — MOA",
   partnerId: "apex",
   status: "In review",
@@ -414,6 +417,7 @@ export const seed: DemoState = {
     hackathonAgreement,
     {
       id: "d2",
+      collaborationId: "c2",
       name: "Finals Week Break Station — Agreement",
       partnerId: "wenfrys",
       status: "Signed",
@@ -426,6 +430,7 @@ export const seed: DemoState = {
     },
     {
       id: "d3",
+      collaborationId: "c3",
       name: "Tech Talks Summit — Speaker brief",
       partnerId: "saige",
       status: "Draft",
@@ -611,6 +616,20 @@ export function loadState(persona: Persona): {
         ? { ...initialAgreement, status: doc.status }
         : doc,
     );
+    // Backfill only identifiable original sample documents. Never associate
+    // user-created documents just because they share a partner.
+    const sampleDocs = startingState(persona).docs;
+    state.docs = state.docs.map((doc) => {
+      const original = sampleDocs.find(
+        (sample) =>
+          sample.id === doc.id &&
+          sample.partnerId === doc.partnerId &&
+          sample.name === doc.name,
+      );
+      return !doc.collaborationId && original?.collaborationId
+        ? { ...doc, collaborationId: original.collaborationId }
+        : doc;
+    });
     return { state, error: "" };
   } catch {
     return {
