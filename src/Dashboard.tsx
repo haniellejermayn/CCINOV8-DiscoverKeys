@@ -1,8 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Heading, Text } from "@astryxdesign/core/Text";
-import { Button } from "@astryxdesign/core/Button";
-import { Avatar } from "@astryxdesign/core/Avatar";
+import { DashboardWelcome } from "./DashboardWelcome";
 import {
   ArrowRight,
   ChevronRight,
@@ -314,31 +313,11 @@ export function Dashboard({
 
   return (
     <VStack className="dk-dashboard" gap={4}>
-      <HStack
-        className="dk-welcome"
-        gap={4}
-        vAlign="center"
-        justify="between"
-        wrap="wrap"
-      >
-        <HStack gap={3} vAlign="center" className="dk-welcome__greeting">
-          <Avatar name={data.profile.name} size="lg" shape="rounded" />
-          <VStack gap={1}>
-            <Heading level={1} className="dk-welcome__title">
-              Welcome back, {data.profile.name}
-            </Heading>
-            <Text color="secondary">
-              {data.profile.organization} · {roleLabel}
-            </Text>
-          </VStack>
-        </HStack>
-        <Button
-          label="Discover opportunities"
-          variant="primary"
-          endContent={<ArrowRight size={17} aria-hidden="true" />}
-          onClick={onDiscover}
-        />
-      </HStack>
+      <DashboardWelcome
+        data={data}
+        roleLabel={roleLabel}
+        onDiscover={onDiscover}
+      />
 
       <VStack className="dk-grid" xstyle={s.dashboardFrames}>
         <Frame

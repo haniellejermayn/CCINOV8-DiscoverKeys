@@ -40,8 +40,56 @@
   background: var(--color-background-surface);
 }
 
+.dk-dashboard .dk-welcome {
+  align-items: stretch;
+}
+
+.dk-dashboard .dk-welcome__identity {
+  flex: 1 1 24rem;
+  min-inline-size: 0;
+  justify-content: center;
+}
+
 .dk-welcome__greeting {
   min-inline-size: 0;
+}
+
+.dk-dashboard .dk-welcome__avatar {
+  width: 3.5rem;
+  height: auto;
+  align-self: stretch;
+}
+
+.dk-welcome__words {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.dk-welcome__account {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.dk-welcome__discover {
+  align-self: flex-start;
+  max-inline-size: 100%;
+}
+
+/* The highest preference needs no promotional column or reserved space. */
+.dk-welcome[data-upgrade="false"] .dk-welcome__identity {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dk-welcome[data-upgrade="false"] .dk-welcome__greeting {
+  flex: 1 1 24rem;
+}
+
+.dk-welcome[data-upgrade="false"] .dk-welcome__discover {
+  align-self: center;
 }
 
 .dk-welcome__title {
@@ -50,6 +98,166 @@
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.25;
+}
+
+/* Promoted-tier palettes mirror Membership's Pro and Team plan headers. */
+.dk-dashboard .dk-upgrade {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 1.1 1 28rem;
+  min-inline-size: 0;
+  padding: var(--spacing-4);
+  border: 0.0625rem solid
+    color-mix(in srgb, var(--color-accent) 32%, var(--color-background-surface));
+  border-radius: var(--radius-element);
+  color: var(--color-text-accent);
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--color-accent) 8%, var(--color-background-surface)),
+    color-mix(in srgb, var(--color-accent) 29%, var(--color-background-surface))
+  );
+  box-shadow: inset 0 0.0625rem 0
+    color-mix(in srgb, var(--color-background-surface) 60%, transparent);
+  transition: filter 180ms ease;
+}
+
+.dk-dashboard .dk-upgrade[data-tier="Team"] {
+  color: var(--color-on-accent);
+  background: linear-gradient(
+    140deg,
+    var(--color-accent),
+    color-mix(in srgb, var(--color-text-accent) 82%, var(--color-text-primary))
+  );
+}
+
+.dk-upgrade:hover {
+  filter: brightness(1.035);
+}
+
+.dk-upgrade::before,
+.dk-upgrade::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.dk-upgrade::before {
+  inline-size: 18rem;
+  block-size: 18rem;
+  inset-inline-end: -7rem;
+  inset-block-start: -10rem;
+  border: 0.0625rem solid currentColor;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 var(--spacing-4) color-mix(in srgb, currentColor 6%, transparent),
+    0 0 0 var(--spacing-8) color-mix(in srgb, currentColor 4%, transparent);
+  opacity: 0.3;
+}
+
+.dk-upgrade::after {
+  inset: -100% -50%;
+  background: linear-gradient(
+    110deg,
+    transparent 42%,
+    color-mix(in srgb, var(--color-background-surface) 24%, transparent) 50%,
+    transparent 58%
+  );
+  transform: translateX(-65%);
+  animation: dk-upgrade-sweep 8s ease-in-out infinite;
+}
+
+.dk-dashboard .dk-upgrade__copy {
+  flex: 1 1 15rem;
+  min-inline-size: 0;
+}
+
+.dk-dashboard .dk-upgrade__title {
+  margin: 0;
+  color: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.dk-dashboard .dk-upgrade__description {
+  margin: 0;
+  color: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.dk-upgrade__marker {
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 1.5rem;
+  border: 0.0625rem solid color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: var(--radius-inner);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.dk-dashboard .dk-upgrade__explore {
+  flex: none;
+  margin-inline-start: auto;
+  border: 0.0625rem solid
+    color-mix(in srgb, var(--color-accent) 32%, var(--color-background-surface));
+  background: linear-gradient(
+    130deg,
+    var(--color-background-surface),
+    var(--discoverkeys-teal-wash)
+  );
+  color: var(--color-text-accent);
+  box-shadow: inset 0 0.0625rem 0 var(--color-background-surface);
+}
+
+.dk-dashboard .dk-upgrade__explore:hover {
+  background: var(--color-background-surface);
+  color: var(--color-text-accent);
+}
+
+.dk-dashboard .dk-upgrade__explore:focus-visible {
+  outline-color: currentColor;
+}
+
+.dk-dashboard .dk-upgrade[data-tier="Team"] .dk-upgrade__explore:focus-visible {
+  outline-color: var(--color-on-accent);
+}
+
+.dk-upgrade__sparkles {
+  position: absolute;
+  inset-block-start: var(--spacing-2);
+  inset-inline-end: var(--spacing-3);
+  opacity: 0.15;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes dk-upgrade-sweep {
+  0%,
+  78% {
+    transform: translateX(-65%);
+    opacity: 0;
+  }
+  80% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: translateX(65%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-upgrade::after {
+    animation: none;
+  }
+  .dk-dashboard .dk-upgrade {
+    transition: none;
+  }
 }
 
 /* Two coordinated frames ---------------------------------------------- */
