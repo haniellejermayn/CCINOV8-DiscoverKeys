@@ -67,20 +67,14 @@
   max-width: calc(100vw - var(--spacing-4));
   padding-inline: var(--dk-flyout-inset) var(--spacing-4);
   border-radius: var(--radius-element);
-  /* Opaque equivalents of the rail link's hover tint at 78% opacity. */
-  background-color: color-mix(
-    in srgb,
-    var(--color-accent) 8%,
-    var(--color-background-surface)
-  );
-  color: color-mix(
-    in srgb,
-    var(--color-text-primary) 78%,
-    var(--color-background-surface)
-  );
-  box-shadow: var(--shadow-low);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-primary);
+  /* Drawn inside the edge so the button keeps its size and stays within the reveal clip. */
+  outline: 0.0625rem solid var(--color-accent);
+  outline-offset: -0.0625rem;
   font-family: var(--font-family-body);
   font-size: 1rem;
+  font-weight: 500;
   line-height: 1.5;
   text-decoration: none;
   white-space: nowrap;
@@ -95,6 +89,7 @@
 
 .dk-rail-flyout svg {
   flex-shrink: 0;
+  color: var(--color-text-accent);
 }
 
 .dk-rail-flyout__label {
