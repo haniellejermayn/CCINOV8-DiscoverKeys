@@ -1,4 +1,10 @@
-import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { VStack, HStack } from "@astryxdesign/core/Layout";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading, Text } from "@astryxdesign/core/Text";
@@ -101,11 +107,13 @@ function PreferenceButton({
 }
 
 export function MembershipPage({
+  heading,
   preferredTier: savedTier,
   preferredOfferings: savedOfferings,
   onPreferenceChange,
   onReset,
 }: Preferences & {
+  heading: ReactNode;
   onPreferenceChange: (preferences: Preferences, message: string) => void;
   onReset: () => void;
 }) {
@@ -168,15 +176,6 @@ export function MembershipPage({
     );
   }
 
-  const hint =
-    hovered < 0 || view === "compare"
-      ? "Each plan includes the benefits of the previous one."
-      : [
-          "Free includes core partnership tools.",
-          "Pro includes Free + advanced tools.",
-          "Team includes Free + Pro + team tools.",
-        ][hovered];
-
   return (
     <VStack
       as="section"
@@ -184,69 +183,138 @@ export function MembershipPage({
       gap={0}
       aria-label="Membership plans"
     >
-      <HStack
-        className="membership-control-row"
-        justify="between"
-        vAlign="center"
-        gap={4}
-        wrap="wrap"
-      >
-        <HStack
-          className="membership-toolbar"
-          padding={2}
+      <VStack className="membership-top" xstyle={m.grid} gap={6}>
+        <VStack className="membership-intro" gap={4} justify="between">
+          {heading}
+          <HStack
+            className="membership-control-row"
+            justify="between"
+            vAlign="center"
+            gap={4}
+            wrap="wrap"
+          >
+            <HStack
+              className="membership-toolbar"
+              padding={2}
+              gap={3}
+              vAlign="center"
+            >
+              <HStack
+                className="membership-view-switch"
+                role="group"
+                aria-label="Membership view"
+                padding={1}
+                gap={1}
+              >
+                <Button
+                  label="Overview"
+                  xstyle={view === "overview" ? m.activeButton : m.button}
+                  icon={<Columns3 size={15} aria-hidden="true" />}
+                  aria-pressed={view === "overview"}
+                  onClick={() => {
+                    setView("overview");
+                    setHovered(-1);
+                  }}
+                  size="sm"
+                />
+                <Button
+                  label="Compare plans"
+                  xstyle={view === "compare" ? m.activeButton : m.button}
+                  icon={<Table2 size={15} aria-hidden="true" />}
+                  aria-pressed={view === "compare"}
+                  onClick={() => {
+                    setView("compare");
+                    setHovered(-1);
+                  }}
+                  size="sm"
+                />
+              </HStack>
+              <Button
+                className="membership-details-toggle"
+                xstyle={m.button}
+                label={
+                  expanded ? "Hide feature details" : "Show feature details"
+                }
+                aria-expanded={expanded}
+                aria-controls="membership-overview"
+                isDisabled={view === "compare"}
+                endContent={<ChevronDown size={15} aria-hidden="true" />}
+                onClick={() => setExpanded(!expanded)}
+                size="sm"
+              />
+            </HStack>
+          </HStack>
+        </VStack>
+        <VStack
+          as="aside"
+          className="membership-more"
           gap={3}
-          vAlign="center"
+          aria-labelledby="membership-more-title"
         >
           <HStack
-            className="membership-view-switch"
-            role="group"
-            aria-label="Membership view"
-            padding={1}
-            gap={1}
+            className="membership-more-heading"
+            gap={2}
+            vAlign="center"
+            wrap="wrap"
           >
-            <Button
-              label="Overview"
-              xstyle={view === "overview" ? m.activeButton : m.button}
-              icon={<Columns3 size={15} aria-hidden="true" />}
-              aria-pressed={view === "overview"}
-              onClick={() => {
-                setView("overview");
-                setHovered(-1);
-              }}
-              size="sm"
-            />
-            <Button
-              label="Compare plans"
-              xstyle={view === "compare" ? m.activeButton : m.button}
-              icon={<Table2 size={15} aria-hidden="true" />}
-              aria-pressed={view === "compare"}
-              onClick={() => {
-                setView("compare");
-                setHovered(-1);
-              }}
-              size="sm"
-            />
+            <Heading level={2} color="accent" id="membership-more-title">
+              More plans
+            </Heading>
+            <Text className="membership-more-note" size="xsm" color="secondary">
+              Optional paid services for companies
+            </Text>
           </HStack>
-          <Button
-            className="membership-details-toggle"
-            xstyle={m.button}
-            label={expanded ? "Hide feature details" : "Show feature details"}
-            aria-expanded={expanded}
-            aria-controls="membership-overview"
-            isDisabled={view === "compare"}
-            endContent={<ChevronDown size={15} aria-hidden="true" />}
-            onClick={() => setExpanded(!expanded)}
-            size="sm"
-          />
-        </HStack>
-        <HStack className="membership-hint" gap={2} vAlign="center">
-          <Plus size={15} aria-hidden="true" />
-          <Text size="xsm" color="secondary">
-            {hint}
-          </Text>
-        </HStack>
-      </HStack>
-
+          <VStack className="membership-extras" xstyle={m.grid} gap={3}>
+            {offerings.map((offering) => (
+              <VStack
+                as="article"
+                className="membership-extra"
+                key={offering.id}
+                data-offering={offering.id}
+                data-selected={preferredOfferings.includes(offering.id)}
+                gap={0}
+                onClick={() => chooseOffering(offering.id)}
+                aria-labelledby={`membership-${offering.id}-title`}
+              >
+                <HStack
+                  className="membership-extra-banner"
+                  gap={2}
+                  vAlign="center"
+                  padding={3}
+                >
+                  <VStack className="membership-extra-title" gap={1}>
+                    <Heading level={3} id={`membership-${offering.id}-title`}>
+                      {offering.title}
+                    </Heading>
+                    <Text
+                      className="membership-offering-note"
+                      color="accent"
+                      size="xsm"
+                    >
+                      {offering.note}
+                    </Text>
+                  </VStack>
+                  <img
+                    className="membership-extra-art"
+                    src={offering.art}
+                    alt=""
+                  />
+                </HStack>
+                <VStack className="membership-extra-body" gap={2} padding={3}>
+                  <Text as="p" size="xsm" color="secondary">
+                    {offering.description}
+                  </Text>
+                  <PreferenceButton
+                    selected={preferredOfferings.includes(offering.id)}
+                    name={offering.title}
+                    onClick={() => chooseOffering(offering.id)}
+                  />
+                </VStack>
+              </VStack>
+            ))}
+          </VStack>
+        </VStack>
+      </VStack>
       <VStack className="membership-layout" xstyle={m.grid} gap={6}>
         <VStack className="membership-primary" gap={4}>
           <VStack
@@ -277,7 +345,6 @@ export function MembershipPage({
                     key={tier}
                     data-tier={tier}
                     data-selected={selected}
-                    data-included={hovered >= index}
                     className="membership-plan"
                     gap={0}
                     aria-labelledby={`membership-${tier}-title`}
@@ -519,66 +586,6 @@ export function MembershipPage({
               </Text>
             </>
           )}
-        </VStack>
-
-        <VStack
-          as="aside"
-          className="membership-more"
-          gap={3}
-          aria-labelledby="membership-more-title"
-        >
-          <VStack gap={1}>
-            <Heading level={2} color="accent" id="membership-more-title">
-              More plans
-            </Heading>
-            <Text className="membership-more-note" size="xsm" color="secondary">
-              Optional paid services for companies
-            </Text>
-          </VStack>
-          <VStack className="membership-extras" xstyle={m.grid} gap={3}>
-            {offerings.map((offering) => (
-              <VStack
-                as="article"
-                className="membership-extra"
-                key={offering.id}
-                data-offering={offering.id}
-                data-selected={preferredOfferings.includes(offering.id)}
-                gap={3}
-                padding={3}
-                onClick={() => chooseOffering(offering.id)}
-                aria-labelledby={`membership-${offering.id}-title`}
-              >
-                <HStack gap={2} vAlign="start">
-                  <img
-                    className="membership-extra-art"
-                    src={offering.art}
-                    alt=""
-                  />
-                  <VStack gap={1}>
-                    <Heading level={3} id={`membership-${offering.id}-title`}>
-                      {offering.title}
-                    </Heading>
-                    <Text as="p" size="xsm" color="secondary">
-                      {offering.description}
-                    </Text>
-                    <Text
-                      className="membership-offering-note"
-                      color="accent"
-                      size="xsm"
-                      weight="semibold"
-                    >
-                      {offering.note}
-                    </Text>
-                  </VStack>
-                </HStack>
-                <PreferenceButton
-                  selected={preferredOfferings.includes(offering.id)}
-                  name={offering.title}
-                  onClick={() => chooseOffering(offering.id)}
-                />
-              </VStack>
-            ))}
-          </VStack>
         </VStack>
       </VStack>
 

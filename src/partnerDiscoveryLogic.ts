@@ -120,7 +120,9 @@ export function matchesReachRange(partner: Partner, filters: Refinements) {
   const reach = partner.demoStudentReach;
   if (reach === undefined) return false;
   const { minReach: min, maxReach: max } = filters;
-  return (min === "" || reach >= Number(min)) && (max === "" || reach <= Number(max));
+  return (
+    (min === "" || reach >= Number(min)) && (max === "" || reach <= Number(max))
+  );
 }
 
 export type DiscoveryQuery = {
@@ -137,7 +139,9 @@ export function filterPartners(list: readonly Partner[], q: DiscoveryQuery) {
   return list.filter(
     (partner) =>
       // The saved collection shows every saved partner, whatever the type.
-      (q.savedOnly ? q.saved.includes(partner.id) : matchesType(partner, q.type)) &&
+      (q.savedOnly
+        ? q.saved.includes(partner.id)
+        : matchesType(partner, q.type)) &&
       matchesQuery(partner, q.query, canonical) &&
       (!filters.verified || partner.verified) &&
       (!filters.industries.length ||
@@ -185,10 +189,29 @@ export function resultHeading({
 
 export type PartnerMedia = MediaItem;
 
+/** Derive artwork from real industry/focus data, never from sample ids. */
+export function partnerCoverKind(
+  partner: Pick<Partner, "industry"> & Partial<Pick<Partner, "description">>,
+) {
+  const industry = partner.industry.toLowerCase();
+  if (/food|beverage|hospitality|nutrition/.test(industry)) return "food";
+  if (/media|creativ|design|arts|communication/.test(industry)) return "media";
+  if (/environment|sustainab|agricultur/.test(industry)) return "nature";
+  if (
+    /cloud/.test(industry) ||
+    (/tech|software/.test(industry) &&
+      /\bcloud\b/i.test(partner.description ?? ""))
+  )
+    return "cloud";
+  if (/tech|software|comput|engineering|digital/.test(industry)) return "code";
+  if (/educat|student|academic/.test(industry)) return "education";
+  return "neutral";
+}
+
 /**
  * Promotional media from each partner's organization page, keyed by partner
  * id. The organization page has no media upload yet, so this is empty and
- * cards omit their media section. Add entries here (or replace this with the
+ * cards use generated, non-promotional covers. Add entries here (or replace this with the
  * organization-page data) once uploads exist.
  */
 export const partnerMedia: Record<string, PartnerMedia[]> = {};

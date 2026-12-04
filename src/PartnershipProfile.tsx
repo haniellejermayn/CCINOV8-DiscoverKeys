@@ -56,7 +56,7 @@ function ProfilePanel({
   children,
 }: {
   id: string;
-  title: string;
+  title: ReactNode;
   Icon: IconType;
   action?: ReactNode;
   className?: string;
@@ -92,6 +92,27 @@ function ProfileLink({
   );
 }
 
+/** A subtle shortcut into the same editor used by the primary action. */
+function ProfileEditShortcut({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="profile-edit-shortcut"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+    >
+      <Pencil size={14} aria-hidden />
+    </button>
+  );
+}
+
 /** A whole-row button: leading avatar, two lines of text, optional badge, chevron. */
 function ProfileRow({
   leading,
@@ -101,6 +122,7 @@ function ProfileRow({
   srDetail,
   unread = false,
   onOpen,
+  titleAction,
 }: {
   leading: ReactNode;
   title: string;
@@ -109,7 +131,31 @@ function ProfileRow({
   srDetail?: string;
   unread?: boolean;
   onOpen: () => void;
+  titleAction?: ReactNode;
 }) {
+  // Keep navigation and editing as sibling buttons, never nested controls.
+  if (titleAction)
+    return (
+      <li className="profile-row profile-row--editable">
+        <button
+          type="button"
+          className="profile-row__open"
+          aria-label={`Open ${title}`}
+          onClick={onOpen}
+        />
+        <i className="profile-row__leading" aria-hidden="true">
+          {leading}
+        </i>
+        <p className="profile-row__body">
+          <strong className="profile-row__title">
+            {title}
+            {titleAction}
+          </strong>
+          {detail && <small className="profile-row__detail">{detail}</small>}
+        </p>
+        <ChevronRight className="profile-row__chevron" size={16} aria-hidden />
+      </li>
+    );
   return (
     <li>
       <button
@@ -165,11 +211,29 @@ export function PartnershipProfile({
 }) {
   const [draft, setDraft] = useState<Profile | null>(null);
   const firstField = useRef<HTMLInputElement>(null);
+  const roleField = useRef<HTMLInputElement>(null);
+  const organizationField = useRef<HTMLInputElement>(null);
+  const introductionField = useRef<HTMLTextAreaElement>(null);
+  const pendingField = useRef<
+    "name" | "role" | "introduction" | "organization" | null
+  >(null);
   const editButton = useRef<HTMLButtonElement>(null);
   const profile = draft ?? data.profile;
   const bio = organization ? profile.organizationBio : profile.bio;
 
   useLayoutEffect(() => {
+    if (draft && pendingField.current) {
+      const target = {
+        name: firstField,
+        role: roleField,
+        introduction: introductionField,
+        organization: organizationField,
+      }[pendingField.current].current;
+      pendingField.current = null;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "nearest" });
+      return;
+    }
     if (
       draft &&
       firstField.current &&
@@ -188,6 +252,11 @@ export function PartnershipProfile({
   function toggleEditor() {
     if (draft) closeEditor();
     else setDraft({ ...data.profile });
+  }
+
+  function editField(field: "name" | "role" | "introduction" | "organization") {
+    pendingField.current = field;
+    setDraft({ ...data.profile });
   }
 
   const editor = draft && (
@@ -223,6 +292,7 @@ export function PartnershipProfile({
             <label>
               Partnership role
               <input
+                ref={roleField}
                 value={draft.role}
                 onChange={(event) =>
                   setDraft({ ...draft, role: event.target.value })
@@ -244,7 +314,10 @@ export function PartnershipProfile({
         <label>
           Organization name
           <input
-            ref={organization ? firstField : undefined}
+            ref={(node) => {
+              organizationField.current = node;
+              if (organization) firstField.current = node;
+            }}
             required
             pattern={".*\\S.*"}
             value={draft.organization}
@@ -257,6 +330,7 @@ export function PartnershipProfile({
       <label>
         {organization ? "About the organization" : "Partnership introduction"}
         <textarea
+          ref={introductionField}
           rows={organization ? 3 : 4}
           value={bio ?? ""}
           onChange={(event) =>
@@ -372,9 +446,25 @@ export function PartnershipProfile({
             {initialsOf(profile.name) || <SquareUser size={32} />}
           </span>
           <div className="org-hero__text">
-            <h1>{profile.name || "My profile"}</h1>
+            <h1>
+              {profile.name || "My profile"}
+              {!editing && (
+                <ProfileEditShortcut
+                  label="Edit name"
+                  onClick={() => editField("name")}
+                />
+              )}
+            </h1>
             {profile.role && (
-              <p className="org-hero__subtitle">{profile.role}</p>
+              <p className="org-hero__subtitle">
+                {profile.role}
+                {!editing && (
+                  <ProfileEditShortcut
+                    label="Edit partnership role"
+                    onClick={() => editField("role")}
+                  />
+                )}
+              </p>
             )}
           </div>
         </div>
@@ -393,7 +483,15 @@ export function PartnershipProfile({
           ) : (
             <ProfilePanel
               id="profile-intro"
-              title="Partnership introduction"
+              title={
+                <>
+                  Partnership introduction
+                  <ProfileEditShortcut
+                    label="Edit partnership introduction"
+                    onClick={() => editField("introduction")}
+                  />
+                </>
+              }
               Icon={SquareUser}
             >
               <p className="org-prose">
@@ -458,6 +556,14 @@ export function PartnershipProfile({
                 leading={<Building2 size={19} />}
                 title={profile.organization || "Organization page"}
                 detail={ownOrganization?.type}
+                titleAction={
+                  !editing && (
+                    <ProfileEditShortcut
+                      label="Edit organization name"
+                      onClick={() => editField("organization")}
+                    />
+                  )
+                }
                 onOpen={() => onNavigate("Organization Page")}
               />
             </ul>

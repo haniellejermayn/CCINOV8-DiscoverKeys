@@ -134,7 +134,8 @@
   border-radius: var(--radius-container);
   background: var(--discoverkeys-teal-wash);
   color: var(--color-text-accent);
-  box-shadow: 0 2px 10px color-mix(in srgb, var(--color-text-accent) 14%, transparent);
+  box-shadow: 0 2px 10px
+    color-mix(in srgb, var(--color-text-accent) 14%, transparent);
 }
 
 .org-hero__text {
@@ -250,7 +251,11 @@
   line-height: 1.4;
   white-space: nowrap;
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--color-accent) 45%,
+    transparent
+  );
   text-underline-offset: 3px;
 }
 
@@ -291,6 +296,7 @@
 }
 
 .org-focus dt {
+  white-space: nowrap;
   padding-block-start: 0.0625rem;
   font-size: 0.875rem;
   font-weight: 700;
@@ -412,9 +418,14 @@ button.org-card:active {
   align-self: start;
   inline-size: 2.375rem;
   block-size: 2.375rem;
-  border: 1px solid color-mix(in srgb, var(--color-background-surface) 60%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--color-background-surface) 60%, transparent);
   border-radius: var(--radius-element);
-  background: color-mix(in srgb, var(--color-background-surface) 65%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--color-background-surface) 65%,
+    transparent
+  );
   color: var(--color-text-secondary);
 }
 
@@ -554,43 +565,58 @@ button.org-card:hover .org-card__chevron {
 
 /* Partnership contact ------------------------------------------------ */
 
-.org-contacts {
-  display: grid;
-  gap: var(--spacing-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.org-contact {
-  display: flex;
+/* Compact inline pencils; keep their spacing close to a normal word space. */
+.org-page .org-edit-shortcut {
+  display: inline-flex;
   align-items: center;
-  gap: var(--spacing-3);
-  min-inline-size: 0;
+  justify-content: center;
+  inline-size: var(--spacing-5);
+  block-size: calc(var(--spacing-6) + var(--spacing-1));
+  margin-inline-start: 0.2em;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-element);
+  background: transparent;
+  color: var(--color-text-primary);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.org-page .org-edit-shortcut svg {
+  inline-size: var(--spacing-5);
+  block-size: var(--spacing-5);
+  color: inherit;
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.45;
 }
 
-.org-contact + .org-contact {
-  padding-block-start: var(--spacing-3);
-  border-block-start: 1px solid var(--color-border);
+.org-panel__head h2:has(.org-edit-shortcut) {
+  gap: 0;
 }
 
-.org-contact__avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  inline-size: 3rem;
-  block-size: 3rem;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
+.org-panel__head h2:has(.org-edit-shortcut) > svg {
+  margin-inline-end: var(--spacing-2);
+}
+.org-page .org-edit-shortcut:hover {
   background: var(--discoverkeys-teal-wash);
-  color: var(--color-text-accent);
-  font-weight: 700;
+}
+.org-page .org-edit-shortcut:active {
+  background: color-mix(in srgb, var(--color-accent) 20%, var(--color-background-surface));
 }
 
-.org-contact__info {
-  display: grid;
-  gap: 0.125rem;
-  min-inline-size: 0;
+/* Surface, spacing, avatar and hover come from My Profile's row classes. */
+.org-contact-card__avatar {
+  font-style: normal;
+}
+.org-contact-card__body {
+  font-weight: inherit;
+}
+.org-contact-card__detail {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.org-page .org-contact-card:focus-visible {
+  outline-color: var(--row-ink);
 }
 
 .org-contact__name {
@@ -599,22 +625,6 @@ button.org-card:hover .org-card__chevron {
   align-items: baseline;
   column-gap: var(--spacing-2);
   row-gap: 0.125rem;
-}
-
-.org-contact__name h3 {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.org-contact__meta {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
 }
 
 /* Small screens ------------------------------------------------------- */

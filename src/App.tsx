@@ -26,10 +26,6 @@ import { Text, Heading } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { Selector } from "@astryxdesign/core/Selector";
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "@astryxdesign/core/SegmentedControl";
 
 import { Dialog as CoreDialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Avatar } from "@astryxdesign/core/Avatar";
@@ -91,7 +87,12 @@ import { PartnerCard } from "./PartnerCard";
 import { PartnersDiscovery } from "./PartnersDiscovery";
 import { PartnershipProfile } from "./PartnershipProfile";
 import { AuthenticationPage } from "./SignupPage";
-import { signupIdentityFromHash, type SignupIdentity } from "./authLogic";
+import {
+  hasDemoSession,
+  rememberDemoSession,
+  signupIdentityFromHash,
+  type SignupIdentity,
+} from "./authLogic";
 import discoverKeysLogo from "./discoverkeys-logo.svg";
 import { PartnerProfilePopup } from "./ProfilePopup";
 import { PitchLanding, PersonaOptions } from "./PitchLanding";
@@ -110,17 +111,9 @@ import {
   useSidebarCollapse,
 } from "./SidebarRail";
 
-const reviewViews = ["Received", "Written", "To review"] as const;
-type ReviewView = (typeof reviewViews)[number];
-
-function reviewFor(collab: Collab, reviews: Review[]) {
-  return reviews.find((review) =>
-    review.collaborationId
-      ? review.collaborationId === collab.id
-      : review.partnerId === collab.partnerId &&
-        review.program === collab.program,
-  );
-}
+import { ReviewsPage } from "./ReviewsPage";
+import { WriteReviewForm, WriteReviewTitle } from "./WriteReviewForm";
+import { reviewFor, type ReviewTab } from "./reviewLogic";
 
 type Page =
   | "Welcome"
@@ -240,26 +233,6 @@ function Empty({
   );
 }
 
-function ReviewEmpty({
-  title,
-  body,
-  action,
-}: {
-  title: string;
-  body: string;
-  action?: ReactNode;
-}) {
-  return (
-    <VStack className="pitch-review pitch-review-empty" gap={3} hAlign="start">
-      <VStack gap={1}>
-        <Heading level={3}>{title}</Heading>
-        <Text color="secondary">{body}</Text>
-      </VStack>
-      {action}
-    </VStack>
-  );
-}
-
 function AgreementText({ doc }: { doc: Doc }) {
   if (!doc.kind)
     return <pre className="workspace-agreement">{doc.content}</pre>;
@@ -302,6 +275,8 @@ function PageTitle({
 }
 
 export default function App() {
+  const [signedIn, setSignedIn] = useState(hasDemoSession);
+  const [logoutOpen, setLogoutOpen] = useState(false);
   const [persona, setPersona] = useState(currentPersona);
   const [loaded] = useState(() => loadState(persona));
   const [data, setData] = useState<DemoState>(loaded.state);
@@ -342,7 +317,7 @@ export default function App() {
   const [docForm, setDocForm] = useState(false);
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
   const [reviewCollabId, setReviewCollabId] = useState<string | null>(null);
-  const [reviewView, setReviewView] = useState<ReviewView>("Received");
+  const [reviewView, setReviewView] = useState<ReviewTab>("Received");
   const [switchProfileOpen, setSwitchProfileOpen] = useState(false);
   const [view, setView] = useState<CollaborationView>("All");
   const [collabId, setCollabId] = useState<string | null>(null);
@@ -352,6 +327,13 @@ export default function App() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const appRef = useRef<HTMLElement>(null);
   const [navigationSequence, setNavigationSequence] = useState(0);
+  useEffect(() => {
+    // Back/forward navigation after logout must not restore an active workspace.
+    if (!signedIn && !["Welcome", "Log in", "Sign up"].includes(page)) {
+      setPage("Log in");
+      location.hash = encodeURI("Log in");
+    }
+  }, [signedIn, page]);
   useEffect(() => {
     if (!navigationSequence) return;
     const frame = requestAnimationFrame(() => {
@@ -442,6 +424,8 @@ export default function App() {
     // profile's data could render on the outgoing profile's Messages page and
     // mark a conversation as read that nobody opened.
     setPage(destination);
+    rememberDemoSession(true);
+    setSignedIn(true);
     rememberPersona(next);
     setPersona(next);
     setData(state);
@@ -623,8 +607,9 @@ export default function App() {
       </VStack>
     );
   };
+  const onPartnersDiscovery = page === "Discover" && discoverView === "Partners";
   const top = (
-    <HStack vAlign="center" gap={mobile ? 2 : 3} xstyle={s.top}>
+    <HStack vAlign="center" gap={mobile ? 2 : 3} xstyle={s.top} className={onPartnersDiscovery ? "dk-partners-header" : undefined}>
       {mobile && (
         <IconButton
           label="Open navigation"
@@ -633,12 +618,12 @@ export default function App() {
           onClick={() => setMenu(true)}
         />
       )}
-      <VStack xstyle={s.grow}>
+      <VStack xstyle={onPartnersDiscovery ? undefined : s.grow} className={onPartnersDiscovery ? "dk-partners-brand" : undefined}>
         <a
-          href="#Dashboard"
+          href="#Welcome"
           onClick={(event) => {
             event.preventDefault();
-            go("Dashboard");
+            go("Welcome");
           }}
           {...stylex.props(s.brand)}
         >
@@ -651,7 +636,10 @@ export default function App() {
           />
         </a>
       </VStack>
-      <Button
+      {onPartnersDiscovery && (
+        <HStack as="section" id="partners-header-controls" className="dk-partners-header-slot" aria-label="Partners discovery controls" />
+      )}
+      {!onPartnersDiscovery && <Button
         label="Discover partners"
         variant="primary"
         isIconOnly={mobile}
@@ -662,10 +650,12 @@ export default function App() {
         tooltip={mobile ? "Discover partners" : undefined}
         style={{ flexShrink: 0 }}
         onClick={() => openDiscover("Partners")}
-      />
+      />}
       {mobile ? (
         <IconButton
           label={`My profile, ${data.profile.name}`}
+          className={onPartnersDiscovery ? "dk-partners-account" : undefined}
+          style={onPartnersDiscovery ? { flexShrink: 0 } : undefined}
           variant="ghost"
           icon={
             <span aria-hidden="true">
@@ -677,6 +667,8 @@ export default function App() {
       ) : (
         <Button
           label={data.profile.name}
+          className={onPartnersDiscovery ? "dk-partners-account" : undefined}
+          style={onPartnersDiscovery ? { flexShrink: 0 } : undefined}
           variant="ghost"
           icon={
             <span aria-hidden="true">
@@ -740,9 +732,7 @@ export default function App() {
               partnerOf={(id) =>
                 requestPartners.find((partner) => partner.id === id)
               }
-              ownFormats={
-                data.profile.partnershipFormats ?? ownPartner.formats
-              }
+              ownFormats={data.profile.partnershipFormats ?? ownPartner.formats}
               saved={savedOpportunities}
               onToggleSave={toggleSaveOpportunity}
               onPost={() => setPostOpen(true)}
@@ -808,8 +798,6 @@ export default function App() {
   );
   const reviewProject = awaitingReviews.find(({ id }) => id === reviewCollabId);
   const receivedReviews = sampleReceivedReviews(persona);
-  const visibleReviews =
-    reviewView === "Received" ? receivedReviews : data.reviews;
   const collaborations = (
     <>
       <PageTitle
@@ -848,7 +836,19 @@ export default function App() {
             {
               ...data,
               collabs: data.collabs.map((item) =>
-                item.id === id ? { ...item, status } : item,
+                item.id === id
+                  ? {
+                      ...item,
+                      status,
+                      // Record when it was completed, for the Reviews page.
+                      completedAt:
+                        status === "Completed"
+                          ? item.status === "Completed"
+                            ? item.completedAt
+                            : new Date().toISOString().slice(0, 10)
+                          : undefined,
+                    }
+                  : item,
               ),
             },
             "Demo status updated in this browser.",
@@ -917,9 +917,7 @@ export default function App() {
         if (error) notify(error);
         setDrafts((current) => ({ ...current, [activeChat]: "" }));
       }}
-      onMarkUnread={(id) =>
-        update(markConversationUnread(data, id), "")
-      }
+      onMarkUnread={(id) => update(markConversationUnread(data, id), "")}
       onMarkRead={(id) => update(readConversation(data, id, true), "")}
       onProfile={setDetail}
       onDocument={setDoc}
@@ -954,189 +952,38 @@ export default function App() {
   );
   const reviews = (
     <>
-      <PageTitle
-        title="Reviews"
-        description="Read partner feedback and reflect on completed collaborations."
+      <ReviewsPage
+        heading={
+          <PageTitle
+            title="Reviews"
+            description="Read partner feedback and reflect on completed collaborations."
+          />
+        }
+        // Search, sort and filters start fresh for each profile.
+        key={persona}
+        data={data}
+        received={receivedReviews}
+        tab={reviewView}
+        onTab={setReviewView}
+        onWrite={setReviewCollabId}
+        onOpenPartner={setDetail}
+        onOpenCollaboration={(id) => {
+          go("Collaborations");
+          setCollabId(id);
+        }}
+        onViewCollaborations={() => go("Collaborations")}
       />
-      <VStack xstyle={[s.pitchSplit, s.pitchReviewSplit]}>
-        <VStack
-          as="section"
-          className="workspace-panel pitch-list-panel"
-          aria-labelledby="review-list"
-        >
-          <VStack as="header" className="pitch-panel-heading" gap={3}>
-            <Heading level={2} id="review-list">
-              Partnership feedback
-            </Heading>
-            <VStack hAlign="start">
-              <SegmentedControl
-                label="Review view"
-                value={reviewView}
-                onChange={(value) => {
-                  const next = reviewViews.find((view) => view === value);
-                  if (next) setReviewView(next);
-                }}
-              >
-                {reviewViews.map((view) => (
-                  <SegmentedControlItem key={view} value={view} label={view} />
-                ))}
-              </SegmentedControl>
-            </VStack>
-            <Text size="sm" color="secondary">
-              {reviewView === "Received"
-                ? "Sample feedback from partners to your organization."
-                : reviewView === "Written"
-                  ? "Sample feedback and reviews saved in this workspace."
-                  : "Completed collaborations awaiting your feedback."}
-            </Text>
-          </VStack>
-          {reviewView === "To review" ? (
-            awaitingReviews.length ? (
-              <VStack as="ul" className="pitch-records">
-                {awaitingReviews.map((collaboration) => (
-                  <HStack
-                    as="li"
-                    key={collaboration.id}
-                    className="pitch-review"
-                    gap={3}
-                    vAlign="center"
-                    justify="between"
-                    wrap="wrap"
-                  >
-                    <VStack gap={0.5}>
-                      <Heading level={3}>{collaboration.program}</Heading>
-                      <Text size="sm" color="secondary">
-                        {byId(collaboration.partnerId).name}
-                      </Text>
-                    </VStack>
-                    <Button
-                      label="Write a review"
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => setReviewCollabId(collaboration.id)}
-                    />
-                  </HStack>
-                ))}
-              </VStack>
-            ) : (
-              <ReviewEmpty
-                title="No collaborations to review"
-                body="Newly completed collaborations will appear here."
-                action={
-                  <Button
-                    label="View collaborations"
-                    variant="secondary"
-                    onClick={() => go("Collaborations")}
-                  />
-                }
-              />
-            )
-          ) : visibleReviews.length ? (
-            <VStack as="ul" className="pitch-records">
-              {visibleReviews.map((r) => (
-                <VStack as="li" key={r.id} gap={3} className="pitch-review">
-                  <HStack justify="between" wrap="wrap" gap={2} vAlign="start">
-                    <VStack gap={0.5}>
-                      <Heading level={3}>
-                        {reviewView === "Received"
-                          ? (r.authorRole ?? r.author)
-                          : byId(r.partnerId).name}
-                      </Heading>
-                      {r.program && (
-                        <Text size="sm" color="secondary">
-                          {r.program}
-                        </Text>
-                      )}
-                    </VStack>
-                    <HStack
-                      gap={1}
-                      vAlign="center"
-                      className="pitch-rating"
-                      aria-label={`${r.rating} out of 5`}
-                    >
-                      <Star size={16} fill="currentColor" aria-hidden="true" />
-                      <Text as="span" weight="bold">
-                        {r.rating} / 5
-                      </Text>
-                    </HStack>
-                  </HStack>
-                  <blockquote className="pitch-quote">
-                    <Text>{r.body}</Text>
-                  </blockquote>
-                  <HStack vAlign="center" gap={2}>
-                    <Avatar name={r.author} size="sm" />
-                    <VStack gap={0.5}>
-                      <Text size="sm" weight="bold">
-                        {r.author}
-                      </Text>
-                      {reviewView === "Written" && r.authorRole && (
-                        <Text color="secondary" size="sm">
-                          {r.authorRole}
-                        </Text>
-                      )}
-                    </VStack>
-                  </HStack>
-                </VStack>
-              ))}
-            </VStack>
-          ) : (
-            <ReviewEmpty
-              title={
-                reviewView === "Received"
-                  ? "No feedback received"
-                  : "No reviews written"
-              }
-              body={
-                reviewView === "Received"
-                  ? "Partner feedback for this workspace appears here."
-                  : "Choose a completed collaboration to write your first review."
-              }
-              action={
-                reviewView === "Written" && (
-                  <Button
-                    label="See collaborations to review"
-                    variant="secondary"
-                    onClick={() => setReviewView("To review")}
-                  />
-                )
-              }
-            />
-          )}
-        </VStack>
-        <VStack
-          as="aside"
-          className="workspace-panel"
-          aria-labelledby="partner-ratings"
-          gap={2}
-        >
-          <Heading level={2} id="partner-ratings">
-            Sample partner ratings
-          </Heading>
-          <VStack className="workspace-context-list">
-            {requestPartners
-              .filter((partner) => partner.type !== ownPartner.type)
-              .map((partner) => (
-                <button
-                  type="button"
-                  key={partner.id}
-                  onClick={() => setDetail(partner)}
-                >
-                  {partner.name}
-                  <strong>{partner.rating} / 5</strong>
-                </button>
-              ))}
-          </VStack>
-        </VStack>
-      </VStack>
     </>
   );
   const membership = (
     <>
-      <PageTitle
-        title="Membership"
-        description="Unlock more ways to discover partners and build collaborations."
-      />
       <MembershipPage
+        heading={
+          <PageTitle
+            title="Membership"
+            description="Unlock more ways to discover partners and build collaborations."
+          />
+        }
         key={persona}
         preferredTier={data.preferredTier}
         preferredOfferings={data.preferredOfferings}
@@ -1196,7 +1043,7 @@ export default function App() {
   const rolePicker = switchProfileOpen && (
     <Dialog isOpen onOpenChange={setSwitchProfileOpen} width="38rem">
       <DialogHeader
-        title={publicPage ? "Choose a demo profile" : "Switch profile"}
+        title={signedIn ? "Switch profile" : "Choose a demo profile"}
         onOpenChange={setSwitchProfileOpen}
       />
       <VStack className="workspace-dialog__body" gap={4}>
@@ -1204,7 +1051,7 @@ export default function App() {
           Explore DiscoverKeys from either side of a campus partnership.
         </Text>
         <PersonaOptions
-          active={publicPage ? undefined : persona}
+          active={signedIn ? persona : undefined}
           onSelect={enterPersona}
         />
         {!publicPage && (
@@ -1226,11 +1073,53 @@ export default function App() {
     return (
       <VStack ref={appRef} xstyle={s.root}>
         <PitchLanding
+          key={signedIn ? "signed-in" : "signed-out"}
+          account={
+            signedIn
+              ? {
+                  name: data.profile.name,
+                  onContinue: () => go("Dashboard"),
+                  onSwitch: () => setSwitchProfileOpen(true),
+                  onLogout: () => setLogoutOpen(true),
+                }
+              : undefined
+          }
           onEnter={(identity) => go("Sign up", identity)}
           onLogin={() => go("Log in")}
           onSignup={() => go("Sign up")}
         />
         {rolePicker}
+        {logoutOpen && (
+          <Dialog isOpen onOpenChange={setLogoutOpen} width="28rem">
+            <DialogHeader title="Log out?" onOpenChange={setLogoutOpen} />
+            <VStack className="workspace-dialog__body" gap={4}>
+              <Text>Are you sure you want to log out?</Text>
+              <HStack
+                className="workspace-dialog__actions"
+                justify="end"
+                gap={2}
+              >
+                <Button
+                  label="Cancel"
+                  variant="ghost"
+                  onClick={() => setLogoutOpen(false)}
+                />
+                <Button
+                  label="Log out"
+                  variant="primary"
+                  onClick={() => {
+                    rememberDemoSession(false);
+                    setSignedIn(false);
+                    setLogoutOpen(false);
+                    setSwitchProfileOpen(false);
+                    setNotice("");
+                    go("Welcome");
+                  }}
+                />
+              </HStack>
+            </VStack>
+          </Dialog>
+        )}
       </VStack>
     );
   }
@@ -1522,6 +1411,7 @@ export default function App() {
               body,
               author: data.profile.name,
               authorRole: data.profile.organization,
+              createdAt: new Date().toISOString(),
             };
             update(
               { ...data, reviews: [review, ...data.reviews] },
@@ -1777,110 +1667,14 @@ function ReviewForm({
   onClose: () => void;
   onSave: (feedback: Pick<Review, "rating" | "body">) => void;
 }) {
-  const [rating, setRating] = useState(0);
-  const [body, setBody] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const ratingError = submitted && !rating;
-  const ratingErrorId = useId();
-  const firstStar = useRef<HTMLInputElement>(null);
-  const experience = useRef<HTMLTextAreaElement>(null);
   return (
-    <Dialog isOpen onOpenChange={onClose} purpose="form" width="32rem">
-      <DialogHeader title="Write a review" onOpenChange={onClose} />
-      <form
-        className="workspace-dialog__body"
-        noValidate
-        onSubmit={(e: React.FormEvent) => {
-          e.preventDefault();
-          setSubmitted(true);
-          if (!rating) firstStar.current?.focus();
-          else if (!body.trim()) experience.current?.focus();
-          else onSave({ rating, body: body.trim() });
-        }}
-      >
-        <VStack gap={4}>
-          <VStack gap={0.5} className="review-project">
-            <Text weight="semibold">{collaboration.program}</Text>
-            <Text color="secondary" size="sm">
-              {byId(collaboration.partnerId).name}
-            </Text>
-          </VStack>
-          <VStack
-            as="fieldset"
-            className="review-stars"
-            gap={1}
-            hAlign="center"
-          >
-            <legend>Rating</legend>
-            <HStack gap={1} justify="center">
-              {[1, 2, 3, 4, 5].map((value) => (
-                <label
-                  className="review-stars__option"
-                  key={value}
-                  data-filled={value <= rating}
-                >
-                  <input
-                    ref={value === 1 ? firstStar : undefined}
-                    type="radio"
-                    name="review-rating"
-                    value={value}
-                    aria-label={`${value} out of 5 stars`}
-                    aria-invalid={ratingError || undefined}
-                    aria-describedby={ratingError ? ratingErrorId : undefined}
-                    checked={value === rating}
-                    onChange={() => setRating(value)}
-                    required
-                  />
-                  <Star size={24} aria-hidden="true" />
-                </label>
-              ))}
-            </HStack>
-            {ratingError ? (
-              <Text
-                id={ratingErrorId}
-                role="alert"
-                size="sm"
-                className="review-stars__error"
-              >
-                Select a star rating to continue.
-              </Text>
-            ) : (
-              <Text color="secondary" size="sm">
-                {rating ? `${rating} out of 5` : "Select a rating"}
-              </Text>
-            )}
-          </VStack>
-          <TextArea
-            ref={experience}
-            label="Your experience"
-            value={body}
-            onChange={setBody}
-            rows={4}
-            placeholder="What worked well? What could improve?"
-            isRequired
-            status={
-              submitted && !body.trim()
-                ? {
-                    type: "error",
-                    message: "Describe your experience before saving.",
-                  }
-                : undefined
-            }
-          />
-          <Copy small>
-            Your review is saved on this device in this workspace.
-          </Copy>
-          <HStack
-            className="workspace-dialog__actions"
-            justify="end"
-            gap={2}
-            wrap="wrap"
-          >
-            <Button label="Cancel" variant="ghost" onClick={onClose} />
-            <Button label="Save review" type="submit" variant="primary" />
-          </HStack>
-        </VStack>
-      </form>
+    <Dialog isOpen onOpenChange={onClose} purpose="form" width="34rem">
+      <DialogHeader title={<WriteReviewTitle />} onOpenChange={onClose} />
+      <WriteReviewForm
+        collaboration={collaboration}
+        onCancel={onClose}
+        onSave={onSave}
+      />
     </Dialog>
   );
 }

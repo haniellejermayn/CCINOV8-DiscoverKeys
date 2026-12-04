@@ -1,8 +1,7 @@
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Avatar } from "@astryxdesign/core/Avatar";
-import { Button } from "@astryxdesign/core/Button";
-import { ArrowRight, Plus, Sparkles } from "lucide-react";
+import { ArrowRight, ChartNoAxesCombined, UsersRound } from "lucide-react";
 import type { DemoState } from "./data";
 import { dashboardUpgrade } from "./dashboardMembership";
 
@@ -45,55 +44,43 @@ export function DashboardWelcome({
       </HStack>
 
       {promotedTier && (
-        <HStack
-          as="aside"
+        <a
+          href="#Membership"
           className="dk-upgrade"
           data-tier={promotedTier}
           aria-labelledby="dashboard-upgrade-title"
-          gap={4}
-          vAlign="center"
-          wrap="wrap"
         >
-          <VStack className="dk-upgrade__copy" gap={2}>
-            <HStack gap={2} vAlign="center">
-              {/* Matches Membership's marker; there is no exported shared tier icon yet. */}
-              <HStack
-                className="dk-upgrade__marker"
-                gap={0}
-                vAlign="center"
-                justify="center"
-                aria-hidden="true"
-              >
-                <Plus size={14} />
-                {promotedTier === "Team" && <Plus size={14} />}
-              </HStack>
-              <Heading
-                level={2}
-                color="inherit"
-                id="dashboard-upgrade-title"
-                className="dk-upgrade__title"
-              >
-                Upgrade to {promotedTier}
-              </Heading>
-            </HStack>
+          <HStack
+            className="dk-upgrade__visual"
+            vAlign="center"
+            justify="center"
+            aria-hidden="true"
+          >
+            {promotedTier === "Pro" ? <ChartNoAxesCombined /> : <UsersRound />}
+          </HStack>
+          <VStack className="dk-upgrade__copy" gap={1}>
+            <Heading
+              level={2}
+              color="inherit"
+              id="dashboard-upgrade-title"
+              className="dk-upgrade__title"
+            >
+              {promotedTier === "Pro"
+                ? "Smarter partner matching & analytics"
+                : "Shared inbox & team tools"}
+            </Heading>
             <Text as="p" color="inherit" className="dk-upgrade__description">
               {promotedTier === "Pro"
-                ? "Planned: advanced partner matching and profile & inquiry analytics."
-                : "Planned: a shared inbox, collaboration pipeline, and team access controls."}
+                ? "Coming to Pro"
+                : "Coming to Team"}
             </Text>
           </VStack>
-          <Button
-            className="dk-upgrade__explore"
-            label={`Explore ${promotedTier}`}
-            href="#Membership"
-            endContent={<ArrowRight size={16} aria-hidden="true" />}
-          />
-          <Sparkles
-            className="dk-upgrade__sparkles"
+          <ArrowRight
+            className="dk-upgrade__arrow"
             size={20}
             aria-hidden="true"
           />
-        </HStack>
+        </a>
       )}
     </HStack>
   );

@@ -13,8 +13,23 @@
   outline: 0.1875rem solid var(--color-accent);
   outline-offset: var(--spacing-1);
 }
-.membership-page .membership-control-row {
+.membership-page .membership-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
   margin-block-end: var(--spacing-8);
+}
+.membership-page .membership-intro {
+  min-inline-size: 0;
+}
+.membership-page .membership-intro > :first-child {
+  padding-block: 0;
+}
+.membership-page .membership-intro > :first-child > :last-child {
+  max-inline-size: 24rem;
+}
+.membership-page .membership-control-row {
+  min-inline-size: 0;
 }
 .membership-page .membership-toolbar {
   border: 0.0625rem solid
@@ -63,13 +78,6 @@
 .membership-page .membership-details-toggle[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
-.membership-page .membership-hint {
-  margin-inline-start: auto;
-  color: var(--color-text-accent);
-}
-.membership-page .membership-hint > :last-child {
-  font-size: 0.8125rem;
-}
 .membership-page .membership-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -81,6 +89,7 @@
 .membership-page .membership-plans {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   position: relative;
   isolation: isolate;
   align-items: stretch;
@@ -93,16 +102,11 @@
   inset-inline-start: calc(-1 * var(--spacing-3));
   inline-size: calc(var(--coverage-width, 0rem) + 2 * var(--spacing-3));
   block-size: calc(var(--coverage-height, 0rem) + 2 * var(--spacing-3));
-  border: 0.09375rem solid
+  border: 0.0625rem solid
     color-mix(in srgb, var(--color-accent) 40%, var(--color-background-surface));
   border-radius: calc(var(--radius-container) + var(--spacing-2));
-  background: color-mix(
-    in srgb,
-    var(--color-accent) 12%,
-    var(--color-background-surface)
-  );
-  box-shadow: 0 0 0 var(--spacing-1)
-    color-mix(in srgb, var(--color-accent) 5%, transparent);
+  background: transparent;
+  box-shadow: none;
   opacity: 0;
   transition:
     inline-size 180ms ease,
@@ -140,15 +144,9 @@
     var(--color-background-surface)
   );
 }
-.membership-page .membership-plan[data-included="true"] {
-  border-color: color-mix(
-    in srgb,
-    var(--color-accent) 45%,
-    var(--color-background-surface)
-  );
-}
 .membership-page .membership-plan:is(:hover, :focus-within) {
   border-color: var(--color-accent);
+  outline: 0.0625rem solid var(--color-accent);
 }
 .membership-page
   :is(.membership-plan, .membership-extra)[data-selected="true"] {
@@ -346,12 +344,10 @@
   line-height: 1.5;
 }
 .membership-page .membership-more {
-  padding-block-start: var(--spacing-4);
-  border-block-start: 0.0625rem solid
-    color-mix(in srgb, var(--color-accent) 18%, var(--color-background-surface));
+  min-inline-size: 0;
 }
 .membership-page .membership-more h2 {
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
   line-height: 1.2;
   letter-spacing: -0.03em;
   color: var(--color-text-accent);
@@ -380,19 +376,37 @@
 .membership-page .membership-extra:is(:hover, :focus-within) {
   border-color: var(--color-accent);
 }
+.membership-page .membership-extra-banner {
+  min-block-size: 5rem;
+  border-radius: var(--radius-container) var(--radius-container) 0 0;
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--color-accent) 6%, var(--color-background-surface)),
+    color-mix(in srgb, var(--color-accent) 14%, var(--color-background-surface))
+  );
+  color: var(--color-text-accent);
+}
+.membership-page .membership-extra-title {
+  flex: 1;
+  min-inline-size: 0;
+}
 .membership-page .membership-extra-art {
-  inline-size: 3.25rem;
-  block-size: 3.625rem;
+  inline-size: 4.75rem;
+  block-size: 4.25rem;
   flex: none;
   object-fit: contain;
-  background: color-mix(
-    in srgb,
-    var(--color-accent) 10%,
-    var(--color-background-surface)
-  );
-  border-radius: var(--radius-element);
+  margin: calc(-1 * var(--spacing-2));
+}
+.membership-page .membership-extra-body {
+  flex: 1;
+  justify-content: space-between;
+}
+.membership-page .membership-extra .membership-save {
+  margin-block-start: auto;
+  min-block-size: 2rem;
 }
 .membership-page .membership-extra h3 {
+  color: var(--color-text-accent);
   font-size: 0.875rem;
   line-height: 1.25;
   font-weight: 650;
@@ -402,7 +416,7 @@
   line-height: 1.4;
 }
 .membership-page .membership-offering-note {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--color-text-accent);
 }
 .membership-page .membership-comparison-wrap {
@@ -521,23 +535,9 @@
 .membership-workspace-settings[open] > :last-child {
   margin-block-start: var(--spacing-4);
 }
-@container membership (min-width: 60rem) {
-  .membership-page .membership-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(15.5rem, 18%);
-  }
-  .membership-page .membership-more {
-    padding-block-start: 0;
-    border-block-start: 0;
-    padding-inline-start: var(--spacing-5);
-    border-inline-start: 0.0625rem solid
-      color-mix(
-        in srgb,
-        var(--color-accent) 18%,
-        var(--color-background-surface)
-      );
-  }
-  .membership-page .membership-extras {
-    grid-template-columns: minmax(0, 1fr);
+@container membership (min-width: 68rem) {
+  .membership-page .membership-top {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
 }
 @container membership (max-width: 44rem) {
@@ -558,9 +558,6 @@
   .membership-page .membership-plan-art {
     inline-size: 48%;
   }
-  .membership-page .membership-hint {
-    margin-inline-start: 0;
-  }
 }
 @container membership (max-width: 34rem) {
   .membership-page .membership-toolbar {
@@ -576,9 +573,6 @@
   }
   .membership-page .membership-details-toggle {
     inline-size: 100%;
-  }
-  .membership-page .membership-hint > :last-child {
-    font-size: 0.75rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

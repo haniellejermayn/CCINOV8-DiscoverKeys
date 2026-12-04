@@ -11,7 +11,6 @@ import {
   matchesFormat,
   matchesQuery,
   matchesType,
-  mediaFor,
   resultHeading,
   sortOptions,
   sortPartners,
@@ -81,7 +80,8 @@ export function PartnersDiscovery({
   // Option counts reflect the current partner type and search.
   const scope = directory.filter(
     (partner) =>
-      matchesType(partner, type) && matchesQuery(partner, query, canonicalFormat),
+      matchesType(partner, type) &&
+      matchesQuery(partner, query, canonicalFormat),
   );
   const optionCount = (kind: "industries" | "formats", value: string) =>
     scope.filter((partner) =>
@@ -109,6 +109,7 @@ export function PartnersDiscovery({
 
   return (
     <DiscoverLayout
+      appearance="partners-v15"
       label="Partners"
       mode={mode}
       toolbarLabel="Search and filter partners"
@@ -168,14 +169,15 @@ export function PartnersDiscovery({
           savedOnly && !saved.length
             ? "Save partners while you browse to collect them here."
             : "Try a broader search or remove a filter.",
-        actionLabel: savedOnly && !saved.length ? "Back to all partners" : "Clear filters",
+        actionLabel:
+          savedOnly && !saved.length ? "Back to all partners" : "Clear filters",
         onAction: () => {
           setQuery("");
           setFilters(emptyRefinements);
           if (savedOnly) mode.setSavedOnly(false);
         },
       }}
-      hasFeedMedia={list.some((partner) => mediaFor(partner).length > 0)}
+      hasFeedMedia={list.length > 0}
       savedRail={{
         title: "Saved partners",
         cards: savedPartners.map((partner) => compact(partner, "rail")),

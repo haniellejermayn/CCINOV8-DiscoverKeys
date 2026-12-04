@@ -7,6 +7,8 @@ import {
 } from "react";
 import {
   ArrowRight,
+  ArrowRightLeft,
+  LogOut,
   Building2,
   GraduationCap,
   Pause,
@@ -81,7 +83,13 @@ const identities: {
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function PhotoRail({ side, order }: { side: "left" | "right"; order: string[] }) {
+function PhotoRail({
+  side,
+  order,
+}: {
+  side: "left" | "right";
+  order: string[];
+}) {
   const setRef = useRef<HTMLUListElement>(null);
   const [duration, setDuration] = useState(60);
 
@@ -170,10 +178,17 @@ export function PersonaOptions({
 type Snapshot = Map<HTMLElement, number>;
 
 export function PitchLanding({
+  account,
   onEnter,
   onLogin,
   onSignup,
 }: {
+  account?: {
+    name: string;
+    onContinue: () => void;
+    onSwitch: () => void;
+    onLogout: () => void;
+  };
   onEnter: (persona: Persona) => void;
   onLogin: () => void;
   onSignup: () => void;
@@ -302,10 +317,16 @@ export function PitchLanding({
             wrap="wrap"
           >
             <img src={logo} alt="DiscoverKeys" width={724} height={106} />
-            <HStack as="nav" aria-label="Account" gap={2}>
-              <Button label="Log in" variant="ghost" onClick={onLogin} />
-              <Button label="Sign up" variant="secondary" onClick={onSignup} />
-            </HStack>
+            {!account && (
+              <HStack as="nav" aria-label="Account" gap={2}>
+                <Button label="Log in" variant="ghost" onClick={onLogin} />
+                <Button
+                  label="Sign up"
+                  variant="secondary"
+                  onClick={onSignup}
+                />
+              </HStack>
+            )}
           </HStack>
           <VStack
             className="pitch-stage"
@@ -318,10 +339,10 @@ export function PitchLanding({
                 : ({ "--idle-space": `${idleSpace}px` } as CSSProperties)
             }
           >
-            <div className="pitch-backdrop" aria-hidden="true">
+            <VStack className="pitch-backdrop" aria-hidden="true">
               <EdgeGeometry edge="top" />
               <EdgeGeometry edge="bottom" />
-            </div>
+            </VStack>
             <PhotoRail side="left" order={campusPhotos} />
             <VStack className="pitch-center" hAlign="center">
               <VStack
@@ -332,131 +353,183 @@ export function PitchLanding({
                 hAlign="center"
                 gap={1}
               >
-                <Heading level={1} id="pitch-heading" className="pitch-wordmark">
+                <Heading
+                  level={1}
+                  id="pitch-heading"
+                  className="pitch-wordmark"
+                >
                   <em>Discover</em>Keys
                 </Heading>
                 <Text as="p" color="secondary" className="pitch-tagline">
                   Connecting student organizations with companies.
                 </Text>
               </VStack>
-              <VStack
-                as="section"
-                ref={selectorRef}
-                className="pitch-identity"
-                data-compact={open}
-                aria-labelledby="pitch-identity-prompt"
-              >
-                <Text
-                  as="p"
-                  id="pitch-identity-prompt"
-                  className="pitch-identity__prompt"
-                  color="accent"
-                  weight="semibold"
+              {account ? (
+                <VStack
+                  as="section"
+                  aria-label="Account actions"
+                  gap={3}
+                  className="pitch-account"
                 >
-                  I represent a
-                </Text>
-                <HStack
-                  className="pitch-identity__options"
-                  xstyle={s.landingGrid}
-                  role="group"
-                  aria-labelledby="pitch-identity-prompt"
-                >
-                  {identities.map(({ persona, label, Icon }) => (
-                    <button
-                      key={persona}
-                      type="button"
-                      className="pitch-identity__option"
-                      aria-pressed={selected === persona}
-                      aria-controls="pitch-benefits"
-                      onClick={() => choose(persona)}
-                    >
-                      <Icon
-                        className="pitch-identity__icon"
-                        data-flip=""
-                        aria-hidden="true"
-                        strokeWidth={1.7}
-                      />
-                      <Text
-                        as="span"
-                        color="inherit"
-                        className="pitch-identity__label"
-                        data-flip=""
-                      >
-                        {label}
-                      </Text>
-                    </button>
-                  ))}
-                </HStack>
-              </VStack>
-              <VStack
-                className="pitch-idle"
-                xstyle={s.landingGrid}
-                data-open={!open}
-                aria-hidden="true"
-              >
-                <VStack className="pitch-idle__inner">
-                  <PartnershipArt />
-                </VStack>
-              </VStack>
-              <VStack
-                as="section"
-                id="pitch-benefits"
-                className="pitch-reveal"
-                xstyle={s.landingGrid}
-                data-open={open}
-                aria-label={`What ${shownIdentity.label.toLowerCase()}s can gain`}
-                inert={!open}
-              >
-                <VStack className="pitch-reveal__inner">
-                  <VStack
-                    key={`${shown}-${run}`}
-                    className="pitch-reveal__content"
-                    data-mode={mode}
-                    hAlign="center"
+                  <Button
+                    label={`Continue as ${account.name}`}
+                    variant="primary"
+                    size="lg"
+                    className="pitch-account__button"
+                    elevation="none"
+                    endContent={
+                      <ArrowRight aria-hidden="true" strokeWidth={1.7} />
+                    }
+                    onClick={account.onContinue}
                   >
-                    <HStack
-                      as="ul"
-                      className="pitch-benefits"
-                      xstyle={s.landingGrid}
-                      role="list"
+                    Continue as <strong>{account.name}</strong>
+                  </Button>
+                  <Button
+                    label="Switch account"
+                    variant="secondary"
+                    size="lg"
+                    className="pitch-account__button"
+                    elevation="none"
+                    endContent={
+                      <ArrowRightLeft aria-hidden="true" strokeWidth={1.7} />
+                    }
+                    onClick={account.onSwitch}
+                  />
+                  <Button
+                    label="Log out"
+                    variant="secondary"
+                    size="lg"
+                    className="pitch-account__button"
+                    elevation="none"
+                    endContent={<LogOut aria-hidden="true" strokeWidth={1.7} />}
+                    onClick={account.onLogout}
+                  />
+                </VStack>
+              ) : (
+                <>
+                  <VStack
+                    as="section"
+                    ref={selectorRef}
+                    className="pitch-identity"
+                    data-compact={open}
+                    aria-labelledby="pitch-identity-prompt"
+                  >
+                    <Text
+                      as="p"
+                      id="pitch-identity-prompt"
+                      className="pitch-identity__prompt"
+                      color="accent"
+                      weight="semibold"
                     >
-                      {shownIdentity.benefits.map((benefit, i) => (
-                        <VStack
-                          as="li"
-                          key={benefit}
-                          className="pitch-benefit"
-                          xstyle={s.landingGrid}
-                          style={{ "--i": i } as CSSProperties}
+                      I represent a
+                    </Text>
+                    <HStack
+                      className="pitch-identity__options"
+                      xstyle={s.landingGrid}
+                      role="group"
+                      aria-labelledby="pitch-identity-prompt"
+                    >
+                      {identities.map(({ persona, label, Icon }) => (
+                        <button
+                          key={persona}
+                          type="button"
+                          className="pitch-identity__option"
+                          aria-pressed={selected === persona}
+                          aria-controls="pitch-benefits"
+                          onClick={() => choose(persona)}
                         >
-                          <BenefitArtTop label={benefit} />
-                          <Heading level={2} className="pitch-benefit__label">
-                            {benefit}
-                          </Heading>
-                          <BenefitArtBottom label={benefit} />
-                        </VStack>
+                          <Icon
+                            className="pitch-identity__icon"
+                            data-flip=""
+                            aria-hidden="true"
+                            strokeWidth={1.7}
+                          />
+                          <Text
+                            as="span"
+                            color="inherit"
+                            className="pitch-identity__label"
+                            data-flip=""
+                          >
+                            {label}
+                          </Text>
+                        </button>
                       ))}
                     </HStack>
-                    <VStack className="pitch-cta">
-                      <Button
-                        label="Make it happen!"
-                        size="lg"
-                        variant="primary"
-                        icon={<ArrowRight size={18} aria-hidden="true" />}
-                        onClick={() => onEnter(shown)}
-                      />
+                  </VStack>
+                  <VStack
+                    className="pitch-idle"
+                    xstyle={s.landingGrid}
+                    data-open={!open}
+                    aria-hidden="true"
+                  >
+                    <VStack className="pitch-idle__inner">
+                      <PartnershipArt />
                     </VStack>
                   </VStack>
-                </VStack>
-              </VStack>
-              <VisuallyHidden>
-                <Text role="status">
-                  {open
-                    ? `${shownIdentity.label} benefits shown.`
-                    : run > 0
-                      ? "Benefits hidden."
-                      : ""}
-                </Text>
-              </VisuallyHidden>
+                  <VStack
+                    as="section"
+                    id="pitch-benefits"
+                    className="pitch-reveal"
+                    xstyle={s.landingGrid}
+                    data-open={open}
+                    aria-label={`What ${shownIdentity.label.toLowerCase()}s can gain`}
+                    inert={!open}
+                  >
+                    <VStack className="pitch-reveal__inner">
+                      <VStack
+                        key={`${shown}-${run}`}
+                        className="pitch-reveal__content"
+                        data-mode={mode}
+                        hAlign="center"
+                      >
+                        <HStack
+                          as="ul"
+                          className="pitch-benefits"
+                          xstyle={s.landingGrid}
+                          role="list"
+                        >
+                          {shownIdentity.benefits.map((benefit, i) => (
+                            <VStack
+                              as="li"
+                              key={benefit}
+                              className="pitch-benefit"
+                              xstyle={s.landingGrid}
+                              style={{ "--i": i } as CSSProperties}
+                            >
+                              <BenefitArtTop label={benefit} />
+                              <Heading
+                                level={2}
+                                className="pitch-benefit__label"
+                              >
+                                {benefit}
+                              </Heading>
+                              <BenefitArtBottom label={benefit} />
+                            </VStack>
+                          ))}
+                        </HStack>
+                        <VStack className="pitch-cta">
+                          <Button
+                            label="Make it happen!"
+                            size="lg"
+                            variant="primary"
+                            icon={<ArrowRight size={18} aria-hidden="true" />}
+                            onClick={() => onEnter(shown)}
+                          />
+                        </VStack>
+                      </VStack>
+                    </VStack>
+                  </VStack>
+                  <VisuallyHidden>
+                    <Text role="status">
+                      {open
+                        ? `${shownIdentity.label} benefits shown.`
+                        : run > 0
+                          ? "Benefits hidden."
+                          : ""}
+                    </Text>
+                  </VisuallyHidden>
+                </>
+              )}
             </VStack>
             <PhotoRail
               side="right"

@@ -9,7 +9,8 @@ import {
   type CompactVariant,
 } from "./DiscoverCards";
 import { mediaThumbnail } from "./discoverLogic";
-import { mediaFor } from "./partnerDiscoveryLogic";
+import { mediaFor, partnerCoverKind } from "./partnerDiscoveryLogic";
+import { PartnerFallbackCover } from "./PartnerFallbackCover";
 
 const partnerNoun = ["partner", "partners"] as const;
 
@@ -74,6 +75,7 @@ export function FeedCard({
       media={mediaFor(partner)}
       mediaLabel={partner.name}
       mediaFit={mediaFit}
+      fallbackMedia={<PartnerFallbackCover partner={partner} />}
       details={
         partner.formats.length > 0 && (
           <div className="pd-feedcard__interests">
@@ -128,6 +130,7 @@ export function CompactCard({
   return (
     <DiscoverCompactCard
       toneKey={partner.id}
+      coverKind={partnerCoverKind(partner)}
       variant={variant}
       sponsored={sponsored}
       label={sponsored ? "Sponsored" : undefined}

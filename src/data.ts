@@ -289,6 +289,8 @@ export type Collab = {
   status: "Pending Review" | "Under Partner Review" | "Accepted" | "Completed";
   message: string;
   createdAt: string;
+  /** Day the collaboration was marked Completed. Absent on older saves and samples. */
+  completedAt?: string;
   incoming?: boolean;
 };
 export type Message = {
@@ -335,6 +337,8 @@ export type Review = {
   author: string;
   program?: string;
   authorRole?: string;
+  /** ISO timestamp of when the review was saved. Absent on sample reviews. */
+  createdAt?: string;
 };
 export type DemoState = {
   version: 1;

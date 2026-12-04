@@ -1,7 +1,12 @@
-import type { ComponentType, ReactNode, Ref } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type ComponentType,
+  type ReactNode,
+  type Ref,
+} from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
   BriefcaseBusiness,
   Building2,
   CalendarDays,
@@ -58,7 +63,7 @@ function Panel({
   children,
 }: {
   id: string;
-  title: string;
+  title: ReactNode;
   Icon: IconType;
   action?: ReactNode;
   className?: string;
@@ -172,6 +177,33 @@ const initialsOf = (name: string) =>
     .join("")
     .toUpperCase();
 
+/** A broad pencil silhouette with visible breaks at the eraser and point. */
+function OrganizationEditShortcut({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="org-edit-shortcut"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <g transform="rotate(45 12 12)">
+          <path d="M7 4V2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2Z" />
+          <path d="M7 6.5h10v10H7Z" />
+          <path d="M7 19h10l-4.3 4.7a1 1 0 0 1-1.4 0Z" />
+        </g>
+      </svg>
+    </button>
+  );
+}
+
 export function OrganizationPage({
   data,
   profile,
@@ -199,6 +231,23 @@ export function OrganizationPage({
   onCollaboration: (id: string) => void;
   onDocument: (document: Doc) => void;
 }) {
+  const pageRef = useRef<HTMLElement>(null);
+  const pendingField = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (!editing || !pendingField.current) return;
+    const field = pageRef.current?.querySelector<HTMLElement>(
+      `.profile-editor ${pendingField.current}`,
+    );
+    pendingField.current = null;
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: "nearest" });
+  }, [editing]);
+
+  function editField(selector: string) {
+    pendingField.current = selector;
+    onToggleEdit();
+  }
+
   const partner = byId(partnerId);
   const reach = partner?.demoStudentReach;
   const portfolio = portfolioFor(partnerId);
@@ -226,7 +275,7 @@ export function OrganizationPage({
   ];
 
   return (
-    <div className="org-page">
+    <section className="org-page" ref={pageRef} aria-label="Organization page">
       <header className="org-hero">
         <div className="org-hero__actions">
           <button
@@ -252,7 +301,15 @@ export function OrganizationPage({
             <Building2 size={36} strokeWidth={1.5} />
           </span>
           <div className="org-hero__text">
-            <h1>{profile.organization || "Organization page"}</h1>
+            <h1>
+              {profile.organization || "Organization page"}
+              {!editing && (
+                <OrganizationEditShortcut
+                  label="Edit organization name"
+                  onClick={() => editField('input:not([type="checkbox"])')}
+                />
+              )}
+            </h1>
             <p className="org-hero__subtitle">
               {company ? "Company profile" : "Student organization portfolio"}
             </p>
@@ -281,18 +338,50 @@ export function OrganizationPage({
             </Panel>
           )}
 
-          <Panel id="org-focus" title="Partnership focus" Icon={Target}>
+          <Panel
+            id="org-focus"
+            title={
+              <>
+                Partnership focus
+                {!editing && (
+                  <OrganizationEditShortcut
+                    label="Edit partnership focus"
+                    onClick={() => editField("textarea")}
+                  />
+                )}
+              </>
+            }
+            Icon={Target}
+          >
             <p className="org-prose">
               {profile.organizationBio?.trim() ||
                 "Add an overview so potential partners know who your organization serves."}
             </p>
             <dl className="org-focus">
-              <dt>Goals</dt>
+              <dt>
+                Goals
+                {!editing && (
+                  <OrganizationEditShortcut
+                    label="Edit partnership goals"
+                    onClick={() =>
+                      editField("label:has(textarea) + label textarea")
+                    }
+                  />
+                )}
+              </dt>
               <dd className="org-prose">
                 {profile.partnershipGoals?.trim() ||
                   "Add your goals to tell partners what you want to accomplish together."}
               </dd>
-              <dt>Formats</dt>
+              <dt>
+                Formats
+                {!editing && (
+                  <OrganizationEditShortcut
+                    label="Edit partnership formats"
+                    onClick={() => editField('fieldset input[type="checkbox"]')}
+                  />
+                )}
+              </dt>
               <dd>
                 {profile.partnershipFormats?.length ? (
                   <ul className="org-tags" role="list">
@@ -386,40 +475,49 @@ export function OrganizationPage({
 
         <div className="org-stack">
           <Panel id="org-contact" title="Partnership contact" Icon={UserRound}>
-            <ul className="org-contacts" role="list">
+            <ul className="profile-rows" role="list">
               {contacts.map((contact) => (
-                <li key={contact.key} className="org-contact">
-                  <span className="org-contact__avatar" aria-hidden="true">
-                    {initialsOf(contact.name)}
-                  </span>
-                  <div className="org-contact__info">
-                    <div className="org-contact__name">
-                      <h3>{contact.name}</h3>
-                      {contact.onOpenProfile && (
-                        <button
-                          type="button"
-                          className="org-text-link"
-                          aria-label={
-                            contact.isCurrentUser
-                              ? undefined
-                              : `View ${contact.name}’s profile`
-                          }
-                          onClick={contact.onOpenProfile}
-                        >
-                          {contact.isCurrentUser
-                            ? "My Profile"
-                            : "View Profile"}
-                          <ArrowUpRight size={14} aria-hidden />
-                        </button>
+                <li key={contact.key}>
+                  <button
+                    type="button"
+                    className="profile-row org-contact-card"
+                    onClick={contact.onOpenProfile}
+                    aria-label={`${contact.isCurrentUser ? "My Profile" : "View Profile"}: ${contact.name}`}
+                  >
+                    <i
+                      className="profile-row__leading org-contact-card__avatar"
+                      aria-hidden="true"
+                    >
+                      {initialsOf(contact.name)}
+                    </i>
+                    <strong className="profile-row__body org-contact-card__body">
+                      <strong className="org-contact__name profile-row__title">
+                        <strong>{contact.name}</strong>
+                        {contact.onOpenProfile && (
+                          <small className="org-text-link">
+                            {contact.isCurrentUser
+                              ? "My Profile"
+                              : "View Profile"}
+                          </small>
+                        )}
+                      </strong>
+                      {contact.role && (
+                        <small className="profile-row__detail org-contact-card__detail">
+                          {contact.role}
+                        </small>
                       )}
-                    </div>
-                    {contact.role && (
-                      <p className="org-contact__meta">{contact.role}</p>
-                    )}
-                    {contact.email && (
-                      <p className="org-contact__meta">{contact.email}</p>
-                    )}
-                  </div>
+                      {contact.email && (
+                        <small className="profile-row__detail org-contact-card__detail">
+                          {contact.email}
+                        </small>
+                      )}
+                    </strong>
+                    <ChevronRight
+                      className="profile-row__chevron"
+                      size={16}
+                      aria-hidden
+                    />
+                  </button>
                 </li>
               ))}
             </ul>
@@ -456,6 +554,6 @@ export function OrganizationPage({
           </Panel>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

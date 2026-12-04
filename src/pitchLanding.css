@@ -131,6 +131,69 @@
   text-wrap: balance;
 }
 
+/* Account actions share the existing brand, stage and photo rails. */
+.pitch-landing .pitch-account {
+  inline-size: min(100%, 21.25rem);
+  margin-block-start: var(--spacing-8);
+}
+
+.pitch-landing .pitch-account__button {
+  position: relative;
+  inline-size: 100%;
+  block-size: calc(var(--spacing-6) * 2 + var(--spacing-1));
+  min-block-size: calc(var(--spacing-6) * 2 + var(--spacing-1));
+  padding-inline: var(--spacing-10);
+  border-radius: calc(var(--radius-element) + var(--spacing-1) / 2);
+  /* Core's state selectors carry ID specificity; scope these overrides to
+     this action group so the public page and other buttons keep their theme. */
+  box-shadow: none !important;
+  border: 0.0625rem solid var(--discoverkeys-art-line);
+  border-width: 0.0625rem !important;
+  color: var(--pitch-account-ink, var(--color-text-accent)) !important;
+  background-color: var(--pitch-account-fill, var(--color-background-surface)) !important;
+  background-image: none !important;
+}
+
+.pitch-landing .pitch-account__button[data-variant="primary"] {
+  border-color: var(--color-accent);
+  --pitch-account-fill: var(--color-accent);
+  --pitch-account-ink: var(--color-on-accent);
+}
+
+/* Keep labels geometrically centered with a reserved trailing icon column. */
+.pitch-account__button > span:first-child > span:last-child {
+  position: absolute;
+  inset-inline-end: var(--spacing-4);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+
+.pitch-account__button svg {
+  inline-size: var(--spacing-5);
+  block-size: var(--spacing-5);
+}
+
+.pitch-landing .pitch-account__button:hover {
+  --pitch-account-fill: var(--discoverkeys-teal-wash);
+}
+
+.pitch-landing .pitch-account__button[data-variant="primary"]:hover {
+  --pitch-account-fill: color-mix(in srgb, var(--color-accent) 85%, var(--color-text-primary));
+}
+
+.pitch-landing .pitch-account__button:active {
+  --pitch-account-fill: color-mix(in srgb, var(--discoverkeys-teal-wash) 80%, var(--discoverkeys-art-line));
+}
+
+.pitch-landing .pitch-account__button[data-variant="primary"]:active {
+  --pitch-account-fill: color-mix(in srgb, var(--color-accent) 72%, var(--color-text-primary));
+}
+
+.pitch-landing .pitch-account__button:focus-visible {
+  outline: calc(var(--spacing-1) / 2) solid var(--color-text-accent) !important;
+  outline-offset: var(--spacing-1) !important;
+}
+
 /* ---------- Identity selector ---------- */
 
 .pitch-landing .pitch-identity {

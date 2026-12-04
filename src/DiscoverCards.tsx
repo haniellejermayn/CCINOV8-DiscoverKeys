@@ -50,7 +50,11 @@ export function SaveButton({
         onToggle();
       }}
     >
-      <Bookmark size={17} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
+      <Bookmark
+        size={17}
+        fill={saved ? "currentColor" : "none"}
+        aria-hidden="true"
+      />
       {!iconOnly && <span aria-hidden="true">{saved ? "Saved" : "Save"}</span>}
     </button>
   );
@@ -249,6 +253,7 @@ export function DiscoverFeedCard({
   media,
   mediaLabel,
   mediaFit,
+  fallbackMedia,
   details,
   actions,
 }: {
@@ -262,6 +267,8 @@ export function DiscoverFeedCard({
   media: readonly MediaItem[];
   mediaLabel: string;
   mediaFit?: string;
+  /** Optional generated cover; uploaded media always takes precedence. */
+  fallbackMedia?: ReactNode;
   details?: ReactNode;
   actions: ReactNode;
 }) {
@@ -280,12 +287,20 @@ export function DiscoverFeedCard({
         {aside}
       </header>
       <p className="pd-feedcard__desc">{lead}</p>
-      {media.length > 0 && (
+      {(media.length > 0 || fallbackMedia) && (
         <div
           className="pd-feedcard__media"
-          style={mediaFit ? ({ "--pd-media-fit": mediaFit } as CSSProperties) : undefined}
+          style={
+            mediaFit
+              ? ({ "--pd-media-fit": mediaFit } as CSSProperties)
+              : undefined
+          }
         >
-          <MediaCarousel label={mediaLabel} media={media} />
+          {media.length > 0 ? (
+            <MediaCarousel label={mediaLabel} media={media} />
+          ) : (
+            fallbackMedia
+          )}
         </div>
       )}
       <footer className="pd-feedcard__foot">
@@ -317,6 +332,7 @@ export function DiscoverCompactCard({
   name,
   sub,
   trailing,
+  coverKind,
 }: {
   /** Stable id for the fallback cover tone. */
   toneKey: string;
@@ -334,9 +350,12 @@ export function DiscoverCompactCard({
   name: ReactNode;
   sub: ReactNode;
   trailing?: ReactNode;
+  /** Industry palette hook for Partners rails only. */
+  coverKind?: string;
 }) {
   return (
     <article
+      data-cover-kind={coverKind}
       className={`pd-compact pd-compact--${variant}${sponsored ? " pd-compact--sponsored" : ""}`}
     >
       {thumbnail ? (
