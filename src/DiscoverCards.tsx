@@ -358,6 +358,7 @@ export function DiscoverCompactCard({
   sub,
   trailing,
   coverKind,
+  artwork,
 }: {
   /** Stable id for the fallback cover tone. */
   toneKey: string;
@@ -379,14 +380,25 @@ export function DiscoverCompactCard({
   trailing?: ReactNode;
   /** Industry palette hook for Partners rails only. */
   coverKind?: string;
+  /** The Feed cover's artwork (CoverArtwork), shown when there is no thumbnail. */
+  artwork?: ReactNode;
 }) {
+  const artCover = !thumbnail && artwork;
   return (
     <article
       data-cover-kind={coverKind}
-      className={`pd-compact pd-compact--${variant}${sponsored ? " pd-compact--sponsored" : ""}`}
+      className={`pd-compact pd-compact--${variant}${sponsored ? " pd-compact--sponsored" : ""}${artCover ? " pd-compact--art" : ""}`}
     >
       {thumbnail ? (
         <img className="pd-compact__cover" src={thumbnail} alt="" />
+      ) : artCover ? (
+        <span
+          className={`pd-compact__cover pd-compact__art${excerpt ? " pd-cover--excerpt" : ""}`}
+          aria-hidden="true"
+        >
+          {artwork}
+          {excerpt && <span className="pd-cover__excerpt">{excerpt}</span>}
+        </span>
       ) : (
         <span
           className={`pd-compact__cover pd-cover pd-cover--tone-${coverToneFor(toneKey)}${excerpt ? " pd-cover--excerpt" : ""}`}

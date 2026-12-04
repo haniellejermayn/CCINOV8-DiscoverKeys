@@ -303,6 +303,7 @@ export function UnifiedDiscovery({
           {...props}
           variant={variant}
           sponsored={sponsored}
+          withArtwork={view !== "feed"}
         />
       );
     }
@@ -339,6 +340,7 @@ export function UnifiedDiscovery({
         key={item.key}
         {...props}
         variant={variant}
+        withArtwork={view !== "feed"}
         onOpen={() => setDetailId(post.id)}
       />
     );

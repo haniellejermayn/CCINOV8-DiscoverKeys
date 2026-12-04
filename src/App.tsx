@@ -602,6 +602,18 @@ export default function App() {
             {...stylex.props(s.railLink, collapsed && compactRail.link)}
           />
           <RailLink
+            href="#Welcome"
+            label="Log out"
+            icon={<LogOut size={18} aria-hidden="true" />}
+            collapsed={collapsed}
+            onClick={(event) => {
+              event.preventDefault();
+              setMenu(false);
+              setLogoutOpen(true);
+            }}
+            {...stylex.props(s.railLink, collapsed && compactRail.link)}
+          />
+          <RailLink
             href="#Sign%20up"
             label="Sign up"
             icon={<Plus size={18} aria-hidden="true" />}
@@ -1048,6 +1060,38 @@ export default function App() {
                 : profile;
   const publicPage =
     page === "Welcome" || page === "Log in" || page === "Sign up";
+  // One logout confirmation, shared by the landing page and the workspace rail.
+  const logoutDialog = logoutOpen && (
+      <Dialog isOpen onOpenChange={setLogoutOpen} width="28rem">
+        <DialogHeader title="Log out?" onOpenChange={setLogoutOpen} />
+        <VStack className="workspace-dialog__body" gap={4}>
+          <Text>Are you sure you want to log out?</Text>
+          <HStack
+            className="workspace-dialog__actions"
+            justify="end"
+            gap={2}
+          >
+            <Button
+              label="Cancel"
+              variant="ghost"
+              onClick={() => setLogoutOpen(false)}
+            />
+            <Button
+              label="Log out"
+              variant="primary"
+              onClick={() => {
+                rememberDemoSession(false);
+                setSignedIn(false);
+                setLogoutOpen(false);
+                setSwitchProfileOpen(false);
+                setNotice("");
+                go("Welcome");
+              }}
+            />
+          </HStack>
+        </VStack>
+      </Dialog>
+  );
   const rolePicker = switchProfileOpen && (
     <Dialog isOpen onOpenChange={setSwitchProfileOpen} width="38rem">
       <DialogHeader
@@ -1097,37 +1141,7 @@ export default function App() {
           onSignup={() => go("Sign up")}
         />
         {rolePicker}
-        {logoutOpen && (
-          <Dialog isOpen onOpenChange={setLogoutOpen} width="28rem">
-            <DialogHeader title="Log out?" onOpenChange={setLogoutOpen} />
-            <VStack className="workspace-dialog__body" gap={4}>
-              <Text>Are you sure you want to log out?</Text>
-              <HStack
-                className="workspace-dialog__actions"
-                justify="end"
-                gap={2}
-              >
-                <Button
-                  label="Cancel"
-                  variant="ghost"
-                  onClick={() => setLogoutOpen(false)}
-                />
-                <Button
-                  label="Log out"
-                  variant="primary"
-                  onClick={() => {
-                    rememberDemoSession(false);
-                    setSignedIn(false);
-                    setLogoutOpen(false);
-                    setSwitchProfileOpen(false);
-                    setNotice("");
-                    go("Welcome");
-                  }}
-                />
-              </HStack>
-            </VStack>
-          </Dialog>
-        )}
+        {logoutDialog}
       </VStack>
     );
   }
@@ -1433,6 +1447,7 @@ export default function App() {
         />
       )}
       {rolePicker}
+      {logoutDialog}
       {resetOpen && (
         <Dialog isOpen purpose="form" onOpenChange={setResetOpen}>
           <DialogHeader

@@ -49,6 +49,58 @@ const opportunityArtwork: Record<
   event: CalendarDays,
 };
 
+/** The circle pattern behind every default cover. */
+function CoverPattern() {
+  return (
+  <svg
+    className="pd-partner-cover__pattern"
+    viewBox="0 0 500 281"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    {[40, 75, 110, 145, 180, 215].map((radius) => (
+      <circle
+        key={radius}
+        cx="480"
+        cy="132"
+        r={radius}
+        fill="none"
+        stroke="currentColor"
+      />
+    ))}
+  </svg>
+  );
+}
+
+/**
+ * The Feed cover's artwork alone (palette, pattern, illustration), for
+ * Compact cards. Colors come from `data-cover-kind` on an ancestor.
+ */
+export function CoverArtwork({ art: Illustration }: { art: LucideIcon }) {
+  return (
+    <>
+      <CoverPattern />
+      <Illustration
+        className="pd-partner-cover__art"
+        strokeWidth={1.25}
+        aria-hidden="true"
+      />
+    </>
+  );
+}
+
+/** Same palette and illustration as the partner's Feed cover. */
+export const partnerCoverArt = (partner: Partner) => {
+  const kind = partnerCoverKind(partner);
+  return { palette: kind, art: partnerArtwork[kind] };
+};
+
+/** Same palette and illustration as the opportunity's Feed cover. */
+export const opportunityCoverArt = (post: Opportunity) => {
+  const theme = opportunityCoverTheme(post);
+  return { palette: theme.palette, art: opportunityArtwork[theme.art] };
+};
+
 function FallbackCover({
   label,
   palette,
@@ -87,23 +139,7 @@ function FallbackCover({
       role="group"
       aria-label={`Default cover for ${label}`}
     >
-      <svg
-        className="pd-partner-cover__pattern"
-        viewBox="0 0 500 281"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        {[40, 75, 110, 145, 180, 215].map((radius) => (
-          <circle
-            key={radius}
-            cx="480"
-            cy="132"
-            r={radius}
-            fill="none"
-            stroke="currentColor"
-          />
-        ))}
-      </svg>
+      <CoverPattern />
       <Stack gap={2} className="pd-partner-cover__copy">
         {eyebrow ? (
           <Stack

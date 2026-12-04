@@ -15,7 +15,11 @@ import {
   SaveButton,
   type CompactVariant,
 } from "./DiscoverCards";
-import { OpportunityFallbackCover } from "./DiscoverFallbackCover";
+import {
+  CoverArtwork,
+  OpportunityFallbackCover,
+  opportunityCoverArt,
+} from "./DiscoverFallbackCover";
 import { mediaThumbnail } from "./discoverLogic";
 import { opportunityCoverTheme } from "./opportunityDiscoveryLogic";
 
@@ -139,6 +143,7 @@ export function OpportunityCompactCard({
   onOpen,
   showKind = false,
   variant = "grid",
+  withArtwork = true,
 }: {
   post: Opportunity;
   poster: Partner;
@@ -148,12 +153,19 @@ export function OpportunityCompactCard({
   onOpen: () => void;
   showKind?: boolean;
   variant?: CompactVariant;
+  /** Feed-cover artwork on photo-less cards (Compact view only). */
+  withArtwork?: boolean;
 }) {
   const media = post.media ?? [];
   return (
     <DiscoverCompactCard
       toneKey={poster.id}
       coverKind={opportunityCoverTheme(post).palette}
+      artwork={
+        withArtwork ? (
+          <CoverArtwork art={opportunityCoverArt(post).art} />
+        ) : undefined
+      }
       variant={variant}
       kindTag={
         showKind ? (

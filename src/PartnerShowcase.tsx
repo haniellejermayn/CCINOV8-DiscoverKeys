@@ -12,7 +12,11 @@ import {
 } from "./DiscoverCards";
 import { mediaThumbnail } from "./discoverLogic";
 import { mediaFor, partnerCoverKind } from "./partnerDiscoveryLogic";
-import { PartnerFallbackCover } from "./DiscoverFallbackCover";
+import {
+  CoverArtwork,
+  PartnerFallbackCover,
+  partnerCoverArt,
+} from "./DiscoverFallbackCover";
 
 const partnerNoun = ["partner", "partners"] as const;
 
@@ -124,6 +128,7 @@ export function CompactCard({
   sponsored = false,
   showKind = false,
   variant = "grid",
+  withArtwork = true,
 }: {
   partner: Partner;
   saved: boolean;
@@ -132,11 +137,18 @@ export function CompactCard({
   sponsored?: boolean;
   showKind?: boolean;
   variant?: CompactVariant;
+  /** Feed-cover artwork on photo-less cards (Compact view only). */
+  withArtwork?: boolean;
 }) {
   return (
     <DiscoverCompactCard
       toneKey={partner.id}
       coverKind={partnerCoverKind(partner)}
+      artwork={
+        withArtwork ? (
+          <CoverArtwork art={partnerCoverArt(partner).art} />
+        ) : undefined
+      }
       variant={variant}
       sponsored={sponsored}
       kindTag={

@@ -2387,3 +2387,47 @@
     transform: translateY(6px);
   }
 }
+
+/* Compact grid cards without a photo show the Feed cover artwork as-is:
+   same gradient, pattern and illustration (opacities from .pd-partner-cover),
+   no overlay. Text follows the light rail cards: black titles, neutral meta. */
+.pd-compact--art {
+  background: var(--partner-cover-fill);
+}
+.pd-compact--art::after {
+  display: none;
+}
+.pd-compact__art {
+  background: linear-gradient(
+    115deg,
+    var(--partner-cover-fill),
+    color-mix(in srgb, var(--partner-cover-edge) 45%, var(--partner-cover-fill))
+  );
+  color: var(--partner-cover-ink);
+}
+.pd-compact__art .pd-partner-cover__art {
+  inset-block-start: 40%;
+  inline-size: 30%;
+  max-block-size: 50%;
+}
+/* Descriptions stay in the left column, clear of the illustration. */
+.pd-compact--grid .pd-compact__art.pd-cover--excerpt .pd-cover__excerpt {
+  right: 38%;
+  color: var(--pd-ink);
+}
+.pd-compact--art .pd-compact__info,
+.pd-compact--art .pd-compact__trail .pd-rating strong,
+.pd-compact--art .pd-compact__trail .pd-when strong {
+  color: var(--pd-ink);
+}
+.pd-compact--art .pd-compact__industry,
+.pd-compact--art .pd-compact__trail .pd-rating,
+.pd-compact--art .pd-compact__trail .pd-rating small,
+.pd-compact--art .pd-compact__trail .pd-rating--none,
+.pd-compact--art .pd-compact__trail .pd-when,
+.pd-compact--art .pd-compact__trail .pd-when small {
+  color: var(--pd-muted);
+}
+.pd-compact--art .pd-compact__name .pd-verified {
+  color: var(--pd-teal-ink);
+}
