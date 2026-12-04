@@ -16,7 +16,7 @@ import {
   CheckCircle2,
   FolderKanban,
   Info,
-  ShieldCheck,
+  BadgeCheck,
   Target,
   Users,
   X,
@@ -37,6 +37,8 @@ import {
   type ProfileVisit,
 } from "./profilePopupLogic";
 // Portfolio cards reuse the Organization page's status card treatment.
+import { PartnerAvatar } from "./PartnerAvatar";
+import { SwitchTabs } from "./SwitchTabs";
 import "./organizationPage.css";
 import "./profilePopup.css";
 
@@ -51,13 +53,13 @@ const statusUI: Record<
     label: "Completed partnership",
     tab: "Completed",
     Icon: CheckCircle2,
-    tone: "green",
+    tone: "done",
   },
   upcoming: {
     label: "Upcoming initiative",
     tab: "Upcoming",
     Icon: CalendarDays,
-    tone: "blue",
+    tone: "active",
   },
 };
 
@@ -191,9 +193,13 @@ function PortfolioCard({
         className="org-card org-card--project"
         style={toneStyle(status.tone)}
       >
-        <span className="org-card__leading" aria-hidden="true">
-          <FolderKanban size={19} />
-        </span>
+        {collaborator ? (
+          <PartnerAvatar partner={collaborator} />
+        ) : (
+          <span className="org-card__leading" aria-hidden="true">
+            <FolderKanban size={19} />
+          </span>
+        )}
         <span className="org-card__body">
           <span className="org-card__title">{entry.title}</span>
           <span className="org-card__meta">
@@ -353,7 +359,7 @@ export function PartnerProfilePopup({
       badge={
         partner.verified && (
           <span className="profile-popup__verified">
-            <ShieldCheck size={14} aria-hidden="true" /> Verification listed
+            <BadgeCheck size={14} aria-hidden="true" /> Verified partner
           </span>
         )
       }
@@ -464,33 +470,29 @@ export function PartnerProfilePopup({
               Partnership portfolio
             </SectionHeading>
             {entries.length > 0 && (
-              <div
+              <SwitchTabs
                 className="profile-popup__tabs"
-                role="tablist"
-                aria-label="Filter partnership portfolio"
-              >
-                {tabs.map((item, index) => (
-                  <button
-                    key={item.tab}
-                    ref={(node) => {
-                      if (node) tabRefs.current[item.tab] = node;
-                    }}
-                    type="button"
-                    role="tab"
-                    id={tabId(item.tab)}
-                    aria-selected={item.tab === activeTab}
-                    aria-controls={panelId}
-                    tabIndex={item.tab === activeTab ? 0 : -1}
-                    onClick={() => selectTab(item.tab)}
-                    onKeyDown={(event) => moveTab(event, index)}
-                  >
-                    {tabLabel(item.tab)}
-                    <sup aria-label={`${item.count} entries`}>
+                label="Filter partnership portfolio"
+                value={activeTab}
+                onSelect={selectTab}
+                buttonRef={(key, node) => {
+                  if (node) tabRefs.current[key] = node;
+                }}
+                onKeyDown={(event, index) => moveTab(event, index)}
+                items={tabs.map((item) => ({
+                  key: item.tab,
+                  label: tabLabel(item.tab),
+                  ariaLabel: `${tabLabel(item.tab)}, ${item.count} entries`,
+                  children: tabLabel(item.tab),
+                  id: tabId(item.tab),
+                  controls: panelId,
+                  end: (
+                    <span className="dk-plain-count" aria-hidden="true">
                       {item.count}
-                    </sup>
-                  </button>
-                ))}
-              </div>
+                    </span>
+                  ),
+                }))}
+              />
             )}
           </div>
           <div

@@ -22,10 +22,19 @@
 .messages-page :where(ul, ol) {
   list-style: none;
 }
+/* Same page-title style as the other workspace pages (TYP-01). */
 .messages-page h1 {
-  font-size: clamp(1.5rem, 2.35vw, 2.125rem);
-  font-weight: 700;
-  letter-spacing: -0.028em;
+  font-size: clamp(1.8rem, 2.7vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.messages-heading {
+  display: grid;
+  gap: var(--spacing-1);
+}
+.messages-description {
+  color: var(--color-text-secondary);
 }
 .messages-page h2 {
   font-size: 1.0625rem;
@@ -101,20 +110,21 @@
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
+/* Shared 40px search field look (INP-02); blue focus keeps the Messages identity. */
 .messages-search {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 2.375rem;
-  padding: 0 0.625rem;
-  border: 1px solid var(--inbox-edge);
+  gap: 0.5625rem;
+  min-height: 2.5rem;
+  padding: 0 0.625rem 0 0.75rem;
+  border: 1px solid var(--color-border-emphasized);
   border-radius: var(--radius-element);
-  background: var(--inbox-wash);
+  background: var(--color-background-surface);
   color: var(--inbox-muted);
 }
 .messages-search:focus-within {
-  outline: 2px solid var(--focus-outline-color);
-  outline-offset: 2px;
+  border-color: var(--inbox-blue);
+  box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--inbox-blue) 14%, transparent);
 }
 .messages-search input {
   flex: 1;
@@ -124,7 +134,7 @@
   background: transparent;
   color: var(--inbox-ink);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   outline: 0;
 }
 .messages-search input:focus-visible {
@@ -316,7 +326,8 @@
   flex: none;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 50%;
+  /* Organizations use rounded squares; people use circles (PRF-02). */
+  border-radius: var(--radius-element);
   background: var(--discoverkeys-header-wash);
   color: var(--inbox-blue);
   font-size: 0.6875rem;
@@ -428,8 +439,8 @@
   height: 1.25rem;
   padding: 0 0.3rem;
   border-radius: 999px;
-  background: var(--color-background-muted);
-  color: var(--inbox-muted);
+  background: var(--dk-count-fill);
+  color: var(--dk-count-ink);
   font-size: 0.6875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -711,9 +722,12 @@
 .messages-send:hover:not(:disabled) {
   background: color-mix(in srgb, var(--inbox-blue) 86%, #000);
 }
+/* Disabled: neutral fill, readable icon, no fading (STA-02). */
 .messages-send:disabled {
-  cursor: default;
-  opacity: 0.45;
+  cursor: not-allowed;
+  background: var(--color-background-muted);
+  color: var(--color-text-secondary);
+  box-shadow: inset 0 0 0 0.0625rem var(--color-border);
 }
 /* Starts where the text inside the input starts. */
 .messages-composer__hint {

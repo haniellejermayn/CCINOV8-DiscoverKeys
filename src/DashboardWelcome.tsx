@@ -27,7 +27,7 @@ export function DashboardWelcome({
           className="dk-welcome__avatar"
           name={data.profile.name}
           size="lg"
-          shape="rounded"
+          shape="circle"
         />
         <VStack className="dk-welcome__words" gap={1}>
           <Heading

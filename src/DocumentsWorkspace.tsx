@@ -32,6 +32,9 @@ import {
 import { byId, type DemoState, type Doc } from "./data";
 import { cs } from "./collaborationStyles";
 import { toneStyle } from "./CollaborationsWorkspace";
+import { fitTabs } from "./tabFit";
+import { PartnerAvatar } from "./PartnerAvatar";
+import { SwitchTabs } from "./SwitchTabs";
 import { ds } from "./documentStyles";
 import {
   documentSorts,
@@ -43,9 +46,9 @@ import {
 
 /** Document statuses mapped onto the Collaborations status palette. */
 export const documentStatusUI = {
-  "In review": { label: "In review", Icon: Clock3, tone: "amber" },
+  "In review": { label: "In review", Icon: Clock3, tone: "pending" },
   Draft: { label: "Draft", Icon: FilePen, tone: "neutral" },
-  Signed: { label: "Signed", Icon: CheckCircle2, tone: "green" },
+  Signed: { label: "Signed", Icon: CheckCircle2, tone: "done" },
 } as const;
 const statuses = Object.keys(documentStatusUI) as Doc["status"][];
 const detailTabs = ["Overview", "Activity", "Versions"] as const;
@@ -66,44 +69,13 @@ const partnerName = (doc: Doc) =>
 const collabTitle = (program: string) =>
   program.split("·")[0].trim() || "Untitled collaboration";
 
-/** Same fitting rule as the Collaborations tabs: inactive labels collapse from the end, then scroll. */
+/** Same progressive collapse as the Collaborations tabs (see tabFit.ts). */
 function useFitTabs(ref: RefObject<HTMLElement | null>, key: string) {
   useLayoutEffect(() => {
     const container = ref.current;
     if (!container) return;
     function fit() {
-      if (!container) return;
-      const buttons = Array.from(
-        container.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-      );
-      const label = (b: HTMLElement) =>
-        b.querySelector<HTMLElement>("[data-tab-label]")!;
-      const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
-      const width = () =>
-        buttons.reduce((t, b) => t + b.getBoundingClientRect().width, 0) +
-        gap * (buttons.length - 1);
-      buttons.forEach((b) => (label(b).style.display = ""));
-      for (const b of [...buttons].reverse()) {
-        if (width() <= container.clientWidth) break;
-        if (b.getAttribute("aria-selected") !== "true")
-          label(b).style.display = "none";
-      }
-      const active = buttons.find(
-        (b) => b.getAttribute("aria-selected") === "true",
-      );
-      if (active) {
-        const start =
-          active.getBoundingClientRect().left -
-          container.getBoundingClientRect().left +
-          container.scrollLeft;
-        if (start < container.scrollLeft) container.scrollLeft = start;
-        else if (
-          start + active.offsetWidth >
-          container.scrollLeft + container.clientWidth
-        )
-          container.scrollLeft =
-            start + active.offsetWidth - container.clientWidth;
-      }
+      if (container) fitTabs(container);
     }
     fit();
     const observer = new ResizeObserver(fit);
@@ -162,7 +134,7 @@ function StatusTabs({
       {views.map((key, index) => {
         const ui =
           key === "All"
-            ? { label: "All documents", Icon: LayoutGrid, tone: "all" }
+            ? { label: "All documents", short: "All", Icon: LayoutGrid, tone: "all" }
             : documentStatusUI[key];
         return (
           <button
@@ -188,6 +160,11 @@ function StatusTabs({
             <Text data-tab-label xstyle={cs.tabLabel}>
               {ui.label}
             </Text>
+            {"short" in ui && (
+              <Text data-tab-short xstyle={cs.tabLabel} style={{ display: "none" }}>
+                {ui.short}
+              </Text>
+            )}
             <Text xstyle={cs.count}>{counts[key]}</Text>
           </button>
         );
@@ -254,7 +231,6 @@ export function DocumentsWorkspace({
   // Narrow screens show the list or one document; a requested document opens directly.
   const [showDetail, setShowDetail] = useState(() => !!wantedId);
   const detail = useRef<HTMLElement>(null);
-  const tabsRef = useRef<HTMLElement>(null);
 
   const searched = filterDocuments(data.docs, {
     query,
@@ -363,16 +339,17 @@ export function DocumentsWorkspace({
                           });
                       }}
                     >
-                      <HStack xstyle={cs.statusIcon}>
-                        <state.Icon size={21} aria-hidden="true" />
-                      </HStack>
+                      <PartnerAvatar partner={byId(d.partnerId)} />
                       <VStack xstyle={cs.rowBody}>
                         <Text xstyle={cs.rowTitle}>
                           {d.name || "Untitled document"}
                         </Text>
                         <Text xstyle={cs.partner}>{partnerName(d)}</Text>
                       </VStack>
-                      <Text xstyle={cs.tag}>{state.label}</Text>
+                      <Text xstyle={cs.tag}>
+                        <state.Icon size={13} aria-hidden="true" />
+                        {state.label}
+                      </Text>
                       <ChevronRight
                         {...stylex.props(cs.chevron)}
                         size={16}
@@ -471,37 +448,26 @@ export function DocumentsWorkspace({
             </HStack>
           </HStack>
           <HStack xstyle={ds.tabbar}>
-            <HStack
-              ref={tabsRef}
-              xstyle={ds.tabs}
-              role="tablist"
-              aria-label="Document information"
-            >
-              {detailTabs.map((key, index) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  id={`document-detail-tab-${key}`}
-                  aria-selected={tab === key}
-                  aria-controls="document-detail-panel"
-                  tabIndex={tab === key ? 0 : -1}
-                  {...stylex.props(ds.tab, tab === key && ds.tabSelected)}
-                  onClick={() => setTab(key)}
-                  onKeyDown={(e) =>
-                    arrowKeys(
-                      e,
-                      index,
-                      detailTabs.length,
-                      tabsRef.current,
-                      (i) => setTab(detailTabs[i]),
-                    )
-                  }
-                >
-                  {key}
-                </button>
-              ))}
-            </HStack>
+            <SwitchTabs
+              label="Document information"
+              value={tab}
+              onSelect={setTab}
+              onKeyDown={(event, index) =>
+                arrowKeys(
+                  event,
+                  index,
+                  detailTabs.length,
+                  event.currentTarget.parentElement,
+                  (i) => setTab(detailTabs[i]),
+                )
+              }
+              items={detailTabs.map((key) => ({
+                key,
+                label: key,
+                id: `document-detail-tab-${key}`,
+                controls: "document-detail-panel",
+              }))}
+            />
             <HStack xstyle={ds.actions}>
               <Button
                 label="Open document"

@@ -83,6 +83,7 @@ import {
   type ReviewRecord,
   type ReviewTab,
 } from "./reviewLogic";
+import { SwitchTabs } from "./SwitchTabs";
 import "./partnersDiscovery.css";
 import "./organizationPage.css";
 import "./reviewsPage.css";
@@ -811,9 +812,9 @@ function ReviewsFilterPanel({
 // ---------------------------------------------------------------- the page
 
 const tabIcons: Record<ReviewTab, ReactNode> = {
-  Received: <Inbox size={16} aria-hidden="true" />,
-  Written: <SquarePen size={16} aria-hidden="true" />,
-  "To review": <Clock3 size={16} aria-hidden="true" />,
+  Received: <Inbox size={15} aria-hidden="true" />,
+  Written: <SquarePen size={15} aria-hidden="true" />,
+  "To review": <Clock3 size={15} aria-hidden="true" />,
 };
 
 export function ReviewsPage({
@@ -1082,40 +1083,38 @@ export function ReviewsPage({
             <MessageSquareText size={21} aria-hidden="true" />
             Partnership feedback
           </h2>
-          <HStack
-            wrap="wrap"
+          <SwitchTabs
             className="rv-tabs"
-            role="tablist"
-            aria-label="Review lists"
-          >
-            {reviewTabs.map((item) => (
-              <button
-                key={item}
-                ref={(node) => {
-                  tabRefs.current[item] = node;
-                }}
-                type="button"
-                role="tab"
-                id={`${baseId}-tab-${item}`}
-                className="rv-tab"
-                data-tone={item === "To review" ? "amber" : undefined}
-                aria-selected={tab === item}
-                aria-controls={panelId}
-                tabIndex={tab === item ? 0 : -1}
-                onClick={() => selectTab(item)}
-                onKeyDown={onTabKey}
-              >
-                {tabIcons[item]}
-                <span>{item}</span>
+            label="Review lists"
+            value={tab}
+            onSelect={selectTab}
+            buttonRef={(key, node) => {
+              tabRefs.current[key] = node;
+            }}
+            onKeyDown={(event) => onTabKey(event)}
+            items={reviewTabs.map((item) => ({
+              key: item,
+              label: item,
+              ariaLabel: `${item}, ${records[item].length} items`,
+              children: item,
+              id: `${baseId}-tab-${item}`,
+              controls: panelId,
+              icon: tabIcons[item],
+              end: (
                 <span
                   className="rv-tab__count"
-                  aria-label={`${records[item].length} items`}
+                  data-attention={
+                    item === "To review" && records[item].length > 0
+                      ? "true"
+                      : undefined
+                  }
+                  aria-hidden="true"
                 >
                   {records[item].length}
                 </span>
-              </button>
-            ))}
-          </HStack>
+              ),
+            }))}
+          />
         </header>
 
         <div
@@ -1149,32 +1148,31 @@ export function ReviewsPage({
             )}
           </label>
           <div className="rv-controls">
-            <div
+            <SwitchTabs
+              kind="toggle"
               className="pd-viewtoggle"
-              role="group"
-              aria-label="Display mode"
-            >
-              <button
-                type="button"
-                aria-pressed={view === "full"}
-                className={view === "full" ? "is-active" : ""}
-                onClick={() => changeView("full")}
-                title="Full view"
-              >
-                <Rows2 size={17} aria-hidden="true" />
-                <span className="pd-viewlabel">Full</span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={view === "compact"}
-                className={view === "compact" ? "is-active" : ""}
-                onClick={() => changeView("compact")}
-                title="Compact view"
-              >
-                <LayoutGrid size={17} aria-hidden="true" />
-                <span className="pd-viewlabel">Compact</span>
-              </button>
-            </div>
+              label="Display mode"
+              value={view}
+              onSelect={(next) => changeView(next)}
+              items={[
+                {
+                  key: "full",
+                  label: "Full",
+                  ariaLabel: "Full",
+                  title: "Full view",
+                  icon: <Rows2 size={15} aria-hidden="true" />,
+                  children: <span className="pd-viewlabel">Full</span>,
+                },
+                {
+                  key: "compact",
+                  label: "Compact",
+                  ariaLabel: "Compact",
+                  title: "Compact view",
+                  icon: <LayoutGrid size={15} aria-hidden="true" />,
+                  children: <span className="pd-viewlabel">Compact</span>,
+                },
+              ]}
+            />
             <span className="rv-anchor">
               <button
                 ref={sortButton}

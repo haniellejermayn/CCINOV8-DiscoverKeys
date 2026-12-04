@@ -304,36 +304,10 @@
   background: var(--pd-teal-strong);
 }
 
+/* Feed / Compact uses the shared Membership switch (SwitchTabs, .dk-switch). */
 .pd-viewtoggle {
-  display: flex;
-  align-items: stretch;
-  gap: 2px;
   height: 40px;
-  padding: 3px;
-  border: 1px solid var(--pd-control);
-  border-radius: 9px;
-  background: var(--pd-surface);
-}
-.pd-viewtoggle button {
-  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 9px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: #60757b;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.pd-viewtoggle button:hover:not(.is-active) {
-  background: #f1f7f7;
-  color: var(--pd-teal-ink);
-}
-.pd-viewtoggle button.is-active {
-  background: var(--pd-wash);
-  color: var(--pd-teal-ink);
 }
 
 .pd-saved-btn {
@@ -699,7 +673,8 @@
   margin: 15px 0 12px;
 }
 .pd-resultsbar h2 {
-  font-size: 18px;
+  font-size: 1.125rem;
+  font-weight: 700;
   letter-spacing: -0.35px;
   line-height: 1.3;
 }
@@ -963,27 +938,38 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 7px;
+  gap: var(--spacing-2);
   margin-left: auto;
 }
+/* Save matches the 40px / 16px Contact and Collaborate… buttons (BTN-01). */
 .pd-feedcard__actions .pd-btn {
-  min-height: 43px;
+  min-height: 2.5rem;
+  padding: 0 var(--spacing-4);
+  border-radius: var(--radius-element);
+  font-size: 1rem;
+  font-weight: 500;
 }
 .pd-collab {
   padding: 10px 16px;
 }
+/* Save is a neutral bookmark toggle, distinct from Contact (teal outline)
+   and Collaborate… (solid teal). */
 .pd-save {
-  color: var(--pd-teal-ink);
-  border-color: #abcbd0;
+  color: var(--color-text-primary);
+  border-color: var(--color-border-emphasized);
+}
+.pd-save:hover:not(:disabled) {
+  background: var(--color-background-muted);
+  border-color: var(--color-border-emphasized);
 }
 .pd-save.is-saved {
-  background: var(--pd-teal);
-  border-color: var(--pd-teal);
-  color: var(--color-on-accent, #fff);
+  background: var(--dk-selected-fill);
+  border-color: var(--dk-selected-edge);
+  color: var(--color-text-accent);
 }
 .pd-save.is-saved:hover {
-  background: var(--pd-teal-strong);
-  border-color: var(--pd-teal-strong);
+  background: color-mix(in srgb, var(--dk-selected-fill) 80%, var(--dk-selected-edge));
+  border-color: var(--dk-selected-edge);
 }
 
 /* ------------------------------------------------------------ media carousel */

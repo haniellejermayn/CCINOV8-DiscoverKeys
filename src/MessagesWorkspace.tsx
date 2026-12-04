@@ -14,7 +14,7 @@ import {
   Handshake,
   Mail,
   MailOpen,
-  MessageSquare,
+  MessageCircle,
   MoreHorizontal,
   Search,
   SendHorizontal,
@@ -226,7 +226,12 @@ export function MessagesWorkspace({
 
   return (
     <div className="messages-page">
-      <h1>Messages</h1>
+      <div className="messages-heading">
+        <h1>Messages</h1>
+        <p className="messages-description">
+          Connect and communicate with potential and existing partners.
+        </p>
+      </div>
       <div className="messages-inbox" data-thread-open={threadOpen}>
         <section className="messages-list" aria-labelledby="inbox-heading">
           <div className="messages-list__toolbar">
@@ -465,7 +470,7 @@ export function MessagesWorkspace({
               </ol>
             ) : (
               <div className="messages-empty messages-empty--thread">
-                <MessageSquare size={22} aria-hidden="true" />
+                <MessageCircle size={22} aria-hidden="true" />
                 <h3>Start the conversation</h3>
                 <p>Introduce your organization to {partner.name}.</p>
               </div>

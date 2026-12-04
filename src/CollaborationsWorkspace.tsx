@@ -37,30 +37,67 @@ import {
   type CollaborationView,
 } from "./collaborationLogic";
 import { cs } from "./collaborationStyles";
+import { fitTabs } from "./tabFit";
+import { PartnerAvatar } from "./PartnerAvatar";
 
 const statusUI = {
   "Pending Review": {
     label: "Pending review",
+    short: "Pending",
     Icon: Clock3,
-    tone: "amber",
+    tone: "pending",
     stage: 1,
   },
   "Under Partner Review": {
     label: "Awaiting partner",
+    short: "Awaiting",
     Icon: Hourglass,
-    tone: "blue",
+    tone: "awaiting",
     stage: 1,
   },
-  Accepted: { label: "Accepted", Icon: Handshake, tone: "teal", stage: 2 },
+  Accepted: {
+    label: "Accepted",
+    short: "Accepted",
+    Icon: Handshake,
+    tone: "active",
+    stage: 2,
+  },
   Completed: {
     label: "Completed",
+    short: "Done",
     Icon: CheckCircle2,
-    tone: "green",
+    tone: "done",
     stage: 3,
   },
 } as const;
 
+/** Shared status display (label, icon, tone) for every collaboration surface. */
+export const collaborationStatusUI = statusUI;
+
+const semanticTones = ["pending", "awaiting", "active", "done"];
+
 export function toneStyle(tone: string): CSSProperties {
+  if (semanticTones.includes(tone)) {
+    const p = `--dk-${tone}`;
+    return {
+      "--collab-ink": `var(${p}-ink)`,
+      "--collab-edge": `var(${p}-edge)`,
+      "--collab-pill": `var(${p}-fill)`,
+      "--collab-wash": `var(${p}-card)`,
+      // Hover: a subtle step up; selected: the stronger contextual fill.
+      "--collab-selected": `color-mix(in srgb, var(${p}-fill) 60%, var(${p}-card))`,
+      "--collab-strong": `var(${p}-hover)`,
+      "--collab-strong-edge": `color-mix(in srgb, var(${p}-ink) 35%, var(${p}-edge))`,
+    } as CSSProperties;
+  }
+  if (tone === "all")
+    return {
+      "--collab-ink": "var(--color-accent)",
+      "--collab-edge": "color-mix(in srgb, var(--color-accent) 28%, var(--color-background-surface))",
+      "--collab-pill": "var(--discoverkeys-teal-wash)",
+      "--collab-wash": "var(--color-background-surface)",
+      "--collab-selected": "var(--discoverkeys-teal-wash)",
+    } as CSSProperties;
   const prefix = `--discoverkeys-status-${tone === "teal" ? "green" : tone}`;
   const values =
     tone === "amber" || tone === "blue"
@@ -123,43 +160,7 @@ function StatusTabs({
     const container = ref.current;
     if (!container) return;
     function fit() {
-      if (!container) return;
-      const buttons = Array.from(
-        container.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-      );
-      const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
-      const width = () =>
-        buttons.reduce(
-          (total, b) => total + b.getBoundingClientRect().width,
-          0,
-        ) +
-        gap * (buttons.length - 1);
-      buttons.forEach((button) => {
-        button.querySelector<HTMLElement>("[data-tab-label]")!.style.display =
-          "";
-      });
-      for (const button of [...buttons].reverse()) {
-        if (width() <= container.clientWidth) break;
-        if (button.getAttribute("aria-selected") !== "true")
-          button.querySelector<HTMLElement>("[data-tab-label]")!.style.display =
-            "none";
-      }
-      const active = buttons.find(
-        (b) => b.getAttribute("aria-selected") === "true",
-      );
-      if (active) {
-        const start =
-          active.getBoundingClientRect().left -
-          container.getBoundingClientRect().left +
-          container.scrollLeft;
-        if (start < container.scrollLeft) container.scrollLeft = start;
-        else if (
-          start + active.offsetWidth >
-          container.scrollLeft + container.clientWidth
-        )
-          container.scrollLeft =
-            start + active.offsetWidth - container.clientWidth;
-      }
+      if (container) fitTabs(container);
     }
     fit();
     const observer = new ResizeObserver(fit);
@@ -202,7 +203,8 @@ function StatusTabs({
             : {
                 label: key,
                 Icon: LayoutGrid,
-                tone: key === "Needs my review" ? "amber" : "all",
+                short: key,
+                tone: key === "Needs my review" ? "pending" : "all",
               };
         return (
           <button
@@ -224,6 +226,11 @@ function StatusTabs({
             <Text data-tab-label xstyle={cs.tabLabel}>
               {ui.label}
             </Text>
+            {ui.short !== ui.label && (
+              <Text data-tab-short xstyle={cs.tabLabel} style={{ display: "none" }}>
+                {ui.short}
+              </Text>
+            )}
             <Text xstyle={cs.count}>{counts[index]}</Text>
           </button>
         );
@@ -368,9 +375,7 @@ export function CollaborationsWorkspace({
                           requestAnimationFrame(() => detail.current?.focus());
                       }}
                     >
-                      <HStack xstyle={cs.statusIcon}>
-                        <state.Icon size={21} aria-hidden="true" />
-                      </HStack>
+                      <PartnerAvatar partner={byId(c.partnerId)} />
                       <VStack xstyle={cs.rowBody}>
                         <Text xstyle={cs.rowTitle}>
                           {c.program || "Untitled collaboration"}
@@ -379,7 +384,10 @@ export function CollaborationsWorkspace({
                           {byId(c.partnerId)?.name ?? "Unknown partner"}
                         </Text>
                       </VStack>
-                      <Text xstyle={cs.tag}>{state.label}</Text>
+                      <Text xstyle={cs.tag}>
+                        <state.Icon size={13} aria-hidden="true" />
+                        {state.label}
+                      </Text>
                       <ChevronRight
                         {...stylex.props(cs.chevron)}
                         size={16}
@@ -550,13 +558,13 @@ export function CollaborationsWorkspace({
               {reviews.length > 0 ? (
                 <Button
                   label="Review documents"
-                  size="sm"
+                  size="lg"
                   onClick={() => onDocuments(reviews[0].id)}
                 />
               ) : selected.status === "Accepted" ? (
                 <Button
                   label="Open agreements"
-                  size="sm"
+                  size="lg"
                   onClick={() => onDocuments(linkedDocs[0]?.id ?? null)}
                 />
               ) : selected.status === "Completed" ? (
@@ -566,14 +574,14 @@ export function CollaborationsWorkspace({
                       ? "See written reviews"
                       : "Write a review"
                   }
-                  size="sm"
+                  size="lg"
                   onClick={() => onReview(selected)}
                 />
               ) : null}
               <Button
                 label="Message partner"
                 variant="primary"
-                size="sm"
+                size="lg"
                 icon={<MessageCircle size={17} aria-hidden="true" />}
                 onClick={() => onMessage(selected.partnerId)}
               />

@@ -7,9 +7,14 @@ import {
   ChevronRight,
   Clock3,
   FileText,
+  Inbox,
   Mail,
   MessageCircle,
 } from "lucide-react";
+import {
+  collaborationStatusUI,
+  toneStyle,
+} from "./CollaborationsWorkspace";
 import {
   byId,
   type Collab,
@@ -18,6 +23,8 @@ import {
   type Message,
 } from "./data";
 import { s } from "./styles";
+import { PartnerAvatar } from "./PartnerAvatar";
+import { SwitchTabs } from "./SwitchTabs";
 import "./dashboard.css";
 import {
   needsMyReview,
@@ -96,35 +103,9 @@ function StageIcon({ tone }: { tone: string }) {
   );
 }
 
-function CardIcon({ kind }: { kind: CardKind }) {
-  if (kind === "waiting") return <Clock3 size={24} aria-hidden="true" />;
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      {kind === "action" ? (
-        <>
-          <circle cx="12" cy="12" r="9" strokeDasharray="3 2.5" />
-          <path d="M12 7.5v5m0 3.5h.01" strokeWidth="2" />
-        </>
-      ) : (
-        <>
-          <circle
-            cx="12"
-            cy="12"
-            r="9"
-            fill={kind === "completed" ? "currentColor" : "none"}
-          />
-          <path
-            d="m8 12 3 3 5-6"
-            className={kind === "completed" ? "dk-stage__tick" : undefined}
-          />
-        </>
-      )}
-    </svg>
-  );
-}
-
 function CollabCard({ c, onOpen }: { c: Collab; onOpen: () => void }) {
   const kind = cardKind(c);
+  const status = collaborationStatusUI[c.status];
   const tags = c.scope
     .split("·")
     .map((tag) => tag.trim())
@@ -137,15 +118,14 @@ function CollabCard({ c, onOpen }: { c: Collab; onOpen: () => void }) {
       onClick={onOpen}
     >
       <span className="dk-collab__top">
-        <span className="dk-collab__icon">
-          <CardIcon kind={kind} />
-        </span>
+        <PartnerAvatar partner={byId(c.partnerId)} />
         <span className="dk-collab__name">
           <strong>{byId(c.partnerId).name}</strong>
           <span>{c.program}</span>
         </span>
-        <span className="dk-collab__status">
-          {c.status}
+        <span className="dk-collab__status" style={toneStyle(status.tone)}>
+          <status.Icon size={13} aria-hidden="true" />
+          {status.label}
           {kind === "action" && (
             <span className="dk-visually-hidden">, needs your review</span>
           )}
@@ -273,9 +253,9 @@ export function Dashboard({
   const unread = conversations.reduce((n, c) => n + c.count, 0);
 
   const tabs: { key: TaskTab; Icon: typeof Mail; count: number }[] = [
-    { key: "Inquiries", Icon: MessageCircle, count: inquiries.length },
+    { key: "Inquiries", Icon: Inbox, count: inquiries.length },
     { key: "Documents", Icon: FileText, count: docs.length },
-    { key: "Messages", Icon: Mail, count: unread },
+    { key: "Messages", Icon: MessageCircle, count: unread },
   ];
   // Open on the first tab with outstanding items. Chosen once per visit, so a
   // manual selection is never overridden while the Dashboard stays open.
@@ -403,46 +383,39 @@ export function Dashboard({
             <TextLink label={linkLabel} href={linkHref} onClick={linkAction} />
           }
         >
-          <HStack
+          <SwitchTabs
             className="dk-tabs"
             xstyle={s.dashboardThirds}
-            role="tablist"
-            aria-label="To-do items"
-          >
-            {tabs.map(({ key, Icon, count }) => (
-              <button
-                key={key}
-                ref={(node) => {
-                  tabRefs.current[key] = node;
-                }}
-                type="button"
-                role="tab"
-                id={`dash-tab-${key}`}
-                className="dk-tab"
-                aria-selected={tab === key}
-                aria-controls="dash-task-panel"
-                tabIndex={tab === key ? 0 : -1}
-                onClick={() => setTab(key)}
-                onKeyDown={moveTab}
-              >
-                <Icon size={17} aria-hidden="true" />
-                <span className="dk-tab__label">{key}</span>
-                {/* A zero count keeps its slot (hidden) so labels stay aligned. */}
+            label="To-do items"
+            value={tab}
+            onSelect={setTab}
+            buttonRef={(key, node) => {
+              tabRefs.current[key] = node;
+            }}
+            onKeyDown={(event) => moveTab(event)}
+            items={tabs.map(({ key, Icon, count }) => ({
+              key,
+              label: key,
+              ariaLabel:
+                count > 0
+                  ? `${key}, ${count} ${count === 1 ? "item" : "items"} to do`
+                  : key,
+              children: key,
+              id: `dash-tab-${key}`,
+              controls: "dash-task-panel",
+              icon: <Icon size={15} aria-hidden="true" />,
+              // A zero count keeps its slot (hidden) so labels stay aligned.
+              end: (
                 <span
                   className="dk-count"
                   data-pending={count > 0 ? "true" : undefined}
-                  aria-hidden={count === 0 ? "true" : undefined}
-                  aria-label={
-                    count > 0
-                      ? `${count} ${count === 1 ? "item" : "items"} to do`
-                      : undefined
-                  }
+                  aria-hidden="true"
                 >
                   {count}
                 </span>
-              </button>
-            ))}
-          </HStack>
+              ),
+            }))}
+          />
           <VStack
             className="dk-scroll"
             id="dash-task-panel"

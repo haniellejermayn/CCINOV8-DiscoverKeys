@@ -21,6 +21,9 @@ export const cs = stylex.create({
     backgroundColor: "var(--color-background-surface)",
   },
   list: { padding: "var(--spacing-3)" },
+  // Status filters share the Membership switch recipe (see interactions.css):
+  // pale-teal tray, transparent items, solid fill when selected. The fill is
+  // the status ink, so semantic colors survive.
   tabs: {
     gap: "var(--spacing-1)",
     minWidth: 0,
@@ -28,11 +31,11 @@ export const cs = stylex.create({
     overflowX: "auto",
     overflowY: "hidden",
     flexWrap: "nowrap",
-    padding: "var(--spacing-1) 0 var(--spacing-3)",
+    padding: "var(--spacing-1)",
     marginBottom: "var(--spacing-3)",
-    borderBottomWidth: "0.0625rem",
-    borderBottomStyle: "solid",
-    borderBottomColor: "var(--color-border)",
+    borderRadius: "var(--radius-element)",
+    backgroundColor:
+      "color-mix(in srgb, var(--color-accent) 6%, var(--color-background-surface))",
     scrollbarWidth: "thin",
     overscrollBehaviorInline: "contain",
   },
@@ -42,33 +45,62 @@ export const cs = stylex.create({
     alignItems: "center",
     justifyContent: "center",
     gap: "var(--spacing-1)",
-    padding: "var(--spacing-2)",
-    borderWidth: "0.0625rem",
-    borderStyle: "solid",
-    borderColor: "var(--collab-edge)",
+    minHeight: "2.25rem",
+    paddingBlock: 0,
+    paddingInline: "var(--spacing-2)",
+    borderWidth: 0,
     borderRadius: "var(--radius-element)",
-    backgroundColor: { default: "transparent", ":hover": "var(--collab-pill)" },
+    backgroundColor: "transparent",
+    backgroundImage: {
+      default: "none",
+      ":hover":
+        "linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover))",
+      ":active":
+        "linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed))",
+    },
     color: "var(--collab-ink)",
     fontFamily: "inherit",
-    fontSize: "0.75rem",
+    fontSize: "0.8125rem",
+    fontWeight: 500,
     lineHeight: 1.5,
     whiteSpace: "nowrap",
     cursor: "pointer",
+    transform: {
+      default: "none",
+      ":active": "scale(0.98)",
+      "@media (prefers-reduced-motion: reduce)": "none",
+    },
+    transitionProperty: "background-image, background-color, color, box-shadow, transform",
+    transitionDuration: {
+      default: "125ms",
+      "@media (prefers-reduced-motion: reduce)": "0s",
+    },
+    transitionTimingFunction: "cubic-bezier(0.24, 1, 0.4, 1)",
     outlineWidth: "0.125rem",
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineColor: "var(--color-accent)",
-    outlineOffset: "-0.125rem",
+    outlineOffset: "0.125rem",
   },
   tabSelected: {
-    backgroundColor: "var(--collab-pill)",
-    boxShadow: "inset 0 -0.125rem 0 var(--collab-ink)",
+    backgroundColor: "var(--collab-ink)",
+    color: "var(--color-on-accent)",
+    boxShadow:
+      "0 var(--spacing-1) var(--spacing-2) color-mix(in srgb, var(--collab-ink) 15%, transparent)",
   },
-  tabLabel: { fontWeight: 650, fontSize: "inherit", lineHeight: "inherit" },
+  tabLabel: {
+    fontWeight: 500,
+    fontSize: "inherit",
+    lineHeight: "inherit",
+    color: "inherit",
+  },
+  // Ordinary total (BDG-01): a plain, muted number beside the label.
   count: {
     fontWeight: 400,
-    fontSize: "0.6875rem",
-    fontVariantNumeric: "tabular-nums",
+    fontSize: "inherit",
     lineHeight: "inherit",
+    color: "inherit",
+    opacity: 0.75,
+    fontVariantNumeric: "tabular-nums",
   },
   records: {
     gap: "var(--spacing-2)",
@@ -106,10 +138,13 @@ export const cs = stylex.create({
     transitionProperty: "background-color, border-color",
     transitionDuration: "140ms",
   },
+  // Selected = a stronger version of the row's own status color (CRD-01).
   rowSelected: {
-    backgroundColor: "var(--collab-selected)",
-    borderColor: "var(--collab-ink)",
-    boxShadow: "inset 0.1875rem 0 0 var(--collab-ink)",
+    backgroundColor: {
+      default: "var(--collab-strong, var(--collab-selected))",
+      ":hover": "var(--collab-strong, var(--collab-selected))",
+    },
+    borderColor: "var(--collab-strong-edge, var(--collab-ink))",
   },
   statusIcon: {
     display: "flex",

@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { VStack } from "@astryxdesign/core/Layout";
-import { Bookmark, ChevronRight, ShieldCheck, Star } from "lucide-react";
+import { BadgeCheck, Bookmark, ChevronRight, Star } from "lucide-react";
 import type { Partner } from "./data";
 import "./partnerCard.css";
 
@@ -30,10 +30,10 @@ export function PartnerCard({
           <h2 id={titleId}>{partner.name}</h2>
           <p className="partner-card__industry">
             {partner.verified && (
-              <ShieldCheck
+              <BadgeCheck
                 size={15}
                 role="img"
-                aria-label="Verification listed"
+                aria-label="Verified partner"
               />
             )}
             {partner.industry}

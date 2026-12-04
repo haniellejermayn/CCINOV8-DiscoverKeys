@@ -180,24 +180,31 @@ export const s = stylex.create({
     minHeight: "3.25rem",
     paddingInline: "var(--spacing-3)",
     borderRadius: "var(--radius-element)",
-    color: "inherit",
+    // Readable inactive links: secondary ink at full opacity (STA-02).
+    color: {
+      default: "var(--color-text-secondary)",
+      ":hover": "var(--color-text-primary)",
+    },
     textDecoration: "none",
     fontSize: "1rem",
-    opacity: 0.78,
     backgroundColor: {
       default: "transparent",
       ":hover": "color-mix(in srgb, var(--color-accent) 10%, transparent)",
     },
+    transitionProperty: "background-color, color",
+    transitionDuration: "160ms",
     outlineOffset: "var(--spacing-1)",
     outlineColor: "var(--color-text-accent)",
   },
   selected: {
-    opacity: 1,
     backgroundColor: {
       default: "var(--discoverkeys-teal-wash)",
       ":hover": "var(--discoverkeys-teal-wash)",
     },
-    color: "var(--color-text-accent)",
+    color: {
+      default: "var(--color-text-accent)",
+      ":hover": "var(--color-text-accent)",
+    },
     fontWeight: 600,
   },
   railMuted: {

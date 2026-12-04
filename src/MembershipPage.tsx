@@ -43,6 +43,7 @@ import teamArt from "./membership-art/team.svg";
 import campaignsArt from "./membership-art/campaigns.svg";
 import promotionsArt from "./membership-art/promotions.svg";
 import { membershipStyles as m } from "./membershipStyles";
+import { SwitchTabs } from "./SwitchTabs";
 import "./membership.css";
 
 const illustrations = [freeArt, proArt, teamArt];
@@ -84,18 +85,38 @@ function PreferenceButton({
   selected,
   name,
   onClick,
+  companyOnly = false,
 }: {
   selected: boolean;
   name: string;
   onClick: () => void;
+  /** Shown to student organizations: a label instead of an action (PRO-02). */
+  companyOnly?: boolean;
 }) {
+  if (companyOnly)
+    return (
+      <HStack
+        className="membership-company-only"
+        gap={1}
+        vAlign="center"
+        justify="center"
+        aria-label={`${name} is for company accounts`}
+      >
+        <Building2 size={14} aria-hidden="true" />
+        <Text color="inherit" size="xsm" weight="semibold">
+          For companies
+        </Text>
+      </HStack>
+    );
   return (
     <Button
       className="membership-save"
       xstyle={selected ? m.activeButton : m.saveButton}
-      label={selected ? "Preferred" : "Save preference"}
+      label={selected ? "Interest registered" : "Register interest"}
       aria-label={
-        selected ? `Remove ${name} preference` : `Save ${name} preference`
+        selected
+          ? `Withdraw interest in ${name}`
+          : `Register interest in ${name}`
       }
       aria-pressed={selected}
       icon={selected ? <Check size={15} aria-hidden="true" /> : undefined}
@@ -114,8 +135,11 @@ export function MembershipPage({
   preferredOfferings: savedOfferings,
   onPreferenceChange,
   onReset,
+  isStudent = false,
 }: Preferences & {
   heading: ReactNode;
+  /** Student organizations see company-only offerings labelled, not offered. */
+  isStudent?: boolean;
   onPreferenceChange: (preferences: Preferences, message: string) => void;
   onReset: () => void;
 }) {
@@ -235,8 +259,8 @@ export function MembershipPage({
     onPreferenceChange(
       { preferredTier: next },
       next
-        ? `${next} saved as your preferred plan on this device.`
-        : "Membership preference cleared.",
+        ? `Interest in ${next} registered on this device. No subscription or payment is started.`
+        : "Plan interest withdrawn.",
     );
   }
 
@@ -249,8 +273,8 @@ export function MembershipPage({
     onPreferenceChange(
       { preferredOfferings: next },
       selected
-        ? `${title} preference cleared.`
-        : `${title} saved as a preference on this device.`,
+        ? `Interest in ${title} withdrawn.`
+        : `Interest in ${title} registered on this device. No payment is taken.`,
     );
   }
 
@@ -303,36 +327,28 @@ export function MembershipPage({
               gap={3}
               vAlign="center"
             >
-              <HStack
+              <SwitchTabs
+                kind="toggle"
                 className="membership-view-switch"
-                role="group"
-                aria-label="Membership view"
-                padding={1}
-                gap={1}
-              >
-                <Button
-                  label="Overview"
-                  xstyle={view === "overview" ? m.activeButton : m.button}
-                  icon={<Columns3 size={15} aria-hidden="true" />}
-                  aria-pressed={view === "overview"}
-                  onClick={() => {
-                    setView("overview");
-                    setHovered(-1);
-                  }}
-                  size="sm"
-                />
-                <Button
-                  label="Compare plans"
-                  xstyle={view === "compare" ? m.activeButton : m.button}
-                  icon={<Table2 size={15} aria-hidden="true" />}
-                  aria-pressed={view === "compare"}
-                  onClick={() => {
-                    setView("compare");
-                    setHovered(-1);
-                  }}
-                  size="sm"
-                />
-              </HStack>
+                label="Membership view"
+                value={view}
+                onSelect={(next) => {
+                  setView(next);
+                  setHovered(-1);
+                }}
+                items={[
+                  {
+                    key: "overview",
+                    label: "Overview",
+                    icon: <Columns3 size={15} aria-hidden="true" />,
+                  },
+                  {
+                    key: "compare",
+                    label: "Compare plans",
+                    icon: <Table2 size={15} aria-hidden="true" />,
+                  },
+                ]}
+              />
               <Button
                 className="membership-details-toggle"
                 xstyle={m.button}
@@ -413,6 +429,7 @@ export function MembershipPage({
                     {offering.description}
                   </Text>
                   <PreferenceButton
+                    companyOnly={isStudent}
                     selected={preferredOfferings.includes(offering.id)}
                     name={offering.title}
                     onClick={() => chooseOffering(offering.id)}
@@ -476,7 +493,7 @@ export function MembershipPage({
                         >
                           <Check size={13} aria-hidden="true" />
                           <Text color="inherit" size="xsm" weight="semibold">
-                            Preferred
+                            Interested
                           </Text>
                         </HStack>
                       )}
@@ -574,6 +591,7 @@ export function MembershipPage({
                       </VStack>
                       <VStack className="membership-plan-footer" gap={0}>
                         <PreferenceButton
+                          companyOnly={isStudent && tier !== "Free"}
                           selected={selected}
                           name={tier}
                           onClick={() => chooseTier(tier)}
@@ -625,6 +643,7 @@ export function MembershipPage({
                             </Text>
                           </VStack>
                           <PreferenceButton
+                            companyOnly={isStudent && tier !== "Free"}
                             selected={preferredTier === tier}
                             name={tier}
                             onClick={() => chooseTier(tier)}

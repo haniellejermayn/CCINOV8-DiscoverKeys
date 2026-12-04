@@ -31,6 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { cardsThatFit, type DiscoverView } from "./discoverLogic";
+import { SwitchTabs } from "./SwitchTabs";
 import "./partnersDiscovery.css";
 
 type Popover = "filter" | "sort" | "type" | null;
@@ -737,34 +738,31 @@ export function DiscoverLayout({
               </label>
             </div>
             <div className="pd-controls">
-              <div
+              <SwitchTabs
+                kind="toggle"
                 className="pd-viewtoggle"
-                role="group"
-                aria-label="Display mode"
-              >
-                <button
-                  type="button"
-                  aria-pressed={view === "feed"}
-                  className={view === "feed" ? "is-active" : ""}
-                  onClick={() => mode.changeView("feed")}
-                  title="Feed view"
-                  aria-label="Feed"
-                >
-                  <Rows2 size={17} aria-hidden="true" />
-                  <span className="pd-viewlabel">Feed</span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={view === "compact"}
-                  className={view === "compact" ? "is-active" : ""}
-                  onClick={() => mode.changeView("compact")}
-                  title="Compact view"
-                  aria-label="Compact"
-                >
-                  <LayoutGrid size={17} aria-hidden="true" />
-                  <span className="pd-viewlabel">Compact</span>
-                </button>
-              </div>
+                label="Display mode"
+                value={view}
+                onSelect={(next) => mode.changeView(next)}
+                items={[
+                  {
+                    key: "feed",
+                    label: "Feed",
+                    ariaLabel: "Feed",
+                    title: "Feed view",
+                    icon: <Rows2 size={15} aria-hidden="true" />,
+                    children: <span className="pd-viewlabel">Feed</span>,
+                  },
+                  {
+                    key: "compact",
+                    label: "Compact",
+                    ariaLabel: "Compact",
+                    title: "Compact view",
+                    icon: <LayoutGrid size={15} aria-hidden="true" />,
+                    children: <span className="pd-viewlabel">Compact</span>,
+                  },
+                ]}
+              />
               <button
                 ref={sortButton}
                 type="button"

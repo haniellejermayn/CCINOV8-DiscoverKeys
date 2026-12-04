@@ -27,31 +27,32 @@ import { byId, type Collab, type DemoState, type Doc } from "./data";
 import { toneStyle } from "./CollaborationsWorkspace";
 import { documentStatusUI } from "./DocumentsWorkspace";
 import { portfolioFor } from "./PortfolioEvidence";
+import { PartnerAvatar, partnerNamed } from "./PartnerAvatar";
 import "./organizationPage.css";
 
 type Profile = DemoState["profile"];
 type IconType = ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
 type Status = { label: string; Icon: IconType; tone: string };
 
-/** Same icons and tones as the Collaborations page; labels keep the stored status. */
+/** Same icons, tones and display labels as the Collaborations page. */
 const collabStatus: Record<Collab["status"], Status> = {
-  "Pending Review": { label: "Pending Review", Icon: Clock3, tone: "amber" },
+  "Pending Review": { label: "Pending review", Icon: Clock3, tone: "pending" },
   "Under Partner Review": {
-    label: "Under Partner Review",
+    label: "Awaiting partner",
     Icon: Hourglass,
-    tone: "blue",
+    tone: "awaiting",
   },
-  Accepted: { label: "Accepted", Icon: Handshake, tone: "teal" },
-  Completed: { label: "Completed", Icon: CheckCircle2, tone: "green" },
+  Accepted: { label: "Accepted", Icon: Handshake, tone: "active" },
+  Completed: { label: "Completed", Icon: CheckCircle2, tone: "done" },
 };
 
 const portfolioStatus = {
   completed: {
     label: "Completed partnership",
     Icon: CheckCircle2,
-    tone: "green",
+    tone: "done",
   },
-  upcoming: { label: "Upcoming initiative", Icon: CalendarDays, tone: "blue" },
+  upcoming: { label: "Upcoming initiative", Icon: CalendarDays, tone: "active" },
 } satisfies Record<string, Status>;
 
 function Panel({
@@ -412,7 +413,13 @@ export function OrganizationPage({
                     <OrgListCard
                       key={key}
                       variant="project"
-                      leading={<FolderKanban size={19} />}
+                      leading={
+                        partnerNamed(context) ? (
+                          <PartnerAvatar partner={partnerNamed(context)} />
+                        ) : (
+                          <FolderKanban size={19} />
+                        )
+                      }
                       title={title}
                       meta={context}
                       description={description}

@@ -313,47 +313,7 @@
   padding-block-end: var(--spacing-3);
 }
 
-.profile-popup__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-5);
-}
-
-.profile-popup__tabs button {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 0.125rem;
-  margin-block-end: -1px;
-  padding: var(--spacing-1) 0 var(--spacing-2);
-  border: 0;
-  border-block-end: 2px solid transparent;
-  background: none;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.4;
-  transition:
-    color 0.14s,
-    border-color 0.14s;
-}
-
-.profile-popup__tabs button:hover {
-  color: var(--color-text-primary);
-}
-
-.profile-popup__tabs button[aria-selected="true"] {
-  border-block-end-color: var(--color-text-accent);
-  color: var(--color-text-accent);
-  font-weight: 650;
-}
-
-.profile-popup__tabs sup {
-  font-size: 0.6875rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
+/* Portfolio tabs use the shared Membership switch (SwitchTabs, .dk-switch). */
 
 .profile-popup__list {
   container-type: inline-size;

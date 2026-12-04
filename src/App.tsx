@@ -77,6 +77,7 @@ import { s } from "./styles";
 import "./workspaceLayout.css";
 import "./popupMotion.css";
 import "./workspacePopup.css";
+import "./interactions.css";
 import { MessagesWorkspace } from "./MessagesWorkspace";
 import {
   DiscoveryFilters,
@@ -652,7 +653,8 @@ export default function App() {
         label="Discover partners"
         variant="primary"
         isIconOnly={mobile}
-        icon={mobile ? <ArrowRight size={17} aria-hidden="true" /> : undefined}
+        size={mobile ? undefined : "lg"}
+        icon={mobile ? <Search size={17} aria-hidden="true" /> : undefined}
         endContent={
           mobile ? undefined : <ArrowRight size={17} aria-hidden="true" />
         }
@@ -716,7 +718,7 @@ export default function App() {
       <LayoutContent padding={0} label="Discover">
         <VStack gap={4} xstyle={s.workspace}>
           <HStack vAlign="center" gap={3} className="dk-discover-title">
-            <Heading level={1} className={stylex.props(s.pageName).className}>
+            <Heading level={1} className={stylex.props(s.title).className}>
               Discover
             </Heading>
             {/* One of the three Create post entry points; Discover watches
@@ -725,6 +727,7 @@ export default function App() {
               <Button
                 label="Create post"
                 variant="primary"
+                size="lg"
                 icon={<Plus size={18} aria-hidden="true" />}
                 onClick={openCreatePost}
               />
@@ -808,6 +811,7 @@ export default function App() {
           <Button
             label="Find a partner"
             variant="primary"
+            size="lg"
             icon={<Plus size={18} />}
             onClick={() => openDiscover("Partners")}
           />
@@ -933,6 +937,7 @@ export default function App() {
           <Button
             label="Add document"
             variant="primary"
+            size="lg"
             icon={<Plus size={18} />}
             onClick={() => setDocForm(true)}
           />
@@ -986,6 +991,7 @@ export default function App() {
           />
         }
         key={persona}
+        isStudent={persona === "student"}
         preferredTier={data.preferredTier}
         preferredOfferings={data.preferredOfferings}
         onPreferenceChange={(preferences, message) =>
@@ -1585,7 +1591,7 @@ function RequestForm({
           justify="end"
         >
           <Button label="Cancel" variant="ghost" onClick={onClose} />
-          <Button label="Save request" variant="primary" type="submit" />
+          <Button label="Submit request" variant="primary" type="submit" />
         </HStack>
       </VStack>
     </Dialog>

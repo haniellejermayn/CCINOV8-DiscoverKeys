@@ -3,7 +3,7 @@ import { useId } from "react";
 import {
   CalendarDays,
   Handshake,
-  PencilLine,
+  Pencil,
   UsersRound,
 } from "lucide-react";
 import type { Opportunity, Partner } from "./data";
@@ -105,7 +105,7 @@ export function OpportunityFeedCard({
       actions={
         own ? (
           <button type="button" className="pd-btn pd-btn--primary" onClick={onEdit}>
-            <PencilLine size={17} aria-hidden="true" />
+            <Pencil size={17} aria-hidden="true" />
             Edit post
           </button>
         ) : (

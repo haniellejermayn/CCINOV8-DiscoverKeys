@@ -16,6 +16,7 @@ export function DiscoveryActions({
     <HStack className="discovery-actions" gap={2} wrap="wrap" justify="end">
       <Button
         label="Contact"
+        size="lg"
         aria-label={`Contact ${recipient}`}
         variant="secondary"
         style={{
@@ -32,6 +33,7 @@ export function DiscoveryActions({
       />
       <Button
         label="Collaborate…"
+        size="lg"
         aria-label={`Collaborate with ${recipient}…`}
         variant="primary"
         icon={<Handshake size={17} aria-hidden="true" />}

@@ -136,37 +136,64 @@ export const ds = stylex.create({
     borderBottomStyle: "solid",
     borderBottomColor: "var(--color-border)",
   },
-  tabs: { gap: "0.125rem", alignItems: "center", minWidth: 0 },
+  // View tabs copy the Membership switch (TAB-01; see interactions.css).
+  tabs: {
+    gap: "var(--spacing-1)",
+    alignItems: "center",
+    minWidth: 0,
+    padding: "var(--spacing-1)",
+    borderRadius: "var(--radius-element)",
+    backgroundColor:
+      "color-mix(in srgb, var(--color-accent) 6%, var(--color-background-surface))",
+    overflowX: "auto",
+  },
   tab: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "var(--spacing-2)",
     minHeight: "2.25rem",
     padding: {
-      default: "var(--spacing-2) var(--spacing-3)",
-      [tight]: "var(--spacing-2)",
+      default: "0 var(--spacing-3)",
+      [tight]: "0 var(--spacing-2)",
     },
     borderWidth: 0,
     borderRadius: "var(--radius-element)",
-    backgroundColor: {
-      default: "transparent",
-      ":hover": "var(--color-background-body)",
+    backgroundColor: "transparent",
+    backgroundImage: {
+      default: "none",
+      ":hover":
+        "linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover))",
+      ":active":
+        "linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed))",
     },
-    color: "var(--color-text-secondary)",
+    color: "var(--color-text-accent)",
     fontFamily: "inherit",
-    fontSize: "0.8125rem",
-    fontWeight: 650,
-    lineHeight: 1.3,
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    lineHeight: 1.5,
     cursor: "pointer",
     whiteSpace: "nowrap",
+    transform: {
+      default: "none",
+      ":active": "scale(0.98)",
+      "@media (prefers-reduced-motion: reduce)": "none",
+    },
+    transitionProperty: "background-image, background-color, color, box-shadow, transform",
+    transitionDuration: {
+      default: "125ms",
+      "@media (prefers-reduced-motion: reduce)": "0s",
+    },
+    transitionTimingFunction: "cubic-bezier(0.24, 1, 0.4, 1)",
     outlineWidth: "0.125rem",
     outlineStyle: { default: "none", ":focus-visible": "solid" },
     outlineColor: "var(--color-accent)",
-    outlineOffset: "-0.125rem",
+    outlineOffset: "0.125rem",
   },
   tabSelected: {
-    backgroundColor: {
-      default: "var(--discoverkeys-teal-wash)",
-      ":hover": "var(--discoverkeys-teal-wash)",
-    },
-    color: "var(--color-text-accent)",
+    backgroundColor: "var(--color-accent)",
+    boxShadow:
+      "0 var(--spacing-1) var(--spacing-2) color-mix(in srgb, var(--color-accent) 15%, transparent)",
+    color: "var(--color-on-accent)",
   },
   actions: {
     marginInlineStart: "auto",
