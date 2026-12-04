@@ -12,7 +12,6 @@ import {
 } from "react";
 import {
   Briefcase,
-  Handshake,
   Layers,
   Megaphone,
   Sparkles,
@@ -53,6 +52,7 @@ import {
   sponsoredPlacements,
 } from "./partnerDiscoveryLogic";
 import { CompactCard, FeedCard } from "./PartnerShowcase";
+import { DiscoveryActions } from "./DiscoveryActions";
 import {
   allSortOptions,
   applicableFilterCount,
@@ -121,6 +121,7 @@ export function UnifiedDiscovery({
   onContact,
   onEditPost,
   onRequestCollaboration,
+  onCreatePost,
 }: {
   kind: DiscoveryKind;
   onKindChange: (kind: DiscoveryKind) => void;
@@ -144,6 +145,8 @@ export function UnifiedDiscovery({
   onContact: (target: ContactTarget) => void;
   onEditPost: (post: Opportunity) => void;
   onRequestCollaboration: (post: Opportunity) => void;
+  /** Opens the existing post dialog; omit when the user can't post. */
+  onCreatePost?: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<DiscoveryFilters>(
@@ -324,6 +327,8 @@ export function UnifiedDiscovery({
           close?.();
           contact(item);
         }}
+        onCollaborate={() => setDetailId(post.id)}
+        isDetail={Boolean(close)}
         onEdit={() => {
           close?.();
           onEditPost(post);
@@ -419,6 +424,7 @@ export function UnifiedDiscovery({
         },
       }}
       hasFeedMedia={items.length > 0}
+      createPost={onCreatePost}
       savedRail={{
         title: "Saved",
         cards: savedItems.map((item) => card(item, "rail")),
@@ -440,6 +446,11 @@ export function UnifiedDiscovery({
       {detailPost && (
         <DetailDialog
           onClose={() => setDetailId(null)}
+          recipient={`${partnerOf(detailPost.partnerId)!.name} about ${detailPost.title}`}
+          contact={() => {
+            setDetailId(null);
+            contact(toPostItem(detailPost));
+          }}
           request={
             detailPost.partnerId === ownId
               ? undefined
@@ -460,10 +471,14 @@ export function UnifiedDiscovery({
 
 function DetailDialog({
   onClose,
+  recipient,
+  contact,
   request,
   children,
 }: {
   onClose: () => void;
+  recipient: string;
+  contact: () => void;
   /** Opens the separate, formal collaboration request for this post. */
   request?: () => void;
   children: ReactNode;
@@ -513,13 +528,13 @@ function DetailDialog({
       </header>
       {children}
       {request && (
-        <p className="pd-dialog__foot">
-          Ready to plan it formally?
-          <button type="button" className="pd-btn" onClick={request}>
-            <Handshake size={16} aria-hidden="true" />
-            Request collaboration
-          </button>
-        </p>
+        <footer className="pd-dialog__foot">
+          <DiscoveryActions
+            recipient={recipient}
+            onContact={contact}
+            onCollaborate={request}
+          />
+        </footer>
       )}
     </dialog>
   );

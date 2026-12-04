@@ -16,13 +16,13 @@ import {
   CheckCircle2,
   FolderKanban,
   Info,
-  MessageCircle,
   ShieldCheck,
   Target,
   Users,
   X,
 } from "lucide-react";
 import { requestPartners, type Partner } from "./data";
+import { DiscoveryActions } from "./DiscoveryActions";
 import { toneStyle } from "./CollaborationsWorkspace";
 import { portfolioFor } from "./PortfolioEvidence";
 import {
@@ -235,6 +235,7 @@ export function PartnerProfilePopup({
   onClose,
   onSave,
   onCollaborate,
+  onContact,
 }: {
   partner: Partner;
   savedIds: readonly string[];
@@ -243,6 +244,7 @@ export function PartnerProfilePopup({
   onClose: () => void;
   onSave: (partnerId: string) => void;
   onCollaborate: (partner: Partner) => void;
+  onContact: (partner: Partner) => void;
 }) {
   const [partner, setPartner] = useState(initialPartner);
   const [tab, setTab] = useState<PortfolioTab>("all");
@@ -264,7 +266,6 @@ export function PartnerProfilePopup({
   const audience = portfolioFor(partner.id)?.audience;
   const own = byIdOrUndefined(ownPartnerId);
   const isOwn = own?.id === partner.id;
-  const canRequest = !isOwn && (!own || own.type !== partner.type);
   const saved = savedIds.includes(partner.id);
   const previous = history.length
     ? byIdOrUndefined(history.at(-1)!.partnerId)
@@ -387,15 +388,12 @@ export function PartnerProfilePopup({
         )
       }
       footer={
-        canRequest && (
-          <button
-            type="button"
-            className="org-button org-button--primary profile-popup__primary"
-            onClick={() => onCollaborate(partner)}
-          >
-            <MessageCircle size={17} aria-hidden="true" /> Request
-            collaboration
-          </button>
+        !isOwn && (
+          <DiscoveryActions
+            recipient={partner.name}
+            onContact={() => onContact(partner)}
+            onCollaborate={() => onCollaborate(partner)}
+          />
         )
       }
     >

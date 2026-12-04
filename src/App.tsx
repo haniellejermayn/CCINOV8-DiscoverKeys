@@ -696,6 +696,8 @@ export default function App() {
     total: filtered.length,
   };
   const ownPartner = byId(personas[persona].partnerId);
+  // Every Discover "Create post" button opens the one existing post dialog.
+  const openCreatePost = () => setPostOpen(true);
   const partnerOptions = requestPartners
     .filter((partner) => partner.id !== ownPartner.id)
     .map((partner) => ({ value: partner.id, label: partner.name }));
@@ -717,13 +719,16 @@ export default function App() {
             <Heading level={1} className={stylex.props(s.pageName).className}>
               Discover
             </Heading>
-            <Button
-              label="Post opportunity"
-              variant="primary"
-              icon={<Plus size={18} aria-hidden="true" />}
-              style={{ marginInlineStart: "auto", flexShrink: 0 }}
-              onClick={() => setPostOpen(true)}
-            />
+            {/* One of the three Create post entry points; Discover watches
+                [data-create-post] to decide when to float its own button. */}
+            <span data-create-post="" style={{ display: "inline-flex", flexShrink: 0 }}>
+              <Button
+                label="Create post"
+                variant="primary"
+                icon={<Plus size={18} aria-hidden="true" />}
+                onClick={openCreatePost}
+              />
+            </span>
           </HStack>
           <UnifiedDiscovery
             // A profile switch starts discovery fresh for that profile.
@@ -752,6 +757,7 @@ export default function App() {
             }
             onContact={contactFromDiscover}
             onEditPost={setEditingPost}
+            onCreatePost={openCreatePost}
             onRequestCollaboration={(opportunity) =>
               setRequest({
                 partner: byId(opportunity.partnerId),
@@ -1209,6 +1215,7 @@ export default function App() {
           ownPartnerId={ownPartner.id}
           onClose={() => setDetail(null)}
           onSave={toggleSave}
+          onContact={(partner) => contactFromDiscover({ partnerId: partner.id })}
           onCollaborate={(partner) => {
             setRequest({ partner });
             setDetail(null);

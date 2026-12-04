@@ -11,6 +11,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import { Text } from "@astryxdesign/core/Text";
@@ -23,6 +24,7 @@ import {
   ChevronRight,
   LayoutGrid,
   Megaphone,
+  Plus,
   Rows2,
   Search,
   SlidersHorizontal,
@@ -33,6 +35,12 @@ import "./partnersDiscovery.css";
 
 type Popover = "filter" | "sort" | "type" | null;
 type RailMode = "wide" | "medium" | "none";
+/**
+ * Where the toolbar lives: in the page; inside the app header once the page
+ * row scrolls away; or, when the header is too narrow (high zoom, small
+ * screens), docked in a compact row attached directly beneath the header.
+ */
+type Placement = "page" | "header" | "dock";
 
 const RAIL_WIDE = 1000;
 const RAIL_MEDIUM = 760;
@@ -55,12 +63,15 @@ const POPOVER_WIDTH: Record<Exclude<Popover, null>, number> = {
 /** A stable portal target keeps the controls (including open filter pages)
  * mounted while their DOM moves between the page and the header. */
 function ToolbarPlacement({
-  integrated,
+  placement,
+  dock,
   children,
 }: {
-  integrated: boolean;
+  placement: Placement;
+  dock: RefObject<HTMLDivElement | null>;
   children: ReactNode;
 }) {
+  const integrated = placement === "header";
   const anchor = useRef<HTMLElement>(null);
   const [host] = useState(() => {
     const element = document.createElement("section");
@@ -69,16 +80,21 @@ function ToolbarPlacement({
   });
   useLayoutEffect(() => {
     const slot = document.getElementById("partners-header-controls");
-    const destination = integrated ? slot : anchor.current;
+    const destination = integrated
+      ? slot
+      : placement === "dock"
+        ? dock.current
+        : anchor.current;
     if (!destination) return;
     const focused = host.contains(document.activeElement)
       ? (document.activeElement as HTMLElement)
       : null;
     if (host.parentElement !== destination) destination.appendChild(host);
     host.dataset.integrated = String(integrated);
+    host.dataset.placement = placement;
     if (slot) slot.dataset.integrated = String(integrated);
     focused?.focus({ preventScroll: true });
-  }, [host, integrated, anchor]);
+  }, [host, integrated, placement, dock, anchor]);
   useLayoutEffect(
     () => () => {
       host.remove();
@@ -247,6 +263,7 @@ export function DiscoverLayout({
   hasFeedMedia,
   savedRail,
   moreRail,
+  createPost,
   children,
 }: {
   /** Accessible name of the whole section. */
@@ -301,13 +318,22 @@ export function DiscoverLayout({
     /** Wide cards for the strip above Compact results. */
     wideCards: ReactNode[];
   };
+  /**
+   * Opens the existing post dialog. Omitted when the user can't post, which
+   * hides every Create post entry point.
+   */
+  createPost?: () => void;
   /** Overlays that need the Discover styles, e.g. a details dialog. */
   children?: ReactNode;
 }) {
   const { view, savedOnly } = mode;
   const [popover, setPopover] = useState<Popover>(null);
   const [railMode, setRailMode] = useState<RailMode>("none");
-  const [integrated, setIntegrated] = useState(false);
+  const [placement, setPlacement] = useState<Placement>("page");
+  const canPost = Boolean(createPost);
+  /** Height the docked row covers at the top of the scroll area. */
+  const [dockHeight, setDockHeight] = useState(0);
+  const [fabVisible, setFabVisible] = useState(false);
   const [placeholder, setPlaceholder] = useState(0);
   const normalToolbarHeight = useRef(0);
   const accountWidth = useRef(0);
@@ -316,6 +342,7 @@ export function DiscoverLayout({
 
   const root = useRef<HTMLElement>(null);
   const sticky = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const layout = useRef<HTMLDivElement>(null);
@@ -341,7 +368,7 @@ export function DiscoverLayout({
   /** Keep the results directly under the header after switching collections. */
   function keepResultsUnderToolbar() {
     requestAnimationFrame(() => {
-      if (!integrated || !layout.current) return;
+      if (placement === "page" || !layout.current) return;
       const target =
         root.current?.querySelector<HTMLElement>(".pd-sponsored-top") ??
         layout.current;
@@ -349,6 +376,7 @@ export function DiscoverLayout({
       const offset =
         target.getBoundingClientRect().top -
         (scroller?.getBoundingClientRect().top ?? 0) -
+        dockHeight -
         16;
       if (scroller) scroller.scrollBy({ top: offset });
       else window.scrollBy({ top: offset });
@@ -389,9 +417,10 @@ export function DiscoverLayout({
     const header = slot?.closest<HTMLElement>(".dk-partners-header");
     const brand = header?.querySelector<HTMLElement>(".dk-partners-brand a");
     const account = header?.querySelector<HTMLElement>(".dk-partners-account");
-    if (!integrated) normalToolbarHeight.current = stickyHeight;
+    if (placement === "page") normalToolbarHeight.current = stickyHeight;
     if (account && slot?.dataset.compactAccount !== "true")
       accountWidth.current = account.getBoundingClientRect().width;
+    const offScreen = stickyEl.getBoundingClientRect().bottom <= viewTop + 0.5;
     let shouldIntegrate = false;
     let compactAccount = false;
     if (header && slot) {
@@ -412,7 +441,6 @@ export function DiscoverLayout({
         (brand?.getBoundingClientRect().width ?? 220) -
         others -
         72;
-      const offScreen = stickyEl.getBoundingClientRect().bottom <= viewTop + 0.5;
       shouldIntegrate =
         offScreen && innerWidth > 570 && room - ACCOUNT_ICON >= HEADER_MIN;
       compactAccount =
@@ -420,10 +448,40 @@ export function DiscoverLayout({
       slot.dataset.compactAccount = String(compactAccount);
     }
     // Retain the original row's height so leaving it causes no jump.
-    stickyEl.style.minBlockSize = shouldIntegrate
-      ? `${normalToolbarHeight.current}px`
-      : "";
-    setIntegrated(shouldIntegrate);
+    // Otherwise the toolbar docks beneath the header rather than scrolling
+    // out of reach.
+    const nextPlacement: Placement = !offScreen
+      ? "page"
+      : shouldIntegrate
+        ? "header"
+        : "dock";
+    stickyEl.style.minBlockSize =
+      nextPlacement === "page" ? "" : `${normalToolbarHeight.current}px`;
+    setPlacement(nextPlacement);
+    const dockEl = dock.current;
+    if (dockEl && scroller) {
+      const box = scroller.getBoundingClientRect();
+      const rootBox = rootEl.getBoundingClientRect();
+      dockEl.style.setProperty("--pd-dock-left", `${box.left - rootBox.left}px`);
+      dockEl.style.setProperty("--pd-dock-width", `${scroller.clientWidth}px`);
+    }
+    const docked =
+      nextPlacement === "dock" && placement === "dock"
+        ? (dockEl?.firstElementChild?.getBoundingClientRect().height ?? 0)
+        : 0;
+    setDockHeight(Math.round(docked));
+    // The floating Create post button sits at the content area's corner.
+    if (scroller) {
+      const box = scroller.getBoundingClientRect();
+      rootEl.style.setProperty(
+        "--pd-fab-right",
+        `${Math.max(0, innerWidth - box.left - scroller.clientWidth)}px`,
+      );
+      rootEl.style.setProperty(
+        "--pd-fab-bottom",
+        `${Math.max(0, innerHeight - box.bottom)}px`,
+      );
+    }
 
     // The longest search placeholder that fits the input.
     const input = searchInput.current;
@@ -447,7 +505,7 @@ export function DiscoverLayout({
       width >= RAIL_WIDE ? "wide" : width >= RAIL_MEDIUM ? "medium" : "none",
     );
 
-    const railTop = 12;
+    const railTop = 12 + dockHeight;
     rootEl.style.setProperty("--pd-rail-top", `${railTop}px`);
     rootEl.style.setProperty(
       "--pd-sticky-span",
@@ -563,6 +621,36 @@ export function DiscoverLayout({
     };
   }, [queueMeasure]);
 
+  // Floating Create post: shown only while neither regular Create post button
+  // is visible in the usable viewport. The docked row covers the top of the
+  // scroll area, so it is excluded. Separate show/hide thresholds stop it
+  // flickering at the edge.
+  useEffect(() => {
+    if (!canPost || !("IntersectionObserver" in window)) return;
+    const scroller = scrollParent(root.current);
+    const targets = [
+      ...document.querySelectorAll<HTMLElement>("[data-create-post]"),
+    ];
+    if (!targets.length) return;
+    const ratios = new Map<Element, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) =>
+          ratios.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0),
+        );
+        const best = Math.max(0, ...ratios.values());
+        setFabVisible((shown) => (shown ? best < 0.75 : best < 0.25));
+      },
+      {
+        root: scroller,
+        rootMargin: `-${dockHeight}px 0px 0px 0px`,
+        threshold: [0, 0.25, 0.5, 0.75, 1],
+      },
+    );
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [canPost, dockHeight, view, savedOnly]);
+
   // Popover dismissal: outside pointer, Escape.
   useEffect(() => {
     if (!popover) return;
@@ -599,8 +687,9 @@ export function DiscoverLayout({
       aria-label={label}
       style={{ "--pd-feed-col": `${FEED_MAX}px` } as CSSProperties}
     >
+      <div ref={dock} className="pd-dock" />
       <div ref={sticky} className="pd-sticky">
-        <ToolbarPlacement integrated={integrated}>
+        <ToolbarPlacement placement={placement} dock={dock}>
           <div
             ref={toolbar}
             className="pd-toolbar"
@@ -868,6 +957,19 @@ export function DiscoverLayout({
           <div className="pd-resultsbar">
             <h2>{heading}</h2>
             <p aria-live="polite">{countText}</p>
+            {createPost && (
+              <button
+                type="button"
+                className="pd-btn pd-create"
+                data-create-post=""
+                aria-label="Create post"
+                title="Create post"
+                onClick={createPost}
+              >
+                <Plus size={16} aria-hidden="true" />
+                <span className="pd-create__label">Create post</span>
+              </button>
+            )}
           </div>
           <div
             ref={resultsRef}
@@ -922,6 +1024,19 @@ export function DiscoverLayout({
           </aside>
         )}
       </div>
+      {createPost && fabVisible && (
+        <button
+          type="button"
+          className="pd-fab"
+          aria-label="Create post"
+          onClick={createPost}
+        >
+          <Plus size={22} aria-hidden="true" />
+          <span className="pd-fab__label" aria-hidden="true">
+            Create post
+          </span>
+        </button>
+      )}
       {children}
     </section>
   );

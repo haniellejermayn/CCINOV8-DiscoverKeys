@@ -3,11 +3,11 @@ import { useId } from "react";
 import {
   CalendarDays,
   Handshake,
-  MessageCircle,
   PencilLine,
   UsersRound,
 } from "lucide-react";
 import type { Opportunity, Partner } from "./data";
+import { DiscoveryActions } from "./DiscoveryActions";
 import {
   DiscoverCompactCard,
   DiscoverFeedCard,
@@ -56,6 +56,8 @@ export function OpportunityFeedCard({
   onToggleSave,
   onProfile,
   onContact,
+  onCollaborate,
+  isDetail = false,
   onEdit,
   showKind = false,
 }: {
@@ -68,6 +70,9 @@ export function OpportunityFeedCard({
   onProfile: () => void;
   /** Opens a conversation with the organizer, with this post as context. */
   onContact: () => void;
+  onCollaborate: () => void;
+  /** Detail actions live together in the dialog footer. */
+  isDetail?: boolean;
   onEdit: () => void;
   showKind?: boolean;
 }) {
@@ -111,15 +116,13 @@ export function OpportunityFeedCard({
               saved={saved}
               onToggle={onToggleSave}
             />
-            <button
-              type="button"
-              className="pd-btn pd-btn--primary pd-collab"
-              aria-label={`Contact ${poster.name} about ${post.title}`}
-              onClick={onContact}
-            >
-              <MessageCircle size={17} aria-hidden="true" />
-              Contact
-            </button>
+            {!isDetail && (
+              <DiscoveryActions
+                recipient={`${poster.name} about ${post.title}`}
+                onContact={onContact}
+                onCollaborate={onCollaborate}
+              />
+            )}
           </>
         )
       }

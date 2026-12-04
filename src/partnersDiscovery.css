@@ -2225,12 +2225,27 @@
   color: var(--partner-cover-ink);
 }
 
-/* Opportunity details: the formal request stays separate from Contact. */
+/* Shared Discover actions also appear in the partner profile portal. */
+.discovery-actions {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.discovery-actions > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.pd-feedcard__actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-inline-size: 100%;
+}
+
+/* Opportunity details share the right-aligned profile footer actions. */
 .pd-dialog__foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   margin: 12px 2px 0;
   color: var(--pd-muted);
@@ -2241,4 +2256,148 @@
 .pd-partners-v15 .pd-compact--rail .pd-when strong {
   color: var(--pd-muted);
   font-weight: 650;
+}
+
+/* ------------------------------------------- docked toolbar (fallback) */
+/* When the header has no room for the controls (high zoom, small screens),
+   they dock in a compact row attached directly beneath the header instead of
+   scrolling away. The row spans the content area and has no rounded frame. */
+.pd-dock {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  block-size: 0;
+}
+.pd-dock > .pd-toolbar-host {
+  position: absolute;
+  top: 0;
+  left: var(--pd-dock-left, 0);
+  inline-size: var(--pd-dock-width, 100%);
+}
+.pd-toolbar-host[data-placement="dock"] .pd-toolbar {
+  grid-template-columns: minmax(8rem, 1fr) auto auto;
+  grid-template-areas: "search controls saved";
+  gap: 6px;
+  padding: 6px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--pd-line);
+  border-radius: 0;
+  background: var(--pd-surface);
+  box-shadow: 0 5px 12px -5px rgb(23 59 71 / 17%);
+  animation: pdHeaderReveal 0.12s ease-out;
+}
+.pd-toolbar-host[data-placement="dock"] :is(.pd-viewlabel, .pd-trigger-label, .pd-chev, .pd-savedlabel) {
+  display: none;
+}
+.pd-toolbar-host[data-placement="dock"] :is(.pd-search, .pd-saved-btn, .pd-controls .pd-btn, .pd-viewtoggle) {
+  min-height: 34px;
+  height: 34px;
+}
+.pd-toolbar-host[data-placement="dock"] .pd-controls {
+  gap: 6px;
+}
+.pd-toolbar-host[data-placement="dock"] :is(.pd-trigger, .pd-saved-btn) {
+  padding-inline: 8px;
+}
+.pd-toolbar-host[data-placement="dock"] .pd-viewtoggle button {
+  padding: 3px 7px;
+}
+@container pdbar (max-width: 30rem) {
+  .pd-toolbar-host[data-placement="dock"] .pd-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "search search"
+      "controls saved";
+    padding: 6px 10px;
+  }
+}
+
+/* ------------------------------------------------------ Create post */
+/* Beside the results heading: outlined, so the filled title button leads. */
+.pd-resultsbar {
+  flex-wrap: nowrap;
+  container: pdresults / inline-size;
+}
+.pd-resultsbar h2 {
+  white-space: nowrap;
+}
+.pd-resultsbar p {
+  min-width: 0;
+  white-space: nowrap;
+}
+.pd-create {
+  align-self: center;
+  flex: none;
+  height: 32px;
+  min-height: 32px;
+  margin: -3px 0 -3px auto;
+  padding: 0 11px;
+  gap: 6px;
+  border-color: var(--pd-teal);
+  background: var(--pd-surface);
+  color: var(--pd-teal-ink);
+}
+.pd-create:hover:not(:disabled) {
+  background: var(--pd-wash);
+  border-color: var(--pd-teal);
+}
+@container pdresults (max-width: 24rem) {
+  .pd-create {
+    width: 32px;
+    padding: 0;
+  }
+  .pd-create__label {
+    display: none;
+  }
+}
+
+/* Floating Create post: only while neither regular button is visible. A
+   circle that widens to the left (right edge fixed) on hover or focus. */
+.pd-fab {
+  position: fixed;
+  right: calc(var(--pd-fab-right, 0px) + 24px + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--pd-fab-bottom, 0px) + 24px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  height: 48px;
+  min-width: 48px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pd-teal);
+  color: var(--color-on-accent, #fff);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgb(11 70 76 / 24%);
+  transition:
+    gap 0.18s ease,
+    padding 0.18s ease,
+    background-color 0.16s;
+  animation: pdFabIn 0.16s ease-out;
+}
+.pd-fab__label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 0.2s ease,
+    opacity 0.15s ease;
+}
+.pd-fab:is(:hover, :focus-visible) {
+  gap: 8px;
+  padding-inline: 13px 18px;
+  background: var(--pd-teal-strong);
+}
+.pd-fab:is(:hover, :focus-visible) .pd-fab__label {
+  max-width: 7rem;
+  opacity: 1;
+}
+@keyframes pdFabIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }

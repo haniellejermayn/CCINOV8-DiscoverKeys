@@ -1,6 +1,7 @@
 // Partner-specific content for the shared Discover cards.
 import { useId } from "react";
-import { BadgeCheck, MessageCircle, Star } from "lucide-react";
+import { BadgeCheck, Star } from "lucide-react";
+import { DiscoveryActions } from "./DiscoveryActions";
 import type { Partner } from "./data";
 import {
   DiscoverCompactCard,
@@ -104,15 +105,11 @@ export function FeedCard({
             saved={saved}
             onToggle={onToggleSave}
           />
-          <button
-            type="button"
-            className="pd-btn pd-btn--primary pd-collab"
-            aria-label={`Contact ${partner.name}`}
-            onClick={onContact}
-          >
-            <MessageCircle size={17} aria-hidden="true" />
-            Contact
-          </button>
+          <DiscoveryActions
+            recipient={partner.name}
+            onContact={onContact}
+            onCollaborate={onOpen}
+          />
         </>
       }
     />
