@@ -1,0 +1,771 @@
+/*
+ * Public landing: brand → identity selector → benefits + CTA, framed by two
+ * atmospheric photo rails. Header and page shell rules live in
+ * workspaceLayout.css (.pitch-landing, .pitch-landing__header).
+ */
+
+.pitch-landing {
+  --pitch-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  display: flex;
+  flex-direction: column;
+  /* The backdrop reaches the viewport edges; never let it add a scrollbar. */
+  overflow-x: clip;
+}
+
+/* ---------- Backdrop: ambient side colour and faint geometry ---------- */
+
+.pitch-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 39% 85% at -6% 43%,
+      color-mix(in srgb, var(--discoverkeys-art-mist) 75%, var(--discoverkeys-art-sage)) 0%,
+      var(--discoverkeys-teal-wash) 44%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 38% 80% at 106% 58%,
+      color-mix(in srgb, var(--discoverkeys-art-mist) 85%, var(--discoverkeys-art-sage)) 0%,
+      color-mix(in srgb, var(--discoverkeys-teal-wash) 70%, var(--color-background-surface)) 46%,
+      transparent 100%
+    );
+}
+
+/* Large, faint curved outlines near each side. */
+.pitch-backdrop::before,
+.pitch-backdrop::after {
+  content: "";
+  position: absolute;
+  inline-size: clamp(18rem, 34vw, 35rem);
+  block-size: clamp(25rem, 70vh, 46rem);
+  inset-inline-start: -14%;
+  inset-block-start: 13%;
+  border: 0.0625rem solid color-mix(in srgb, var(--discoverkeys-art-line) 30%, transparent);
+  border-radius: 42% 58% 54% 46% / 35% 40% 60% 65%;
+  box-shadow:
+    0 0 0 2.625rem color-mix(in srgb, var(--discoverkeys-art-mist) 22%, transparent),
+    0 0 0 5.25rem color-mix(in srgb, var(--discoverkeys-art-mist) 14%, transparent);
+  transform: rotate(-20deg);
+}
+
+.pitch-backdrop::after {
+  inset-inline: auto -15%;
+  inset-block: auto 5%;
+  border-radius: 58% 42% 40% 60% / 45% 55% 45% 55%;
+  transform: rotate(23deg);
+}
+
+.pitch-geometry {
+  position: absolute;
+  inset-inline-start: 50%;
+  inline-size: min(47vw, 40rem);
+  block-size: clamp(3.5rem, 13vh, 7.75rem);
+  opacity: 0.85;
+  transform: translateX(-50%);
+  transition: opacity 300ms ease;
+}
+
+.pitch-geometry--top {
+  inset-block-start: clamp(0.5rem, 3vh, 2rem);
+}
+
+.pitch-geometry--bottom {
+  inset-block-end: clamp(0.5rem, 2.5vh, 1.75rem);
+}
+
+/* Once the benefits are showing, the geometry steps back. */
+.pitch-stage[data-chosen="true"] .pitch-geometry {
+  opacity: 0.3;
+}
+
+/* ---------- Stage: rails | center | rails ---------- */
+
+.pitch-landing .pitch-stage {
+  --rail-w: clamp(8.5rem, 15vw, 15rem);
+  position: relative;
+  column-gap: clamp(var(--spacing-4), 3vw, var(--spacing-10));
+  flex: 1 0 auto;
+  /* Same inline extent as the header, so the rails line up with it. */
+  inline-size: min(calc(100% - 2 * var(--pitch-inset)), 82rem);
+  margin-inline: auto;
+  isolation: isolate;
+}
+
+.pitch-landing .pitch-center {
+  grid-column: 2;
+  justify-self: center;
+  /* Centred in the hero; the idle illustration balances the brand above the
+     selector, so before a choice the selector is what sits at the centre. */
+  align-self: center;
+  inline-size: min(100%, 42rem);
+  padding-block: clamp(var(--spacing-6), 5vh, var(--spacing-10));
+  text-align: center;
+}
+
+/* ---------- Brand ---------- */
+
+.pitch-landing .pitch-wordmark {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: clamp(2.75rem, 5.4vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.065em;
+}
+
+.pitch-wordmark em {
+  color: var(--color-accent);
+  font-style: normal;
+}
+
+.pitch-landing .pitch-tagline {
+  margin: 0;
+  max-inline-size: 30rem;
+  font-size: clamp(var(--font-size-base), 1.35vw, 1.1875rem);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* Account actions share the existing brand, stage and photo rails. */
+.pitch-landing .pitch-account {
+  inline-size: min(100%, 21.25rem);
+  margin-block-start: var(--spacing-8);
+}
+
+.pitch-landing .pitch-account__button {
+  position: relative;
+  inline-size: 100%;
+  block-size: calc(var(--spacing-6) * 2 + var(--spacing-1));
+  min-block-size: calc(var(--spacing-6) * 2 + var(--spacing-1));
+  padding-inline: var(--spacing-10);
+  border-radius: calc(var(--radius-element) + var(--spacing-1) / 2);
+  /* Core's state selectors carry ID specificity; scope these overrides to
+     this action group so the public page and other buttons keep their theme. */
+  box-shadow: none !important;
+  border: 0.0625rem solid var(--discoverkeys-art-line);
+  border-width: 0.0625rem !important;
+  color: var(--pitch-account-ink, var(--color-text-accent)) !important;
+  background-color: var(--pitch-account-fill, var(--color-background-surface)) !important;
+  background-image: none !important;
+}
+
+.pitch-landing .pitch-account__button[data-variant="primary"] {
+  border-color: var(--color-accent);
+  --pitch-account-fill: var(--color-accent);
+  --pitch-account-ink: var(--color-on-accent);
+}
+
+/* Keep labels geometrically centered with a reserved trailing icon column. */
+.pitch-account__button > span:first-child > span:last-child {
+  position: absolute;
+  inset-inline-end: var(--spacing-4);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+
+.pitch-account__button svg {
+  inline-size: var(--spacing-5);
+  block-size: var(--spacing-5);
+}
+
+.pitch-landing .pitch-account__button:hover {
+  --pitch-account-fill: var(--discoverkeys-teal-wash);
+}
+
+.pitch-landing .pitch-account__button[data-variant="primary"]:hover {
+  --pitch-account-fill: color-mix(in srgb, var(--color-accent) 85%, var(--color-text-primary));
+}
+
+.pitch-landing .pitch-account__button:active {
+  --pitch-account-fill: color-mix(in srgb, var(--discoverkeys-teal-wash) 80%, var(--discoverkeys-art-line));
+}
+
+.pitch-landing .pitch-account__button[data-variant="primary"]:active {
+  --pitch-account-fill: color-mix(in srgb, var(--color-accent) 72%, var(--color-text-primary));
+}
+
+.pitch-landing .pitch-account__button:focus-visible {
+  outline: calc(var(--spacing-1) / 2) solid var(--color-text-accent) !important;
+  outline-offset: var(--spacing-1) !important;
+}
+
+/* ---------- Identity selector ---------- */
+
+.pitch-landing .pitch-identity {
+  inline-size: min(100%, 29.5rem);
+  margin-block-start: clamp(var(--spacing-6), 4.5vh, var(--spacing-8));
+  padding: var(--spacing-3) var(--spacing-3) var(--spacing-3);
+  overflow: hidden;
+  border-radius: calc(var(--radius-container) * 1.55);
+  background: color-mix(in srgb, var(--discoverkeys-teal-wash) 60%, var(--discoverkeys-art-mist));
+  box-shadow: 0 0.3125rem 1.5rem color-mix(in srgb, var(--color-accent) 5%, transparent);
+}
+
+.pitch-landing .pitch-identity__prompt {
+  margin: 0 0 var(--spacing-3);
+  font-size: var(--font-size-sm);
+}
+
+.pitch-landing .pitch-identity__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-2);
+}
+
+.pitch-identity__option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+  min-block-size: 6.625rem;
+  padding: var(--spacing-4) var(--spacing-2);
+  border: 0.0625rem solid transparent;
+  border-radius: calc(var(--radius-container) * 0.95);
+  color: var(--color-text-accent);
+  background: var(--color-background-surface);
+  box-shadow: 0 0.125rem 0.4375rem color-mix(in srgb, var(--color-accent) 7%, transparent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.pitch-identity__option:hover {
+  border-color: var(--discoverkeys-art-line);
+  background: color-mix(in srgb, var(--discoverkeys-teal-wash) 45%, var(--color-background-surface));
+}
+
+.pitch-identity__option:focus-visible {
+  outline: 0.1875rem solid var(--color-accent);
+  outline-offset: 0.1875rem;
+}
+
+.pitch-identity__option[aria-pressed="true"] {
+  border-color: transparent;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  box-shadow: 0 0.25rem 0.5625rem color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.pitch-identity__icon {
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  color: inherit;
+}
+
+.pitch-identity__option[aria-pressed="true"] .pitch-identity__icon {
+  color: inherit;
+}
+
+.pitch-landing .pitch-identity__label {
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.pitch-identity[data-compact="true"] .pitch-identity__option {
+  flex-direction: row;
+  gap: var(--spacing-2);
+  min-block-size: 2.875rem;
+  padding: var(--spacing-2);
+}
+
+.pitch-identity[data-compact="true"] .pitch-identity__icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+/* ---------- Idle illustration (before a choice) ---------- */
+
+.pitch-landing .pitch-idle {
+  grid-template-rows: 0fr;
+  inline-size: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 450ms var(--pitch-ease),
+    opacity 200ms ease,
+    visibility 0s 450ms;
+}
+
+.pitch-landing .pitch-idle[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 450ms var(--pitch-ease),
+    opacity 250ms ease 120ms,
+    visibility 0s;
+}
+
+.pitch-landing .pitch-idle__inner {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.pitch-idle__art {
+  display: block;
+  inline-size: min(100%, 30rem);
+  block-size: var(--idle-space, 9rem);
+  margin-inline: auto;
+  padding-block-start: var(--spacing-4);
+}
+
+.art-idle-glow {
+  fill: color-mix(in srgb, var(--discoverkeys-teal-wash) 75%, transparent);
+}
+
+/* ---------- Benefits reveal ---------- */
+
+.pitch-landing .pitch-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  inline-size: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 420ms var(--pitch-ease),
+    opacity 200ms ease,
+    visibility 0s 420ms;
+}
+
+.pitch-landing .pitch-reveal[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 420ms var(--pitch-ease),
+    opacity 200ms ease,
+    visibility 0s;
+}
+
+.pitch-landing .pitch-reveal__inner {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.pitch-landing .pitch-reveal__content {
+  padding-block: var(--spacing-5) var(--spacing-2);
+}
+
+.pitch-landing .pitch-benefits {
+  --art-h: clamp(5.25rem, 7.4vw, 6.75rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: var(--art-h) auto var(--art-h);
+  column-gap: var(--spacing-1);
+  inline-size: min(100%, 41rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  isolation: isolate;
+}
+
+/* Soft shared ground so the three benefits read as one composition. */
+.pitch-benefits::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 8% 2% 4%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 70%,
+    color-mix(in srgb, var(--discoverkeys-teal-wash) 95%, var(--discoverkeys-art-sage)) 0%,
+    var(--discoverkeys-teal-wash) 45%,
+    transparent 72%
+  );
+}
+
+.pitch-landing .pitch-benefit {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.pitch-benefit__art {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.pitch-landing .pitch-benefit__label {
+  margin: 0;
+  padding: var(--spacing-1) var(--spacing-1);
+  max-inline-size: 10.5em;
+  color: var(--color-text-primary);
+  font-size: clamp(0.875rem, 1.55vw, 1.3rem);
+  font-weight: 750;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.pitch-landing .pitch-cta {
+  align-items: center;
+  margin-block-start: var(--spacing-3);
+}
+
+.pitch-reveal__content[data-mode="first"] .pitch-benefit {
+  animation: pitch-pop 460ms var(--pitch-ease) both;
+  animation-delay: calc(120ms + var(--i) * 180ms);
+}
+
+.pitch-reveal__content[data-mode="first"] .pitch-cta {
+  animation: pitch-pop 400ms var(--pitch-ease) both;
+  animation-delay: 660ms;
+}
+
+.pitch-reveal__content[data-mode="again"] .pitch-benefit,
+.pitch-reveal__content[data-mode="again"] .pitch-cta {
+  animation: pitch-pop 280ms var(--pitch-ease) both;
+}
+
+@keyframes pitch-pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.625rem) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Photo rails ---------- */
+
+.pitch-landing .pitch-rail {
+  position: relative;
+  grid-row: 1;
+  overflow: clip;
+  pointer-events: none;
+  opacity: 0.9;
+  mask-image: linear-gradient(to bottom, transparent, #000 11%, #000 89%, transparent);
+}
+
+.pitch-landing .pitch-rail--left {
+  grid-column: 1;
+}
+
+.pitch-landing .pitch-rail--right {
+  grid-column: 3;
+}
+
+.pitch-landing .pitch-rail__track {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  animation: pitch-rail-up var(--rail-duration, 60s) linear infinite;
+  will-change: transform;
+}
+
+.pitch-landing .pitch-rail--left .pitch-rail__track {
+  animation-name: pitch-rail-down;
+}
+
+.pitch-stage[data-paused="true"] .pitch-rail__track {
+  animation-play-state: paused;
+}
+
+.pitch-landing .pitch-rail__set {
+  flex: none;
+  gap: var(--spacing-3);
+  margin: 0;
+  padding: 0 0 var(--spacing-3);
+  list-style: none;
+}
+
+/*
+ * The original marquee's photo shapes: a standard container radius with one
+ * much rounder corner, rotating through the set (the second shape also
+ * softens its opposite corner).
+ */
+.pitch-rail__set li {
+  --photo-corner: clamp(2rem, 4.2vw, 4rem);
+  overflow: hidden;
+  block-size: clamp(9rem, 15vw, 14rem);
+  border-radius: var(--radius-container);
+  background: var(--color-background-muted);
+}
+
+.pitch-rail__set li:nth-child(even) {
+  block-size: clamp(8.5rem, 14vw, 13rem);
+}
+
+.pitch-rail__set li:nth-child(3n + 1) {
+  border-start-start-radius: var(--photo-corner);
+}
+
+.pitch-rail__set li:nth-child(3n + 2) {
+  border-start-end-radius: var(--photo-corner);
+  border-end-start-radius: var(--spacing-8);
+}
+
+.pitch-rail__set li:nth-child(3n) {
+  border-end-end-radius: var(--photo-corner);
+}
+
+.pitch-rail__set img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@keyframes pitch-rail-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes pitch-rail-down {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.pitch-landing .pitch-motion {
+  position: absolute;
+  inset-block-end: var(--spacing-3);
+  inset-inline-end: var(--spacing-3);
+  z-index: 1;
+}
+
+/* ---------- Illustration palette ---------- */
+
+.art-defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+}
+
+.art-none { fill: none; }
+.art-paper { fill: var(--color-background-surface); }
+.art-mist { fill: var(--discoverkeys-art-mist); }
+.art-teal { fill: var(--color-accent); }
+.art-sage { fill: var(--discoverkeys-art-sage); }
+.art-sage-deep { fill: var(--discoverkeys-art-sage-deep); }
+.art-gold { fill: var(--discoverkeys-art-gold); }
+.art-gold-light { fill: var(--discoverkeys-art-gold-light); }
+.art-gold-deep { fill: var(--discoverkeys-art-gold-deep); }
+.art-skin { fill: var(--discoverkeys-art-skin); }
+.art-skin-shade { fill: var(--discoverkeys-art-skin-shade); }
+.art-hair { fill: var(--discoverkeys-art-hair); }
+.art-rose { fill: var(--discoverkeys-art-rose); }
+.art-ink-fill { fill: var(--color-text-secondary); }
+.art-shadow { fill: var(--discoverkeys-art-mist); }
+.art-bill-mark { fill: var(--discoverkeys-art-sage-deep); }
+.art-brand-mark { fill: var(--color-on-accent); }
+
+.art-stroke-line { stroke: var(--discoverkeys-art-line); }
+.art-stroke-teal { stroke: var(--color-accent); }
+.art-stroke-teal-dark { stroke: var(--color-text-accent); }
+.art-stroke-sage { stroke: var(--discoverkeys-art-sage); }
+.art-stroke-sage-deep { stroke: var(--discoverkeys-art-sage-deep); }
+.art-stroke-gold { stroke: var(--discoverkeys-art-gold-deep); }
+.art-stroke-gold-light { stroke: var(--discoverkeys-art-gold-light); }
+.art-stroke-gold-deep { stroke: var(--discoverkeys-art-gold-deep); }
+.art-stroke-skin-shade { stroke: var(--discoverkeys-art-skin-shade); }
+.art-stroke-paper { stroke: var(--color-background-surface); }
+
+.art-ink-teal { color: var(--color-accent); }
+.art-ink-sage { color: var(--discoverkeys-art-sage-deep); }
+.art-ink-slate { color: var(--discoverkeys-art-slate); }
+.art-ink-gold { color: var(--discoverkeys-art-gold); }
+
+.art-stop-teal { stop-color: var(--color-accent); }
+.art-stop-sage { stop-color: var(--discoverkeys-art-sage-deep); }
+.art-stop-skin { stop-color: var(--discoverkeys-art-skin); }
+.art-stop-skin-shade { stop-color: var(--discoverkeys-art-skin-shade); }
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 68rem) {
+  .pitch-landing .pitch-stage {
+    --rail-w: clamp(6rem, 12vw, 8.5rem);
+  }
+
+  .pitch-landing .pitch-rail {
+    opacity: 0.72;
+  }
+}
+
+@media (max-width: 56rem) {
+  .pitch-landing .pitch-center {
+    grid-column: 1;
+  }
+
+  .pitch-backdrop {
+    background:
+      radial-gradient(ellipse at 0% 40%, var(--discoverkeys-teal-wash), transparent 52%),
+      radial-gradient(
+        ellipse at 100% 75%,
+        color-mix(in srgb, var(--discoverkeys-teal-wash) 70%, var(--color-background-surface)),
+        transparent 50%
+      );
+  }
+
+  .pitch-backdrop::before,
+  .pitch-backdrop::after {
+    opacity: 0.45;
+  }
+
+  .pitch-geometry {
+    inline-size: min(78vw, 35rem);
+    opacity: 0.65;
+  }
+}
+
+@media (max-width: 36rem) {
+  .pitch-landing .pitch-center {
+    padding-block: var(--spacing-8);
+  }
+
+  .pitch-backdrop::before,
+  .pitch-backdrop::after {
+    inline-size: 20rem;
+    opacity: 0.3;
+    inset-inline-start: -70%;
+  }
+
+  .pitch-backdrop::after {
+    inset-inline: auto -75%;
+  }
+
+  .pitch-geometry {
+    inline-size: 88%;
+    block-size: clamp(2.25rem, 9vh, 5rem);
+  }
+
+  .pitch-geometry--top {
+    inset-block-start: var(--spacing-2);
+  }
+
+  .pitch-geometry--bottom {
+    inset-block-end: var(--spacing-2);
+  }
+
+  .pitch-idle__art {
+    inline-size: min(100%, 21rem);
+    padding-block-start: var(--spacing-2);
+  }
+
+  .pitch-landing .pitch-tagline {
+    max-inline-size: 24ch;
+  }
+
+  .pitch-landing .pitch-identity {
+    padding: var(--spacing-2);
+  }
+
+  .pitch-identity__option {
+    gap: var(--spacing-2);
+    min-block-size: 5.875rem;
+    padding: var(--spacing-3) var(--spacing-1);
+    font-size: var(--font-size-sm);
+  }
+
+  .pitch-identity__icon {
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+  }
+
+  .pitch-identity[data-compact="true"] .pitch-identity__option {
+    gap: var(--spacing-1);
+    padding-inline: var(--spacing-1);
+    font-size: 0.8125rem;
+  }
+
+  .pitch-identity[data-compact="true"] .pitch-identity__icon {
+    inline-size: 1.0625rem;
+    block-size: 1.0625rem;
+  }
+
+  .pitch-landing .pitch-benefits {
+    --art-h: clamp(3.75rem, 17vw, 4.5rem);
+    column-gap: 0;
+  }
+
+  .pitch-landing .pitch-benefit__label {
+    padding-inline: 0;
+    font-size: clamp(0.8125rem, 3.7vw, 1rem);
+  }
+}
+
+/* Short laptop screens: keep the whole experience above the fold. */
+@media (max-height: 50rem) and (min-width: 56.0625rem) {
+  .pitch-landing .pitch-center {
+    padding-block: var(--spacing-5);
+  }
+
+  .pitch-landing .pitch-wordmark {
+    font-size: clamp(2.75rem, 4.4vw, 4rem);
+  }
+
+  .pitch-landing .pitch-identity {
+    margin-block-start: var(--spacing-6);
+  }
+
+  .pitch-landing .pitch-benefits {
+    --art-h: clamp(4.75rem, 6vw, 5.5rem);
+  }
+
+  .pitch-landing .pitch-reveal__content {
+    padding-block-start: var(--spacing-3);
+  }
+
+  .pitch-geometry {
+    block-size: clamp(2.75rem, 9vh, 5rem);
+  }
+}
+
+/* Very short windows: the geometry would crowd the content, so it fades. */
+@media (max-height: 40rem) {
+  .pitch-geometry {
+    opacity: 0.3;
+  }
+
+  .pitch-stage[data-chosen="true"] .pitch-geometry {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pitch-landing .pitch-rail__track,
+  .pitch-reveal__content .pitch-benefit,
+  .pitch-reveal__content .pitch-cta {
+    animation: none !important;
+  }
+
+  .pitch-landing .pitch-reveal,
+  .pitch-landing .pitch-reveal[data-open="true"],
+  .pitch-landing .pitch-idle,
+  .pitch-landing .pitch-idle[data-open="true"],
+  .pitch-geometry,
+  .pitch-identity__option {
+    transition: none;
+  }
+}

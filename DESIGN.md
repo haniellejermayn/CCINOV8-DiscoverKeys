@@ -137,7 +137,7 @@ The palette combines deep teal wayfinding, a brighter teal action color and neut
 
 ## Typography
 
-Figtree is the primary face for headlines, body copy, and labels. The public landing headline uses Georgia italic for its accent word.
+Figtree is the primary face for headlines, body copy, and labels. The public landing centers a Figtree wordmark (“Discover” in Teal Action, “Keys” in Black Ink) that echoes the logo, and labels its benefit illustrations in bold Figtree.
 
 The typography is direct and friendly. The main discovery title is the strongest element; compact semibold record names sit above ordinary prose and quieter metadata.
 

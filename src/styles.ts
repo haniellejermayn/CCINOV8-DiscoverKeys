@@ -61,12 +61,29 @@ export const s = stylex.create({
   discoverWide: {
     gridTemplateColumns: "clamp(15rem, 19vw, 19rem) minmax(0, 1fr)",
   },
-  landingMotionOnly: {
+  // Landing layout. Display modes live here because stack defaults win over
+  // plain CSS; sizing and motion live in pitchLanding.css.
+  landingStage: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "var(--rail-w) minmax(0, 1fr) var(--rail-w)",
+      "@media (max-width: 56rem)": "minmax(0, 1fr)",
+    },
+  },
+  landingRail: {
     display: {
       default: "flex",
+      "@media (max-width: 56rem)": "none",
+    },
+  },
+  landingMotion: {
+    display: {
+      default: "flex",
+      "@media (max-width: 56rem)": "none",
       "@media (prefers-reduced-motion: reduce)": "none",
     },
   },
+  landingGrid: { display: "grid" },
   pitchSplit: {
     display: "grid",
     gridTemplateColumns: {
@@ -104,18 +121,20 @@ export const s = stylex.create({
     },
   },
   singlePartnerGrid: { gridTemplateColumns: "minmax(0, 1fr)" },
-  welcomeFrame: {
-    borderBlockStart: "0.375rem solid var(--discoverkeys-header-wash)",
-  },
-  dashboardTitle: { fontSize: "clamp(1.2rem, 2.1vw, 1.7rem)", fontWeight: 700 },
-  dashboardGrid: {
+  // Dashboard grids. Display modes live here because stack defaults win
+  // over plain CSS; colours and sizing live in dashboard.css.
+  dashboardFrames: {
     display: "grid",
     gridTemplateColumns: {
-      default: "minmax(0,1fr)",
-      "@media (min-width: 1190px)": "minmax(0,2fr) minmax(0,1fr)",
+      default: "minmax(0, 1fr)",
+      "@media (min-width: 1100px)": "repeat(2, minmax(0, 1fr))",
     },
-    alignItems: "start",
+    alignItems: "stretch",
     gap: "var(--spacing-4)",
+  },
+  dashboardThirds: {
+    display: "grid",
+    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
   },
   status: {
     justifySelf: "start",
@@ -161,24 +180,31 @@ export const s = stylex.create({
     minHeight: "3.25rem",
     paddingInline: "var(--spacing-3)",
     borderRadius: "var(--radius-element)",
-    color: "inherit",
+    // Readable inactive links: secondary ink at full opacity (STA-02).
+    color: {
+      default: "var(--color-text-secondary)",
+      ":hover": "var(--color-text-primary)",
+    },
     textDecoration: "none",
     fontSize: "1rem",
-    opacity: 0.78,
     backgroundColor: {
       default: "transparent",
       ":hover": "color-mix(in srgb, var(--color-accent) 10%, transparent)",
     },
+    transitionProperty: "background-color, color",
+    transitionDuration: "160ms",
     outlineOffset: "var(--spacing-1)",
     outlineColor: "var(--color-text-accent)",
   },
   selected: {
-    opacity: 1,
     backgroundColor: {
       default: "var(--discoverkeys-teal-wash)",
       ":hover": "var(--discoverkeys-teal-wash)",
     },
-    color: "var(--color-text-accent)",
+    color: {
+      default: "var(--color-text-accent)",
+      ":hover": "var(--color-text-accent)",
+    },
     fontWeight: 600,
   },
   railMuted: {

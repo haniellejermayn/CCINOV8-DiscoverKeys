@@ -1,0 +1,152 @@
+/* Shared interaction conventions (STA-01/02, TAB-01, BDG-01).
+   Loaded once from App.tsx; page stylesheets keep their own layout. */
+
+/* Keyboard focus: one visible ring for every interactive element, including
+   Astryx buttons (their own ring did not render). Pointer clicks show none. */
+:where(button, a[href], summary, [role="tab"], [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 0.125rem solid var(--focus-outline-color, var(--color-accent)) !important;
+  outline-offset: 0.125rem !important;
+}
+
+/* Pressed feedback for custom (non-Astryx) controls; Astryx scales itself. */
+:is(.pd-btn, .org-button, .dk-collab, .dk-task, .rv-stat, .messages-send):not(:disabled):active {
+  transform: scale(0.97);
+}
+:is(.pd-btn, .org-button, .rv-stat, .messages-send) {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms ease;
+}
+
+/* Shared switch: the Membership "Overview / Compare plans" rules, moved
+   here verbatim from membership.css (same selectors' specificity). Used by
+   SwitchTabs.tsx everywhere, including Membership itself. Only the height is
+   contextual (--dk-switch-h); [aria-selected] mirrors [aria-pressed]. */
+.dk-switch.dk-switch {
+  background: color-mix(
+    in srgb,
+    var(--color-accent) 6%,
+    var(--color-background-surface)
+  );
+  border-radius: var(--radius-element);
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.dk-switch.dk-switch > button {
+  flex: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  min-block-size: var(--dk-switch-h, 2.5rem);
+  font-size: 0.875rem;
+  /* Membership computes 500; some page containers would otherwise pass 400. */
+  font-weight: 500;
+}
+.dk-switch.dk-switch > button:is([aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 var(--spacing-1) var(--spacing-2)
+    color-mix(in srgb, var(--color-accent) 15%, transparent);
+}
+.pd-viewtoggle.dk-switch {
+  --dk-switch-h: 2rem;
+}
+.rv-tabs.dk-switch,
+.profile-popup__tabs.dk-switch {
+  inline-size: fit-content;
+}
+
+/* Counters (BDG-01): notification counts are filled teal circles; ordinary
+   totals are plain, muted numbers beside the label. */
+.dk-plain-count,
+.rv-tab__count:not([data-attention="true"]) {
+  min-inline-size: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+.dk-pill-count {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-inline-size: 1.25rem;
+  block-size: 1.25rem;
+  padding-inline: 0.375rem;
+  border-radius: 999px;
+  background: var(--dk-count-fill);
+  color: var(--dk-count-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dk-pill-count[data-attention="true"] {
+  background: var(--dk-count-attn-fill);
+  color: var(--dk-count-attn-ink);
+}
+/* Notification counters inside tabs: teal circle + white number when the
+   tab is unselected, white circle + teal number when selected. No rings. */
+.dk-switch :is(.dk-count, .rv-tab__count, .dk-pill-count, .dk-plain-count) {
+  box-shadow: none;
+  transition-property: background-color, color;
+  transition-duration: 125ms;
+  transition-timing-function: cubic-bezier(0.24, 1, 0.4, 1);
+}
+.dk-switch > :is([aria-selected="true"], [aria-pressed="true"]) :is(.dk-count, [data-attention="true"]) {
+  background: var(--color-background-surface);
+  color: var(--color-text-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-switch :is(.dk-count, .rv-tab__count, .dk-pill-count) {
+    transition: none;
+  }
+  :is(.pd-btn, .org-button, .dk-collab, .dk-task, .rv-stat, .messages-send):active {
+    transform: none;
+  }
+}
+
+/* Compact dialog fields and controls: ~36px (INP-03). Explicit size="lg"
+   buttons (Contact, Collaborate…) keep 40px. */
+:is(dialog, [role="dialog"]) {
+  --size-element-md: 2.25rem;
+}
+
+/* Important actions (size="lg") are ~40px (BTN-01/02). Set on the button
+   itself so it wins over the theme wrapper's token. */
+:where(button, a) {
+  --size-element-lg: 2.5rem;
+}
+.discovery-actions {
+  font-weight: 500;
+}
+
+/* Partner identity on list items (PRF-02): rounded square for organizations,
+   circle for people. Same look as the Organization Page pipeline tiles. */
+.dk-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.375rem;
+  block-size: 2.375rem;
+  border: 1px solid color-mix(in srgb, var(--color-background-surface) 60%, transparent);
+  border-radius: var(--radius-element);
+  background: color-mix(in srgb, var(--color-background-surface) 65%, transparent);
+  color: var(--color-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.dk-avatar[data-person] {
+  border-radius: 50%;
+}

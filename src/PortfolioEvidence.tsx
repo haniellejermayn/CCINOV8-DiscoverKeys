@@ -133,6 +133,13 @@ const portfolios = {
   { audience: string; completed: PortfolioEntry; upcoming: PortfolioEntry }
 >;
 
+/** Read-only access to a partner's portfolio record (audience, completed and upcoming entries). */
+export function portfolioFor(partnerId: string) {
+  return portfolios[partnerId as keyof typeof portfolios] as
+    | { audience: string; completed: PortfolioEntry; upcoming: PortfolioEntry }
+    | undefined;
+}
+
 export function PortfolioEvidence({
   partnerId,
   headingLevel,

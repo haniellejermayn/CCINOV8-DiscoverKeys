@@ -1,0 +1,92 @@
+/* Post / edit opportunity form: the optional media manager. Scoped to .opp-media. */
+.opp-media {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+.opp-media__head h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.opp-media__head h3 span {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+.opp-media__head p {
+  margin: 2px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.opp-media__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.opp-media__item {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.opp-media__item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 7px;
+  background: var(--color-background-body);
+}
+.opp-media__cover {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgb(16 33 43 / 86%);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.opp-media__tools {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.opp-media__tools button,
+.opp-media__make-cover {
+  display: inline-grid;
+  place-items: center;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--color-border-emphasized, #d4d4d4);
+  border-radius: 6px;
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.opp-media__tools button {
+  flex: 1;
+}
+.opp-media__tools button:hover:not(:disabled),
+.opp-media__make-cover:hover {
+  background: var(--color-background-body);
+}
+.opp-media__tools button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.opp-media__tools button:focus-visible,
+.opp-media__make-cover:focus-visible {
+  outline: 2px solid var(--color-accent, #0b777c);
+  outline-offset: 2px;
+}

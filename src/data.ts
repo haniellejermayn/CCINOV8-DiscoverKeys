@@ -1,4 +1,4 @@
-import type { Tier } from "./membershipPlans";
+import type { MembershipOffering, Tier } from "./membershipPlans";
 
 export const partnershipFormats = [
   "Hackathon Title",
@@ -182,6 +182,15 @@ export const personas = {
 } as const;
 export type Persona = keyof typeof personas;
 
+/** Promotional media shown in Discover cards (partner showcases, opportunity posts). */
+export type MediaItem = {
+  type: "image" | "video";
+  src: string;
+  /** Still frame for a video; also used as the static thumbnail. */
+  poster?: string;
+  alt?: string;
+};
+
 export type Opportunity = {
   id: string;
   partnerId: string;
@@ -190,6 +199,10 @@ export type Opportunity = {
   timing: string;
   audience: string;
   description: string;
+  /** Optional promotional media; the first item is the cover. */
+  media?: MediaItem[];
+  /** When the post was published in this browser (ISO). Seeded samples have none. */
+  postedAt?: string;
 };
 
 export const opportunitySamples: Opportunity[] = [
@@ -240,7 +253,20 @@ const POST_KEY = "discoverkeys-demo-posts";
 export function loadPosts(): Opportunity[] {
   try {
     const posts = JSON.parse(localStorage.getItem(POST_KEY) ?? "[]");
-    return Array.isArray(posts) ? posts : [];
+    if (!Array.isArray(posts)) return [];
+    // Posts saved before media existed have no `media`; drop malformed items.
+    return posts
+      .filter((post) => post && typeof post.id === "string")
+      .map((post: Opportunity) =>
+        Array.isArray(post.media)
+          ? {
+              ...post,
+              media: post.media.filter(
+                (item) => item && typeof item.src === "string",
+              ),
+            }
+          : { ...post, media: undefined },
+      );
   } catch {
     return [];
   }
@@ -263,6 +289,8 @@ export type Collab = {
   status: "Pending Review" | "Under Partner Review" | "Accepted" | "Completed";
   message: string;
   createdAt: string;
+  /** Day the collaboration was marked Completed. Absent on older saves and samples. */
+  completedAt?: string;
   incoming?: boolean;
 };
 export type Message = {
@@ -271,11 +299,29 @@ export type Message = {
   body: string;
   mine: boolean;
   time: string;
+  /** ISO timestamp. Absent on older saves, which only kept the `time` label. */
+  sentAt?: string;
+  /** Set once the recipient has viewed the conversation. Unset means unread. */
+  read?: boolean;
+};
+/**
+ * Personal inbox reminders for one conversation. These never change a
+ * message's `read` state; they only affect this workspace's inbox badge.
+ */
+export type ConversationMark = {
+  /** Manual "Mark as unread" count shown on top of real unread messages. */
+  markedUnread?: number;
+  /** Unread count immediately before the conversation was last read. */
+  lastUnread?: number;
+  /** First unread message id at that moment, for the "New messages" line. */
+  lastUnreadFrom?: string;
 };
 export type Doc = {
   id: string;
   name: string;
   partnerId: string;
+  /** Optional: partner identity alone cannot identify a collaboration. */
+  collaborationId?: string;
   status: "In review" | "Signed" | "Draft";
   date: string;
   content: string;
@@ -291,12 +337,19 @@ export type Review = {
   author: string;
   program?: string;
   authorRole?: string;
+  /** ISO timestamp of when the review was saved. Absent on sample reviews. */
+  createdAt?: string;
 };
 export type DemoState = {
   version: 1;
+  /** Saved partner ids. */
   saved: string[];
+  /** Saved opportunity ids, kept apart from saved partners. Absent in older saves. */
+  savedOpportunities?: string[];
   collabs: Collab[];
   messages: Message[];
+  /** Per-partner inbox reminders. Absent in older saves. */
+  conversationMarks?: Record<string, ConversationMark>;
   docs: Doc[];
   reviews: Review[];
   profile: {
@@ -310,6 +363,7 @@ export type DemoState = {
     partnershipFormats?: string[];
   };
   preferredTier?: Tier;
+  preferredOfferings?: MembershipOffering[];
 };
 const legacyAgreementContent =
   "Illustrative local demo document.\n\nSubmit Signed MOA to Apex Cloud\nHackathon 2026 contractual sponsorship\nDue Nov. 20, 2026\n\nReplace this sample with your approved agreement before real use.";
@@ -318,6 +372,7 @@ const initialAgreementContent =
 
 const hackathonAgreement = {
   id: "d1",
+  collaborationId: "c1",
   name: "Campus Buildathon — MOA",
   partnerId: "apex",
   status: "In review",
@@ -412,6 +467,7 @@ export const seed: DemoState = {
     hackathonAgreement,
     {
       id: "d2",
+      collaborationId: "c2",
       name: "Finals Week Break Station — Agreement",
       partnerId: "wenfrys",
       status: "Signed",
@@ -424,6 +480,7 @@ export const seed: DemoState = {
     },
     {
       id: "d3",
+      collaborationId: "c3",
       name: "Tech Talks Summit — Speaker brief",
       partnerId: "saige",
       status: "Draft",
@@ -609,6 +666,20 @@ export function loadState(persona: Persona): {
         ? { ...initialAgreement, status: doc.status }
         : doc,
     );
+    // Backfill only identifiable original sample documents. Never associate
+    // user-created documents just because they share a partner.
+    const sampleDocs = startingState(persona).docs;
+    state.docs = state.docs.map((doc) => {
+      const original = sampleDocs.find(
+        (sample) =>
+          sample.id === doc.id &&
+          sample.partnerId === doc.partnerId &&
+          sample.name === doc.name,
+      );
+      return !doc.collaborationId && original?.collaborationId
+        ? { ...doc, collaborationId: original.collaborationId }
+        : doc;
+    });
     return { state, error: "" };
   } catch {
     return {
