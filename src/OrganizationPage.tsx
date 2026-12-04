@@ -178,17 +178,19 @@ const initialsOf = (name: string) =>
     .toUpperCase();
 
 /** A broad pencil silhouette with visible breaks at the eraser and point. */
-function OrganizationEditShortcut({
+export function OrganizationEditShortcut({
   label,
   onClick,
+  className = "",
 }: {
   label: string;
   onClick: () => void;
+  className?: string;
 }) {
   return (
     <button
       type="button"
-      className="org-edit-shortcut"
+      className={`org-edit-shortcut ${className}`}
       aria-label={label}
       title={label}
       onClick={onClick}

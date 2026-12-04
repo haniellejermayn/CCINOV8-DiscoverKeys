@@ -249,6 +249,28 @@ export function opportunityHeading({
 }
 
 /**
+ * Generated cover theme for an opportunity without media, read from its
+ * partnership format (then its title). `palette` reuses the soft industry
+ * palettes of partner covers; `art` picks the illustration.
+ */
+export function opportunityCoverTheme(
+  post: Pick<Opportunity, "format"> & Partial<Pick<Opportunity, "title">>,
+) {
+  const text = `${post.format} ${post.title ?? ""}`.toLowerCase();
+  if (/hackathon|challenge|competition|buildathon|pitch|case/.test(text))
+    return { art: "challenge", palette: "media" } as const;
+  if (/keynote|speaker|talk|panel|seminar/.test(text))
+    return { art: "talk", palette: "code" } as const;
+  if (/workshop|training|lab|mentor|class|studio/.test(text))
+    return { art: "workshop", palette: "education" } as const;
+  if (/sampling|in-kind|product|booth/.test(text))
+    return { art: "product", palette: "food" } as const;
+  if (/grant|sponsor|tier|fund/.test(text))
+    return { art: "sponsorship", palette: "nature" } as const;
+  return { art: "event", palette: "neutral" } as const;
+}
+
+/**
  * "More to discover": other organizations' posts in a format the current
  * organization lists among its partnership formats. These are suggestions,
  * not paid placements, so they are never labelled as sponsored. Like

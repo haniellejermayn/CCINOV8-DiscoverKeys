@@ -10,16 +10,36 @@ import {
 } from "react";
 import {
   Bookmark,
+  Briefcase,
   ChevronLeft,
   ChevronRight,
   Maximize2,
   Pause,
   Play,
+  UsersRound,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import type { MediaItem } from "./data";
 import { coverToneFor } from "./discoverLogic";
+
+/** Quiet content-type label used when partners and opportunities mix. */
+export function KindTag({
+  kind,
+  iconOnly = false,
+}: {
+  kind: "partner" | "opportunity";
+  iconOnly?: boolean;
+}) {
+  const Icon = kind === "partner" ? UsersRound : Briefcase;
+  const text = kind === "partner" ? "Partner" : "Opportunity";
+  return (
+    <span className={`pd-kind pd-kind--${kind}`} title={iconOnly ? text : undefined}>
+      <Icon size={13} aria-hidden="true" />
+      {iconOnly ? <span className="pd-visually-hidden">{text}</span> : text}
+    </span>
+  );
+}
 
 export function SaveButton({
   name,
@@ -246,6 +266,7 @@ export function MediaCarousel({
 export function DiscoverFeedCard({
   titleId,
   initials,
+  kindTag,
   title,
   subtitle,
   aside,
@@ -259,6 +280,8 @@ export function DiscoverFeedCard({
 }: {
   titleId: string;
   initials: string;
+  /** Content-type label above the title (All view only). */
+  kindTag?: ReactNode;
   title: ReactNode;
   subtitle: ReactNode;
   /** Top-right corner of the header (rating, ownership…). */
@@ -279,6 +302,7 @@ export function DiscoverFeedCard({
           {initials}
         </span>
         <div className="pd-feedcard__identity">
+          {kindTag}
           <h3 id={titleId} className="pd-feedcard__name">
             {title}
           </h3>
@@ -324,6 +348,7 @@ export function DiscoverCompactCard({
   thumbnail,
   initials,
   excerpt,
+  kindTag,
   label,
   sponsored = false,
   openLabel,
@@ -341,6 +366,8 @@ export function DiscoverCompactCard({
   initials: string;
   /** Short text shown on a cover without media, when the card has room. */
   excerpt?: string;
+  /** Content-type label in the top-left corner (All view only). */
+  kindTag?: ReactNode;
   /** Corner label, e.g. "Sponsored" or "Your post". */
   label?: string;
   sponsored?: boolean;
@@ -375,10 +402,17 @@ export function DiscoverCompactCard({
         aria-label={openLabel}
         onClick={onOpen}
       />
-      {label && (
-        <span className="pd-sponsor-label" aria-hidden="true">
-          {label}
+      {kindTag ? (
+        <span className="pd-compact__corner" aria-hidden="true">
+          {kindTag}
+          {label && <span className="pd-sponsor-label">{label}</span>}
         </span>
+      ) : (
+        label && (
+          <span className="pd-sponsor-label" aria-hidden="true">
+            {label}
+          </span>
+        )
       )}
       {save}
       <div className="pd-compact__info" aria-hidden="true">

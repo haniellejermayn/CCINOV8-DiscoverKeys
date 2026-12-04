@@ -84,7 +84,8 @@ import {
   matchesReach,
 } from "./DiscoveryFilters";
 import { PartnerCard } from "./PartnerCard";
-import { PartnersDiscovery } from "./PartnersDiscovery";
+import { UnifiedDiscovery } from "./UnifiedDiscovery";
+import type { ContactTarget, DiscoveryKind } from "./unifiedDiscoveryLogic";
 import { PartnershipProfile } from "./PartnershipProfile";
 import { AuthenticationPage } from "./SignupPage";
 import {
@@ -96,7 +97,6 @@ import {
 import discoverKeysLogo from "./discoverkeys-logo.svg";
 import { PartnerProfilePopup } from "./ProfilePopup";
 import { PitchLanding, PersonaOptions } from "./PitchLanding";
-import { OpportunitiesDiscovery } from "./OpportunitiesDiscovery";
 import { OpportunityForm } from "./OpportunityForm";
 import { MembershipPage } from "./MembershipPage";
 import { Dashboard } from "./Dashboard";
@@ -285,9 +285,7 @@ export default function App() {
   const [signupIdentity, setSignupIdentity] = useState(() =>
     signupIdentityFromHash(location.hash),
   );
-  const [discoverView, setDiscoverView] = useState<
-    "Partners" | "Opportunities"
-  >("Partners");
+  const [discoverView, setDiscoverView] = useState<DiscoveryKind>("All");
   const [posts, setPosts] = useState(loadPosts);
   const [opportunityId, setOpportunityId] = useState<string | null>(null);
   const [lastPublishedId, setLastPublishedId] = useState<string>();
@@ -431,7 +429,7 @@ export default function App() {
     setData(state);
     setStorageError(error);
     setType(personas[next].discover);
-    setDiscoverView("Partners");
+    setDiscoverView("All");
     setOpportunityId(null);
     setCollabId(null);
     setPreviewDocId(null);
@@ -535,6 +533,16 @@ export default function App() {
     setChatOpen(true);
     setDetail(null);
   }
+  /** Discover → Contact: open (or reuse) the conversation with that
+   * organization. Opportunity context goes into an empty draft only. */
+  function contactFromDiscover(target: ContactTarget) {
+    const { partnerId, draft } = target;
+    if (draft)
+      setDrafts((current) =>
+        current[partnerId]?.trim() ? current : { ...current, [partnerId]: draft },
+      );
+    messagePartner(byId(partnerId));
+  }
   const count = data.saved.length;
   // The inline rail can collapse to icons; the mobile menu dialog always shows labels.
   const renderRail = (inline: boolean) => {
@@ -567,7 +575,7 @@ export default function App() {
                 current={page === label}
                 onClick={(e) => {
                   e.preventDefault();
-                  if (label === "Discover") openDiscover("Partners");
+                  if (label === "Discover") openDiscover("All");
                   else go(label);
                 }}
                 {...stylex.props(
@@ -607,7 +615,8 @@ export default function App() {
       </VStack>
     );
   };
-  const onPartnersDiscovery = page === "Discover" && discoverView === "Partners";
+  // The whole Discover page moves its controls into this header on scroll.
+  const onPartnersDiscovery = page === "Discover";
   const top = (
     <HStack vAlign="center" gap={mobile ? 2 : 3} xstyle={s.top} className={onPartnersDiscovery ? "dk-partners-header" : undefined}>
       {mobile && (
@@ -637,7 +646,7 @@ export default function App() {
         </a>
       </VStack>
       {onPartnersDiscovery && (
-        <HStack as="section" id="partners-header-controls" className="dk-partners-header-slot" aria-label="Partners discovery controls" />
+        <HStack as="section" id="partners-header-controls" className="dk-partners-header-slot" aria-label="Discovery controls" />
       )}
       {!onPartnersDiscovery && <Button
         label="Discover partners"
@@ -702,68 +711,54 @@ export default function App() {
   ];
   const discovered = (
     <Layout height="fill" padding={0}>
-      <LayoutContent padding={0} label="Partner directory">
+      <LayoutContent padding={0} label="Discover">
         <VStack gap={4} xstyle={s.workspace}>
-          <Heading level={1} className={stylex.props(s.pageName).className}>
-            Discover
-          </Heading>
-          <HStack
-            className="collaboration-filters pitch-discover-nav"
-            role="group"
-            aria-label="Discover views"
-          >
-            {(["Partners", "Opportunities"] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                aria-pressed={discoverView === tab}
-                onClick={() => setDiscoverView(tab)}
-              >
-                {tab}
-              </button>
-            ))}
+          <HStack vAlign="center" gap={3} className="dk-discover-title">
+            <Heading level={1} className={stylex.props(s.pageName).className}>
+              Discover
+            </Heading>
+            <Button
+              label="Post opportunity"
+              variant="primary"
+              icon={<Plus size={18} aria-hidden="true" />}
+              style={{ marginInlineStart: "auto", flexShrink: 0 }}
+              onClick={() => setPostOpen(true)}
+            />
           </HStack>
-          {discoverView === "Opportunities" ? (
-            <OpportunitiesDiscovery
-              // A profile switch or a new post starts the board fresh.
-              key={`${persona}-${lastPublishedId ?? ""}`}
-              posts={allPosts}
-              ownId={ownPartner.id}
-              partnerOf={(id) =>
-                requestPartners.find((partner) => partner.id === id)
-              }
-              ownFormats={data.profile.partnershipFormats ?? ownPartner.formats}
-              saved={savedOpportunities}
-              onToggleSave={toggleSaveOpportunity}
-              onPost={() => setPostOpen(true)}
-              onEdit={setEditingPost}
-              onProfile={(id) =>
-                id === ownPartner.id
-                  ? go("Organization Page")
-                  : setDetail(byId(id))
-              }
-              onCollaborate={(opportunity) =>
-                setRequest({
-                  partner: byId(opportunity.partnerId),
-                  opportunity,
-                })
-              }
-            />
-          ) : (
-            <PartnersDiscovery
-              // A profile switch starts discovery fresh for that profile.
-              key={persona}
-              partners={partners}
-              ownId={personas[persona].partnerId}
-              type={type}
-              defaultType={personas[persona].discover}
-              onTypeChange={setType}
-              saved={data.saved}
-              onToggleSave={toggleSave}
-              onOpenProfile={setDetail}
-              onCollaborate={(partner) => setRequest({ partner })}
-            />
-          )}
+          <UnifiedDiscovery
+            // A profile switch starts discovery fresh for that profile.
+            key={persona}
+            kind={discoverView}
+            onKindChange={setDiscoverView}
+            partners={partners}
+            posts={allPosts}
+            ownId={ownPartner.id}
+            partnerOf={(id) =>
+              requestPartners.find((partner) => partner.id === id)
+            }
+            ownFormats={data.profile.partnershipFormats ?? ownPartner.formats}
+            partnerType={type}
+            defaultPartnerType={personas[persona].discover}
+            onPartnerTypeChange={setType}
+            savedPartners={data.saved}
+            onToggleSavePartner={toggleSave}
+            savedOpportunities={savedOpportunities}
+            onToggleSaveOpportunity={toggleSaveOpportunity}
+            onOpenPartner={setDetail}
+            onOrganizerProfile={(id) =>
+              id === ownPartner.id
+                ? go("Organization Page")
+                : setDetail(byId(id))
+            }
+            onContact={contactFromDiscover}
+            onEditPost={setEditingPost}
+            onRequestCollaboration={(opportunity) =>
+              setRequest({
+                partner: byId(opportunity.partnerId),
+                opportunity,
+              })
+            }
+          />
         </VStack>
       </LayoutContent>
     </Layout>
@@ -1475,7 +1470,7 @@ export default function App() {
                   setCollabId(null);
                   setOpportunityId(null);
                   setType(personas[persona].discover);
-                  openDiscover("Partners");
+                  openDiscover("All");
                 }}
               />
             </HStack>

@@ -24,7 +24,7 @@ import {
   type Partner,
 } from "./data";
 import "./partnershipProfile.css";
-import { OrganizationPage } from "./OrganizationPage";
+import { OrganizationPage, OrganizationEditShortcut } from "./OrganizationPage";
 import { recentConversations, unreadBadgeLabel } from "./profileLogic";
 
 type Profile = DemoState["profile"];
@@ -101,15 +101,11 @@ function ProfileEditShortcut({
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
+    <OrganizationEditShortcut
       className="profile-edit-shortcut"
-      aria-label={label}
-      title={label}
+      label={label}
       onClick={onClick}
-    >
-      <Pencil size={14} aria-hidden />
-    </button>
+    />
   );
 }
 

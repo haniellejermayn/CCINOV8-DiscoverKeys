@@ -94,37 +94,7 @@
    Built on the Organization page's classes (org-page, org-hero, org-panel,
    org-columns, org-text-link); only profile-specific parts live here. */
 
-.profile-page .profile-edit-shortcut {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: calc(var(--spacing-6) + var(--spacing-1));
-  block-size: calc(var(--spacing-6) + var(--spacing-1));
-  margin-inline-start: var(--spacing-1);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-element);
-  background: transparent;
-  color: var(--color-text-primary);
-  vertical-align: middle;
-  cursor: pointer;
-}
-.profile-page .profile-edit-shortcut svg {
-  color: inherit;
-  fill: currentColor;
-  stroke: none;
-  opacity: 0.45;
-}
-.profile-page .profile-edit-shortcut:hover {
-  background: var(--discoverkeys-teal-wash);
-}
-.profile-page .profile-edit-shortcut:active {
-  background: color-mix(
-    in srgb,
-    var(--color-accent) 20%,
-    var(--color-background-surface)
-  );
-}
+/* Inline pencils use OrganizationEditShortcut and its org-edit-shortcut styles. */
 .profile-page .profile-row--editable {
   position: relative;
   cursor: default;

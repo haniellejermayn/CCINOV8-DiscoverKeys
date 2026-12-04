@@ -12,4 +12,13 @@ export const membershipStyles = stylex.create({
     },
   },
   activeButton: { color: "var(--color-on-accent)" },
+  moreToggle: {
+    position: "absolute",
+    minHeight: "2.25rem",
+    color: "var(--color-on-accent)",
+  },
+  moreLabel: {
+    display: "inline-flex",
+    color: "var(--color-on-accent)",
+  },
 });

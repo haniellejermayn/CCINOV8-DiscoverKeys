@@ -15,7 +15,10 @@
 }
 .membership-page .membership-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns:
+    minmax(var(--membership-toolbar-min, 0rem), 0.88fr)
+    minmax(0, 1.12fr);
+  position: relative;
   align-items: stretch;
   margin-block-end: var(--spacing-8);
 }
@@ -23,10 +26,11 @@
   min-inline-size: 0;
 }
 .membership-page .membership-intro > :first-child {
-  padding-block: 0;
+  /* PageTitle is supplied by the shared shell with native padding utilities. */
+  padding-block: 0 !important;
 }
 .membership-page .membership-intro > :first-child > :last-child {
-  max-inline-size: 24rem;
+  max-inline-size: none;
 }
 .membership-page .membership-control-row {
   min-inline-size: 0;
@@ -38,6 +42,8 @@
   background: var(--color-background-surface);
   flex: none;
   max-inline-size: 100%;
+  inline-size: max-content;
+  white-space: nowrap;
 }
 .membership-page .membership-view-switch {
   background: color-mix(
@@ -347,10 +353,16 @@
   min-inline-size: 0;
 }
 .membership-page .membership-more h2 {
-  font-size: 1.0625rem;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  color: var(--color-text-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-element);
+  background: var(--color-text-accent);
+  color: var(--color-on-accent);
+  font-size: 0.875rem;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 .membership-page .membership-more-note {
   font-size: 0.75rem;
@@ -391,7 +403,7 @@
   min-inline-size: 0;
 }
 .membership-page .membership-extra-art {
-  inline-size: 4.75rem;
+  inline-size: clamp(2.625rem, 5.3cqw, 4.75rem);
   block-size: 4.25rem;
   flex: none;
   object-fit: contain;
@@ -535,19 +547,102 @@
 .membership-workspace-settings[open] > :last-child {
   margin-block-start: var(--spacing-4);
 }
-@container membership (min-width: 68rem) {
-  .membership-page .membership-top {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+.membership-page .membership-more-toggle {
+  display: none;
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 0;
+  background: var(--color-text-accent);
+  color: var(--color-on-accent);
+  white-space: nowrap;
+  transition:
+    background 150ms ease,
+    box-shadow 150ms ease;
+}
+.membership-page .membership-more-toggle:is(:hover, [aria-expanded="true"]) {
+  background: color-mix(
+    in srgb,
+    var(--color-text-accent) 85%,
+    var(--color-text-primary)
+  );
+}
+.membership-page .membership-more-toggle:active {
+  box-shadow: inset 0 0 0 var(--spacing-1)
+    color-mix(in srgb, var(--color-text-primary) 15%, transparent);
+}
+.membership-page .membership-more-chevron {
+  transition: transform 180ms ease;
+}
+.membership-page
+  .membership-more-toggle[aria-expanded="true"]
+  .membership-more-chevron {
+  transform: rotate(180deg);
+}
+.membership-page .membership-top[data-compact="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.membership-page [data-compact="true"] .membership-more-toggle {
+  display: inline-flex;
+}
+.membership-page [data-compact="true"] .membership-intro h1 {
+  padding-inline-end: 11.5rem;
+}
+.membership-page [data-compact="true"] .membership-toolbar {
+  inline-size: 100%;
+}
+.membership-page [data-compact="true"] .membership-view-switch,
+.membership-page [data-compact="true"] .membership-view-switch button,
+.membership-page [data-compact="true"] .membership-details-toggle {
+  flex: 1;
+}
+.membership-page [data-compact="true"] .membership-more {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 3rem;
+  z-index: 8;
+  inline-size: min(38.75rem, 100%);
+  max-block-size: 70dvh;
+  overflow: auto;
+  padding: var(--spacing-4);
+  border: 0.0625rem solid var(--color-border-emphasized);
+  border-radius: var(--radius-container);
+  background: var(--color-background-surface);
+  box-shadow: 0 var(--spacing-3) var(--spacing-8)
+    color-mix(in srgb, var(--color-text-accent) 18%, transparent);
+  animation: membership-upgrades-in 150ms ease-out;
+}
+@keyframes membership-upgrades-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--spacing-1)));
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* Keep the intrinsic probe independent of the responsive toolbar rules. */
+.membership-page .membership-toolbar.membership-toolbar-measure {
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  inset: 0 auto auto 0;
+  inline-size: max-content;
+  max-inline-size: none;
+  flex-wrap: nowrap;
+  gap: var(--spacing-3);
+}
+.membership-page .membership-toolbar-measure .membership-view-switch {
+  flex: none;
+  inline-size: auto;
+}
+.membership-page .membership-toolbar-measure button {
+  flex: none;
+  inline-size: auto;
 }
 @container membership (max-width: 44rem) {
   .membership-page .membership-plans {
     grid-template-columns: minmax(0, 1fr);
-    max-inline-size: 30rem;
-    inline-size: 100%;
-    margin-inline: auto;
-  }
-  .membership-page .membership-more {
     max-inline-size: 30rem;
     inline-size: 100%;
     margin-inline: auto;
@@ -574,6 +669,27 @@
   .membership-page .membership-details-toggle {
     inline-size: 100%;
   }
+  .membership-page [data-compact="true"] .membership-view-switch {
+    flex-basis: 100%;
+  }
+  .membership-page [data-compact="true"] .membership-intro h1 {
+    font-size: 1.75rem;
+    padding-inline-end: 9.75rem;
+  }
+  .membership-page .membership-more-toggle {
+    font-size: 0.75rem;
+    padding-inline: var(--spacing-2);
+  }
+}
+@container membership (max-width: 20.5rem) {
+  .membership-page [data-compact="true"] .membership-intro h1 {
+    font-size: 1.5rem !important;
+    padding-inline-end: 9rem;
+  }
+  .membership-page .membership-view-switch button {
+    font-size: 0.75rem !important;
+    padding-inline: var(--spacing-2) !important;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .membership-page
@@ -581,8 +697,13 @@
       .membership-coverage,
       .membership-plan,
       .membership-extra,
+      .membership-more-toggle,
+      .membership-more-toggle svg,
       .membership-details-toggle svg
     ) {
     transition: none;
+  }
+  .membership-page [data-compact="true"] .membership-more {
+    animation: none;
   }
 }

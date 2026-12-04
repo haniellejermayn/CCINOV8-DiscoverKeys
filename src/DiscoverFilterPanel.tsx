@@ -126,6 +126,11 @@ export function FilterDivider() {
   return <hr className="pd-filter-divider" />;
 }
 
+/** Group label that says which content type the following filters affect. */
+export function FilterSection({ children }: { children: ReactNode }) {
+  return <p className="pd-filter-section">{children}</p>;
+}
+
 export function FilterSwitchRow({
   icon,
   label,

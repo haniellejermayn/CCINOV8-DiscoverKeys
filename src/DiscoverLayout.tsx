@@ -1,7 +1,7 @@
-// Shared Discover page shell used by Partners and Opportunities: the sticky
-// toolbar (search, Feed/Compact, Sort, Filter, Saved, optional action), the
-// three-column Feed layout (Saved | results | More to discover), Compact
-// grid, empty state and all the measuring that keeps them fitted.
+// Discover page shell: the toolbar ([Type | Search] Feed/Compact, Sort,
+// Filter, Saved), which moves into the app header while scrolling; the
+// three-column Feed layout (Saved | results | More to discover); the Compact
+// grid; the empty state; and the measuring that keeps them fitted.
 import {
   useCallback,
   useEffect,
@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
@@ -30,39 +31,43 @@ import {
 import { cardsThatFit, type DiscoverView } from "./discoverLogic";
 import "./partnersDiscovery.css";
 
-type Popover = "filter" | "sort" | null;
+type Popover = "filter" | "sort" | "type" | null;
 type RailMode = "wide" | "medium" | "none";
 
-const NARROW_TOOLBAR = 790;
-/** Extra toolbar width an action button needs before the toolbar wraps. */
-const ACTION_ROOM = 175;
 const RAIL_WIDE = 1000;
 const RAIL_MEDIUM = 760;
-const FEED_MAX = 500;
-const FEED_MIN = 390;
+const FEED_MAX = 580;
+const FEED_MIN = 460;
 const NEXT_CARD_PEEK = 88;
 const VIEW_MORE_RESERVE = 44;
+/** Header room the controls need, icon-only, before they move into it. */
+const HEADER_MIN = 540;
+/** Below this, the account collapses to its picture while integrated. */
+const HEADER_COMFORT = 760;
+/** Approximate width of the account button showing only its picture. */
+const ACCOUNT_ICON = 44;
+const POPOVER_WIDTH: Record<Exclude<Popover, null>, number> = {
+  filter: 354,
+  sort: 238,
+  type: 286,
+};
 
 /** A stable portal target keeps the controls (including open filter pages)
  * mounted while their DOM moves between the page and the header. */
 function ToolbarPlacement({
-  enabled,
   integrated,
   children,
 }: {
-  enabled: boolean;
   integrated: boolean;
   children: ReactNode;
 }) {
   const anchor = useRef<HTMLElement>(null);
   const [host] = useState(() => {
-    if (!enabled) return null;
     const element = document.createElement("section");
     element.className = "pd pd-partners-v15 pd-toolbar-host";
     return element;
   });
   useLayoutEffect(() => {
-    if (!host) return;
     const slot = document.getElementById("partners-header-controls");
     const destination = integrated ? slot : anchor.current;
     if (!destination) return;
@@ -76,15 +81,20 @@ function ToolbarPlacement({
   }, [host, integrated, anchor]);
   useLayoutEffect(
     () => () => {
-      host?.remove();
+      host.remove();
       const slot = document.getElementById("partners-header-controls");
-      if (slot) delete slot.dataset.integrated;
+      if (slot) {
+        delete slot.dataset.integrated;
+        delete slot.dataset.compactAccount;
+      }
     },
     [host],
   );
-  return host ? (
-    <Stack ref={anchor} gap={0}>{createPortal(children, host)}</Stack>
-  ) : children;
+  return (
+    <Stack ref={anchor} gap={0}>
+      {createPortal(children, host)}
+    </Stack>
+  );
 }
 
 function readView(key: string): DiscoverView {
@@ -103,11 +113,21 @@ function scrollParent(node: HTMLElement | null): HTMLElement | null {
   return null;
 }
 
+let measureContext: CanvasRenderingContext2D | null | undefined;
+/** Rendered width of `text` in the input's font. */
+function textWidth(text: string, input: HTMLInputElement) {
+  if (measureContext === undefined)
+    measureContext = document.createElement("canvas").getContext("2d");
+  if (!measureContext) return text.length * 7;
+  measureContext.font = getComputedStyle(input).font;
+  return measureContext.measureText(text).width;
+}
+
 export type DiscoverMode = ReturnType<typeof useDiscoverMode>;
 
 /**
- * Feed/Compact choice (remembered per tab) and the Saved collection toggle.
- * Saved always opens in Compact; leaving it restores the discovery view.
+ * Feed/Compact choice (remembered) and the Saved collection toggle. Saved
+ * always opens in Compact; leaving it restores the discovery view.
  */
 export function useDiscoverMode(storageKey: string) {
   const [view, setView] = useState<DiscoverView>(() => readView(storageKey));
@@ -138,16 +158,87 @@ export function useDiscoverMode(storageKey: string) {
   return { view, savedOnly, changeView, setSavedOnly };
 }
 
+export type TypeOption = { value: string; detail: string; icon: ReactNode };
+
+/** The discovery-type menu: one choice, arrow keys move between options. */
+function TypeMenu({
+  options,
+  value,
+  onChoose,
+}: {
+  options: readonly TypeOption[];
+  value: string;
+  onChoose: (value: string) => void;
+}) {
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    list.current
+      ?.querySelector<HTMLElement>('[aria-checked="true"]')
+      ?.focus({ preventScroll: true });
+  }, []);
+  const move = (event: KeyboardEvent<HTMLDivElement>) => {
+    const items = [
+      ...(list.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ??
+        []),
+    ];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const step =
+      event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      items[event.key === "Home" ? 0 : items.length - 1]?.focus();
+    } else if (step) {
+      event.preventDefault();
+      items[(at + step + items.length) % items.length]?.focus();
+    }
+  };
+  return (
+    <section
+      id="pd-type-panel"
+      className="pd-popover pd-type-panel"
+      aria-label="Discovery type"
+    >
+      <div
+        ref={list}
+        className="pd-popover__body"
+        role="menu"
+        aria-label="Discovery type"
+        onKeyDown={move}
+      >
+        {options.map((option) => {
+          const chosen = option.value === value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="menuitemradio"
+              aria-checked={chosen}
+              className={`pd-type-option${chosen ? " is-chosen" : ""}`}
+              onClick={() => onChoose(option.value)}
+            >
+              <span className="pd-type-option__icon">{option.icon}</span>
+              <span className="pd-type-option__text">
+                <strong>{option.value}</strong>
+                <small>{option.detail}</small>
+              </span>
+              {chosen && <Check size={17} aria-hidden="true" />}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function DiscoverLayout({
-  appearance = "default",
   label,
   mode,
   toolbarLabel,
+  discoveryType,
   search,
   sort,
   filter,
   saved,
-  action,
   heading,
   countText,
   results,
@@ -158,16 +249,21 @@ export function DiscoverLayout({
   moreRail,
   children,
 }: {
-  /** Partners opts into V15; Opportunities retains the existing layout. */
-  appearance?: "default" | "partners-v15";
-  /** Accessible name of the whole section, e.g. "Partners". */
+  /** Accessible name of the whole section. */
   label: string;
   mode: DiscoverMode;
   toolbarLabel: string;
+  /** The type selector joined to the left of the search input. */
+  discoveryType: {
+    value: string;
+    options: readonly TypeOption[];
+    onChange: (value: string) => void;
+  };
   search: {
     value: string;
     onChange: (value: string) => void;
-    placeholder: string;
+    /** Longest first; the toolbar shows the longest one that fits. */
+    placeholders: readonly string[];
     label: string;
   };
   sort: {
@@ -180,8 +276,6 @@ export function DiscoverLayout({
     render: (panel: { id: string; close: () => void }) => ReactNode;
   };
   saved: { label: string; count: number };
-  /** Optional primary toolbar action, e.g. "Post opportunity". */
-  action?: { label: string; icon: ReactNode; onClick: () => void };
   heading: string;
   countText: string;
   results: ReactNode[];
@@ -210,26 +304,28 @@ export function DiscoverLayout({
   /** Overlays that need the Discover styles, e.g. a details dialog. */
   children?: ReactNode;
 }) {
-  const partnersV15 = appearance === "partners-v15";
   const { view, savedOnly } = mode;
   const [popover, setPopover] = useState<Popover>(null);
-  const [narrow, setNarrow] = useState(false);
   const [railMode, setRailMode] = useState<RailMode>("none");
-  const [stuck, setStuck] = useState(false);
   const [integrated, setIntegrated] = useState(false);
+  const [placeholder, setPlaceholder] = useState(0);
   const normalToolbarHeight = useRef(0);
+  const accountWidth = useRef(0);
   const [savedCap, setSavedCap] = useState(3);
   const [moreCap, setMoreCap] = useState(3);
 
   const root = useRef<HTMLElement>(null);
   const sticky = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const layout = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const filterButton = useRef<HTMLButtonElement>(null);
   const sortButton = useRef<HTMLButtonElement>(null);
+  const typeButton = useRef<HTMLButtonElement>(null);
   const savedRailRef = useRef<HTMLElement>(null);
   const moreRailRef = useRef<HTMLElement>(null);
+  const triggers = { filter: filterButton, sort: sortButton, type: typeButton };
 
   const showRails = view === "feed" && !savedOnly;
   const showSavedRail = showRails && railMode === "wide";
@@ -238,20 +334,21 @@ export function DiscoverLayout({
   const showMoreTop = view === "compact" && moreRail.wideCards.length > 0;
   const anyMedia = view === "feed" && hasFeedMedia;
   const moreIcon = moreRail.icon ?? <Megaphone size={16} aria-hidden="true" />;
+  const typeOption = discoveryType.options.find(
+    (option) => option.value === discoveryType.value,
+  );
 
-  /** Keep the results directly under the toolbar when it is pinned. */
+  /** Keep the results directly under the header after switching collections. */
   function keepResultsUnderToolbar() {
     requestAnimationFrame(() => {
-      if (!stuck || !layout.current || !sticky.current) return;
+      if (!integrated || !layout.current) return;
       const target =
         root.current?.querySelector<HTMLElement>(".pd-sponsored-top") ??
         layout.current;
       const scroller = scrollParent(root.current);
       const offset =
         target.getBoundingClientRect().top -
-        (partnersV15
-          ? (scroller?.getBoundingClientRect().top ?? 0)
-          : sticky.current.getBoundingClientRect().bottom) -
+        (scroller?.getBoundingClientRect().top ?? 0) -
         16;
       if (scroller) scroller.scrollBy({ top: offset });
       else window.scrollBy({ top: offset });
@@ -266,17 +363,16 @@ export function DiscoverLayout({
   }
 
   // -------------------------------------------------------------------------
-  // Measurement: toolbar wrapping, rail layout, sticky state, feed fit, and
-  // how many whole cards each side column can hold.
+  // Measurement: header integration, search placeholder, rail layout, feed
+  // fit, and how many whole cards each side column can hold.
   // -------------------------------------------------------------------------
   // Read through a ref so listeners always see the latest state.
   const measureRef = useRef<() => void>(() => undefined);
   measureRef.current = () => {
     const rootEl = root.current;
     const stickyEl = sticky.current;
-    const toolbarEl = toolbar.current;
     const layoutEl = layout.current;
-    if (!rootEl || !stickyEl || !toolbarEl || !layoutEl) return;
+    if (!rootEl || !stickyEl || !layoutEl) return;
     const scroller = scrollParent(rootEl);
     const viewTop = scroller
       ? Math.max(0, scroller.getBoundingClientRect().top)
@@ -285,63 +381,73 @@ export function DiscoverLayout({
       ? Math.min(innerHeight, scroller.getBoundingClientRect().bottom)
       : innerHeight;
     const viewHeight = viewBottom - viewTop;
-    const isSticky = getComputedStyle(stickyEl).position === "sticky";
     const stickyHeight = stickyEl.getBoundingClientRect().height;
-    if (partnersV15) {
-      const slot = document.getElementById("partners-header-controls");
-      const header = slot?.closest<HTMLElement>(".dk-partners-header");
-      const brand = header?.querySelector<HTMLElement>(".dk-partners-brand a");
-      if (!integrated) normalToolbarHeight.current = stickyHeight;
-      const headerStyle = header && getComputedStyle(header);
-      const occupied = header
-        ? [...header.children]
-            .filter(
-              (child) =>
-                child !== slot &&
-                !child.classList.contains("dk-partners-brand"),
-            )
-            .reduce(
-              (sum, child) => sum + child.getBoundingClientRect().width,
-              0,
-            )
-        : 0;
-      const available =
-        header && headerStyle
-          ? header.clientWidth -
-            parseFloat(headerStyle.paddingLeft) -
-            parseFloat(headerStyle.paddingRight) -
-            (brand?.getBoundingClientRect().width ?? 220) -
-            occupied -
-            80
-          : 0;
-      // Wait until the original row is fully off screen. Its retained flow
-      // height is also off screen, preventing both blank space and jumps.
-      const shouldIntegrate =
-        available >= 420 &&
-        innerWidth > 570 &&
-        stickyEl.getBoundingClientRect().bottom <= viewTop + 0.5;
-      stickyEl.style.minBlockSize = shouldIntegrate
-        ? `${normalToolbarHeight.current}px`
-        : "";
-      setIntegrated(shouldIntegrate);
+
+    // Header integration: once the in-page toolbar has scrolled fully under
+    // the header, its controls move into the header if they fit there.
+    const slot = document.getElementById("partners-header-controls");
+    const header = slot?.closest<HTMLElement>(".dk-partners-header");
+    const brand = header?.querySelector<HTMLElement>(".dk-partners-brand a");
+    const account = header?.querySelector<HTMLElement>(".dk-partners-account");
+    if (!integrated) normalToolbarHeight.current = stickyHeight;
+    if (account && slot?.dataset.compactAccount !== "true")
+      accountWidth.current = account.getBoundingClientRect().width;
+    let shouldIntegrate = false;
+    let compactAccount = false;
+    if (header && slot) {
+      const style = getComputedStyle(header);
+      const others = [...header.children]
+        .filter(
+          (child) =>
+            child !== slot &&
+            child !== account &&
+            !child.classList.contains("dk-partners-brand"),
+        )
+        .reduce((sum, child) => sum + child.getBoundingClientRect().width, 0);
+      // 2.5rem beside the logo and 2rem before the account.
+      const room =
+        header.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight) -
+        (brand?.getBoundingClientRect().width ?? 220) -
+        others -
+        72;
+      const offScreen = stickyEl.getBoundingClientRect().bottom <= viewTop + 0.5;
+      shouldIntegrate =
+        offScreen && innerWidth > 570 && room - ACCOUNT_ICON >= HEADER_MIN;
+      compactAccount =
+        shouldIntegrate && room - accountWidth.current < HEADER_COMFORT;
+      slot.dataset.compactAccount = String(compactAccount);
+    }
+    // Retain the original row's height so leaving it causes no jump.
+    stickyEl.style.minBlockSize = shouldIntegrate
+      ? `${normalToolbarHeight.current}px`
+      : "";
+    setIntegrated(shouldIntegrate);
+
+    // The longest search placeholder that fits the input.
+    const input = searchInput.current;
+    if (input) {
+      const style = getComputedStyle(input);
+      const room =
+        input.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight) -
+        2;
+      const fits = search.placeholders.findIndex(
+        (text) => textWidth(text, input) <= room,
+      );
+      setPlaceholder(fits < 0 ? search.placeholders.length - 1 : fits);
     }
 
-    setNarrow(
-      toolbarEl.clientWidth < NARROW_TOOLBAR + (action ? ACTION_ROOM : 0),
-    );
     // Measure the available region, not the capped group itself. Otherwise
     // switching columns feeds back into the breakpoint calculation.
-    const width = partnersV15 ? rootEl.clientWidth : layoutEl.clientWidth;
+    const width = rootEl.clientWidth;
     setRailMode(
       width >= RAIL_WIDE ? "wide" : width >= RAIL_MEDIUM ? "medium" : "none",
     );
-    setStuck(
-      partnersV15
-        ? integrated
-        : isSticky && stickyEl.getBoundingClientRect().top <= viewTop + 0.5,
-    );
 
-    const railTop = !partnersV15 && isSticky ? stickyHeight + 12 : 12;
+    const railTop = 12;
     rootEl.style.setProperty("--pd-rail-top", `${railTop}px`);
     rootEl.style.setProperty(
       "--pd-sticky-span",
@@ -349,24 +455,18 @@ export function DiscoverLayout({
     );
 
     // Feed: a narrow reading column that leaves room for the next card.
-    const room =
-      viewHeight - (!partnersV15 && isSticky ? stickyHeight : 0) - 28;
-    const limitFeed = partnersV15 ? innerWidth > 570 : isSticky;
-    const feedMax = partnersV15 ? 580 : FEED_MAX;
-    const feedMin = partnersV15 ? 460 : FEED_MIN;
+    const room = viewHeight - 28;
+    const limitFeed = innerWidth > 570;
     const feedWidth =
       limitFeed && anyMedia
         ? Math.max(
-            feedMin,
+            FEED_MIN,
             Math.min(
-              feedMax,
-              Math.floor(
-                ((room - NEXT_CARD_PEEK - 230) * 16) / 9 +
-                  (partnersV15 ? 48 : 36),
-              ),
+              FEED_MAX,
+              Math.floor(((room - NEXT_CARD_PEEK - 230) * 16) / 9 + 48),
             ),
           )
-        : feedMax;
+        : FEED_MAX;
     rootEl.style.setProperty("--pd-feed-col", `${feedWidth}px`);
     resultsRef.current
       ?.querySelectorAll<HTMLElement>(".pd-feedcard")
@@ -383,7 +483,7 @@ export function DiscoverLayout({
           media.style.setProperty("--pd-media-fit", fit);
       });
 
-    // Partners V15 uses 2:1 cards; the other discovery tab stays at 16:9.
+    // Side cards are 2:1.
     const capacity = (rail: HTMLElement | null, reserve: number) => {
       if (!rail || !rail.getClientRects().length) return 0;
       const cards = rail.querySelector<HTMLElement>(".pd-rail-cards");
@@ -394,10 +494,7 @@ export function DiscoverLayout({
         railHeading.getBoundingClientRect().height +
         (parseFloat(getComputedStyle(railHeading).marginBottom) || 0);
       const available = viewHeight - railTop - 16 - headingHeight - reserve;
-      const cardHeight = partnersV15
-        ? cards.clientWidth / 2
-        : (cards.clientWidth * 9) / 16;
-      return cardsThatFit(available, cardHeight, gap);
+      return cardsThatFit(available, cards.clientWidth / 2, gap);
     };
     let fit = capacity(savedRailRef.current, 0);
     if (savedRail.cards.length > fit)
@@ -410,14 +507,18 @@ export function DiscoverLayout({
 
   function positionPopover() {
     const panel = toolbar.current?.querySelector<HTMLElement>(".pd-popover");
-    const trigger =
-      popover === "filter" ? filterButton.current : sortButton.current;
-    if (!panel || !trigger || !toolbar.current) return;
+    const trigger = popover ? triggers[popover].current : null;
+    if (!panel || !trigger || !toolbar.current || !popover) return;
     const bar = toolbar.current.getBoundingClientRect();
     const button = trigger.getBoundingClientRect();
-    const width = Math.min(popover === "filter" ? 354 : 238, bar.width - 12);
+    const width = Math.min(POPOVER_WIDTH[popover], bar.width - 12);
     panel.style.width = `${width}px`;
-    panel.style.left = `${Math.max(6, Math.min(bar.width - width - 6, button.right - bar.left - width))}px`;
+    // The type menu opens under its selector; the others end at their button.
+    const preferred =
+      popover === "type"
+        ? button.left - bar.left
+        : button.right - bar.left - width;
+    panel.style.left = `${Math.max(6, Math.min(bar.width - width - 6, preferred))}px`;
     const scroller = scrollParent(root.current);
     const bottom = scroller
       ? Math.min(innerHeight, scroller.getBoundingClientRect().bottom)
@@ -450,9 +551,7 @@ export function DiscoverLayout({
     [root, toolbar, sticky, layout, resultsRef].forEach(
       (ref) => ref.current && observer?.observe(ref.current),
     );
-    const header = partnersV15
-      ? document.querySelector(".dk-partners-header")
-      : null;
+    const header = document.querySelector(".dk-partners-header");
     if (header) observer?.observe(header);
     addEventListener("resize", queueMeasure);
     scroller.addEventListener("scroll", queueMeasure, { passive: true });
@@ -467,15 +566,14 @@ export function DiscoverLayout({
   // Popover dismissal: outside pointer, Escape.
   useEffect(() => {
     if (!popover) return;
-    const trigger =
-      popover === "filter" ? filterButton.current : sortButton.current;
+    const trigger = triggers[popover].current;
     const onPointer = (event: PointerEvent) => {
       const target = event.target as Node;
       const panel = toolbar.current?.querySelector(".pd-popover");
       if (panel?.contains(target) || trigger?.contains(target)) return;
       setPopover(null);
     };
-    const onKey = (event: KeyboardEvent) => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setPopover(null);
       trigger?.focus();
@@ -486,59 +584,69 @@ export function DiscoverLayout({
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
     };
+    // The trigger refs are stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [popover]);
 
   const shownSaved = savedRail.cards.slice(0, savedCap);
   const moreSaved = savedRail.cards.length - shownSaved.length;
+  const savedText = `${saved.label}${saved.count ? ` (${saved.count})` : ""}`;
 
   return (
     <section
       ref={root}
-      className={`pd${partnersV15 ? " pd-partners-v15" : ""}`}
+      className="pd pd-partners-v15"
       aria-label={label}
-      style={
-        {
-          "--pd-feed-col": `${partnersV15 ? 580 : FEED_MAX}px`,
-        } as CSSProperties
-      }
+      style={{ "--pd-feed-col": `${FEED_MAX}px` } as CSSProperties}
     >
-      <div ref={sticky} className={`pd-sticky${stuck ? " is-stuck" : ""}`}>
-        <ToolbarPlacement
-          enabled={partnersV15}
-          integrated={integrated}
-        >
+      <div ref={sticky} className="pd-sticky">
+        <ToolbarPlacement integrated={integrated}>
           <div
             ref={toolbar}
-            className={[
-              "pd-toolbar",
-              action && "pd-toolbar--action",
-              narrow && "pd-toolbar--narrow",
-            ]
-              .filter(Boolean)
-              .join(" ")}
+            className="pd-toolbar"
             role="search"
             aria-label={toolbarLabel}
           >
-            <label className="pd-search">
-              <Search size={18} aria-hidden="true" />
-              <input
-                type="search"
-                value={search.value}
-                onChange={(event) => search.onChange(event.target.value)}
-                placeholder={search.placeholder}
-                aria-label={search.label}
-              />
-              {search.value && (
-                <button
-                  type="button"
-                  className="pd-search__clear"
-                  aria-label="Clear search"
-                  onClick={() => search.onChange("")}
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
-              )}
-            </label>
+            <div className="pd-search">
+              <button
+                ref={typeButton}
+                type="button"
+                className="pd-type-select"
+                aria-haspopup="menu"
+                aria-expanded={popover === "type"}
+                aria-controls="pd-type-panel"
+                aria-label={`Discovery type: ${discoveryType.value}`}
+                title={`Showing ${typeOption?.detail.toLowerCase() ?? discoveryType.value}`}
+                onClick={() => setPopover(popover === "type" ? null : "type")}
+              >
+                <span className="pd-type-select__icon">{typeOption?.icon}</span>
+                <span className="pd-type-select__label">
+                  {discoveryType.value}
+                </span>
+                <ChevronDown size={15} aria-hidden="true" />
+              </button>
+              <label className="pd-search__field">
+                <Search size={18} aria-hidden="true" />
+                <input
+                  ref={searchInput}
+                  type="search"
+                  value={search.value}
+                  onChange={(event) => search.onChange(event.target.value)}
+                  placeholder={search.placeholders[placeholder]}
+                  aria-label={search.label}
+                />
+                {search.value && (
+                  <button
+                    type="button"
+                    className="pd-search__clear"
+                    aria-label="Clear search"
+                    onClick={() => search.onChange("")}
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                )}
+              </label>
+            </div>
             <div className="pd-controls">
               <div
                 className="pd-viewtoggle"
@@ -612,8 +720,8 @@ export function DiscoverLayout({
               type="button"
               className={`pd-btn pd-saved-btn${savedOnly ? " is-active" : ""}`}
               aria-pressed={savedOnly}
-              aria-label={`${saved.label}${saved.count ? ` (${saved.count})` : ""}`}
-              title={`${saved.label}${saved.count ? ` (${saved.count})` : ""}`}
+              aria-label={savedText}
+              title={savedText}
               onClick={() => showSaved(!savedOnly)}
             >
               <Bookmark
@@ -621,24 +729,21 @@ export function DiscoverLayout({
                 fill={savedOnly ? "currentColor" : "none"}
                 aria-hidden="true"
               />
-              <span className="pd-savedlabel">
-                {integrated ? "Saved" : saved.label}
-              </span>
+              <span className="pd-savedlabel">{saved.label}</span>
               {saved.count > 0 && (
                 <span className="pd-saved-count">({saved.count})</span>
               )}
             </button>
-            {action && (
-              <button
-                type="button"
-                className="pd-btn pd-btn--primary pd-toolbar-action"
-                aria-label={action.label}
-                title={action.label}
-                onClick={action.onClick}
-              >
-                {action.icon}
-                <span className="pd-actionlabel">{action.label}</span>
-              </button>
+            {popover === "type" && (
+              <TypeMenu
+                options={discoveryType.options}
+                value={discoveryType.value}
+                onChoose={(value) => {
+                  discoveryType.onChange(value);
+                  setPopover(null);
+                  typeButton.current?.focus();
+                }}
+              />
             )}
             {popover === "filter" &&
               filter.render({

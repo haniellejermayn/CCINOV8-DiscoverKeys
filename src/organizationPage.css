@@ -570,7 +570,7 @@ button.org-card:hover .org-card__chevron {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: var(--spacing-5);
+  inline-size: 1em;
   block-size: calc(var(--spacing-6) + var(--spacing-1));
   margin-inline-start: 0.2em;
   padding: 0;
@@ -578,16 +578,18 @@ button.org-card:hover .org-card__chevron {
   border-radius: var(--radius-element);
   background: transparent;
   color: var(--color-text-primary);
+  font: inherit;
+  flex: none;
   vertical-align: middle;
   cursor: pointer;
 }
 .org-page .org-edit-shortcut svg {
-  inline-size: var(--spacing-5);
-  block-size: var(--spacing-5);
+  inline-size: 1em;
+  block-size: 1em;
   color: inherit;
   fill: currentColor;
   stroke: none;
-  opacity: 0.45;
+  opacity: 0.25;
 }
 
 .org-panel__head h2:has(.org-edit-shortcut) {

@@ -1,14 +1,23 @@
 // Opportunity-specific content for the shared Discover cards.
 import { useId } from "react";
-import { CalendarDays, Handshake, PencilLine, UsersRound } from "lucide-react";
+import {
+  CalendarDays,
+  Handshake,
+  MessageCircle,
+  PencilLine,
+  UsersRound,
+} from "lucide-react";
 import type { Opportunity, Partner } from "./data";
 import {
   DiscoverCompactCard,
   DiscoverFeedCard,
+  KindTag,
   SaveButton,
   type CompactVariant,
 } from "./DiscoverCards";
+import { OpportunityFallbackCover } from "./DiscoverFallbackCover";
 import { mediaThumbnail } from "./discoverLogic";
+import { opportunityCoverTheme } from "./opportunityDiscoveryLogic";
 
 const opportunityNoun = ["opportunity", "opportunities"] as const;
 
@@ -46,8 +55,9 @@ export function OpportunityFeedCard({
   saved,
   onToggleSave,
   onProfile,
-  onCollaborate,
+  onContact,
   onEdit,
+  showKind = false,
 }: {
   post: Opportunity;
   poster: Partner;
@@ -56,14 +66,17 @@ export function OpportunityFeedCard({
   saved: boolean;
   onToggleSave: () => void;
   onProfile: () => void;
-  onCollaborate: () => void;
+  /** Opens a conversation with the organizer, with this post as context. */
+  onContact: () => void;
   onEdit: () => void;
+  showKind?: boolean;
 }) {
   const titleId = useId();
   return (
     <DiscoverFeedCard
       titleId={titleId}
       initials={poster.initials}
+      kindTag={showKind ? <KindTag kind="opportunity" /> : undefined}
       title={post.title}
       subtitle={
         <>
@@ -82,6 +95,7 @@ export function OpportunityFeedCard({
       lead={post.description}
       media={post.media ?? []}
       mediaLabel={post.title}
+      fallbackMedia={<OpportunityFallbackCover post={post} poster={poster} />}
       details={<Facts post={post} />}
       actions={
         own ? (
@@ -100,10 +114,11 @@ export function OpportunityFeedCard({
             <button
               type="button"
               className="pd-btn pd-btn--primary pd-collab"
-              onClick={onCollaborate}
+              aria-label={`Contact ${poster.name} about ${post.title}`}
+              onClick={onContact}
             >
-              <Handshake size={17} aria-hidden="true" />
-              Collaborate
+              <MessageCircle size={17} aria-hidden="true" />
+              Contact
             </button>
           </>
         )
@@ -119,6 +134,7 @@ export function OpportunityCompactCard({
   saved,
   onToggleSave,
   onOpen,
+  showKind = false,
   variant = "grid",
 }: {
   post: Opportunity;
@@ -127,19 +143,27 @@ export function OpportunityCompactCard({
   saved: boolean;
   onToggleSave: () => void;
   onOpen: () => void;
+  showKind?: boolean;
   variant?: CompactVariant;
 }) {
   const media = post.media ?? [];
   return (
     <DiscoverCompactCard
       toneKey={poster.id}
+      coverKind={opportunityCoverTheme(post).palette}
       variant={variant}
+      kindTag={
+        showKind ? (
+          <KindTag kind="opportunity" iconOnly={variant === "rail"} />
+        ) : undefined
+      }
       label={own ? "Your post" : undefined}
       thumbnail={mediaThumbnail(media)}
       initials={poster.initials}
       excerpt={variant === "grid" ? post.description : undefined}
       openLabel={[
         `View ${post.title}`,
+        showKind && "opportunity",
         `posted by ${poster.name}`,
         post.format,
         post.timing,

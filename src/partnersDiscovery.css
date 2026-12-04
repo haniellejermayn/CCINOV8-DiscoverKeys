@@ -1,5 +1,5 @@
-/* Discover (Partners and Opportunities): the shared V11 design. Every rule is
-   scoped to .pd so nothing here reaches other pages. */
+/* Discover (partners and opportunities in one page). Every rule is scoped to
+   .pd (or the Discover-only header hooks) so nothing here reaches other pages. */
 .pd {
   --pd-teal: var(--color-accent, #0b777c);
   --pd-teal-ink: var(--color-text-accent, #055d61);
@@ -142,32 +142,116 @@
   background: var(--pd-surface);
   box-shadow: 0 5px 12px -5px rgb(23 59 71 / 17%);
 }
-.pd-toolbar--narrow {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "search saved"
-    "controls controls";
-}
-.pd-toolbar--narrow .pd-controls {
-  justify-self: start;
-}
 
+/* [Type ▾ | 🔍 Search] read as one control; each part works on its own. */
 .pd-search {
   grid-area: search;
   display: flex;
-  align-items: center;
-  gap: 9px;
+  align-items: stretch;
   min-width: 0;
   min-height: 40px;
-  padding: 0 8px 0 13px;
   border: 1px solid var(--pd-control);
   border-radius: 9px;
   background: #fbfcfc;
   color: var(--pd-muted);
 }
-.pd-search:focus-within {
+.pd-search:has(.pd-search__field:focus-within) {
   border-color: var(--pd-teal);
   box-shadow: 0 0 0 2px rgb(9 104 115 / 7%);
+}
+.pd-search__field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 0 8px 0 12px;
+  cursor: text;
+}
+.pd-type-select {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  max-width: 55%;
+  padding: 0 9px 0 11px;
+  border: 0;
+  border-inline-end: 1px solid #bcd5d8;
+  border-radius: 8px 0 0 8px;
+  background: #edf6f5;
+  color: var(--pd-teal-ink);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.pd-type-select:hover,
+.pd-type-select[aria-expanded="true"] {
+  background: var(--pd-wash);
+}
+.pd-type-select:focus-visible {
+  outline-offset: -2px !important;
+}
+.pd-type-select__icon {
+  display: inline-flex;
+}
+.pd-type-select__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pd-type-select svg {
+  flex: none;
+}
+.pd-type-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  text-align: left;
+}
+.pd-type-option:hover,
+.pd-type-option:focus-visible {
+  background: #f1f7f7;
+}
+.pd-type-option.is-chosen {
+  background: var(--pd-wash);
+  color: var(--pd-teal-ink);
+}
+.pd-type-option__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #f0f4f5;
+  color: #62777e;
+}
+.pd-type-option.is-chosen .pd-type-option__icon {
+  background: var(--pd-surface);
+  color: var(--pd-teal-ink);
+}
+.pd-type-option__text {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+.pd-type-option__text strong {
+  font-size: 13px;
+  font-weight: 650;
+}
+.pd-type-option__text small {
+  color: var(--pd-muted);
+  font-size: 11px;
+}
+.pd-type-panel .pd-popover__body {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
 }
 .pd-search input {
   flex: 1;
@@ -1324,23 +1408,6 @@
   margin: 0 0 15px;
 }
 
-/* ------------------------------------------- toolbar action (optional) */
-.pd-toolbar--action {
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-  grid-template-areas: "search controls saved action";
-}
-.pd-toolbar--action.pd-toolbar--narrow {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "search saved"
-    "controls action";
-}
-.pd-toolbar-action {
-  grid-area: action;
-  justify-self: end;
-  min-height: 40px;
-}
-
 /* ------------------------------------------ opportunity card content */
 /* Poster name in a feed card subtitle opens the partner profile. */
 .pd-orglink {
@@ -1532,7 +1599,6 @@
   }
   .pd-search,
   .pd-saved-btn,
-  .pd-toolbar-action,
   .pd-controls .pd-btn,
   .pd-viewtoggle {
     min-height: 34px;
@@ -1711,17 +1777,6 @@
   .pd-media__dots button.is-current {
     width: 22px;
   }
-  .pd-toolbar-action {
-    min-height: 34px;
-    padding: 7px;
-  }
-  .pd-actionlabel {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .pd-when {
     max-width: none;
     justify-items: start;
@@ -1815,13 +1870,13 @@
 }
 .pd-toolbar-host {
   inline-size: 100%;
+  container: pdbar / inline-size;
 }
 .pd-toolbar-host[data-integrated="true"] {
-  container: pdHeader / inline-size;
   z-index: 30;
 }
 .pd-toolbar-host[data-integrated="true"] .pd-toolbar {
-  grid-template-columns: minmax(9rem, 1fr) auto auto;
+  grid-template-columns: minmax(10rem, 1fr) auto auto;
   grid-template-areas: "search controls saved";
   gap: var(--spacing-2);
   padding: 0;
@@ -1844,12 +1899,18 @@
   block-size: auto;
   clip-path: none;
 }
-@container pdHeader (max-width: 46rem) {
+/* As the toolbar narrows (smaller windows or higher zoom), secondary
+   controls become icons first, then the toolbar wraps to two rows. Names,
+   tooltips, pressed states and counts stay. In the header it never wraps. */
+@container pdbar (max-width: 60rem) {
   .pd-viewlabel {
     display: none;
   }
+  .pd-viewtoggle button {
+    padding-inline: 8px;
+  }
 }
-@container pdHeader (max-width: 37rem) {
+@container pdbar (max-width: 51rem) {
   .pd-trigger-label,
   .pd-chev,
   .pd-savedlabel {
@@ -1859,6 +1920,34 @@
   .pd-toolbar .pd-saved-btn {
     padding-inline: var(--spacing-2);
   }
+}
+@container pdbar (max-width: 36rem) {
+  .pd-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "search search"
+      "controls saved";
+  }
+  .pd-controls {
+    justify-self: start;
+  }
+}
+@container pdbar (max-width: 20rem) {
+  .pd-type-select__label {
+    display: none;
+  }
+}
+
+/* Discover page title row: the post action stays apart from browsing. */
+.dk-discover-title {
+  flex-wrap: wrap;
+}
+
+/* The account shows only its picture while the controls sit in the header
+   and space is tight; it keeps its accessible name and action. */
+.dk-partners-header-slot[data-integrated="true"][data-compact-account="true"] ~ .dk-partners-account {
+  max-inline-size: 2.75rem;
+  overflow: hidden;
 }
 
 /* Existing theme colors, blended into the soft industry cover palettes. */
@@ -2055,4 +2144,101 @@
 .pd-partners-v15 .pd-compact--rail .pd-compact__save:hover {
   background: var(--pd-surface);
   color: var(--pd-teal-ink);
+}
+
+/* ------------------------------------------------ content-type labels */
+.pd-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 1px;
+  color: #5d7880;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+.pd-kind svg {
+  color: #6f9298;
+}
+.pd-compact__corner {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: calc(100% - 64px);
+  pointer-events: none;
+}
+.pd-compact__corner .pd-sponsor-label {
+  position: static;
+}
+.pd-compact__corner .pd-kind {
+  margin: 0;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 88%);
+  color: #3e5a62;
+}
+.pd-compact--rail .pd-compact__corner {
+  top: 8px;
+  left: 8px;
+  gap: 3px;
+}
+.pd-compact--rail .pd-compact__corner .pd-kind {
+  padding: 3px 4px;
+  border: thin solid var(--pd-line);
+  background: color-mix(in srgb, var(--pd-surface) 90%, transparent);
+  color: var(--pd-muted);
+}
+.pd-compact--rail .pd-compact__corner .pd-kind svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* Filter groups in All: which content type each group affects. */
+.pd-filter-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 5px 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--pd-line);
+  color: #587078;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Opportunity covers: organizer beside its initials, above the title. */
+.pd-partner-cover__byline .pd-partner-cover__logo {
+  inline-size: clamp(1.5rem, min(8cqw, 16cqh), 2.5rem);
+  font-size: clamp(.625rem, 2.9cqw, 1rem);
+}
+.pd-partner-cover__byline .pd-partner-cover__industry {
+  font-weight: 650;
+}
+.pd-partners-v15 .pd-partner-cover__byline .pd-partner-cover__industry {
+  color: var(--partner-cover-ink);
+}
+
+/* Opportunity details: the formal request stays separate from Contact. */
+.pd-dialog__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 2px 0;
+  color: var(--pd-muted);
+  font-size: 13px;
+}
+
+/* Opportunity side cards: timing reads in the muted ink of the light cover. */
+.pd-partners-v15 .pd-compact--rail .pd-when strong {
+  color: var(--pd-muted);
+  font-weight: 650;
 }

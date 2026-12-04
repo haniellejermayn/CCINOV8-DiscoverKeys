@@ -1,5 +1,6 @@
 import {
   Fragment,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -21,6 +22,7 @@ import {
   Plus,
   Search,
   ShieldCheck,
+  Sparkles,
   Table2,
   Target,
   FileText,
@@ -124,6 +126,82 @@ export function MembershipPage({
   const [hovered, setHovered] = useState(-1);
   const plansRef = useRef<HTMLElement>(null);
   const coverageRef = useRef<HTMLElement>(null);
+  const topRef = useRef<HTMLElement>(null);
+  const toolbarRef = useRef<HTMLElement>(null);
+  const moreRef = useRef<HTMLElement>(null);
+  const moreToggleRef = useRef<HTMLButtonElement>(null);
+  const [compact, setCompact] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  useLayoutEffect(() => {
+    const top = topRef.current;
+    const toolbar = toolbarRef.current;
+    if (!top || !toolbar) return;
+    let disposed = false;
+    const measure = () => {
+      if (disposed) return;
+      // Measure the real controls without compact layout's stretching/wrapping.
+      const probe = toolbar.cloneNode(true) as HTMLElement;
+      probe.classList.add("membership-toolbar-measure");
+      probe.inert = true;
+      probe.setAttribute("aria-hidden", "true");
+      probe.removeAttribute("id");
+      probe
+        .querySelectorAll("[id]")
+        .forEach((node) => node.removeAttribute("id"));
+      top.append(probe);
+      const needed = Math.ceil(probe.getBoundingClientRect().width);
+      probe.remove();
+      const gutter = parseFloat(getComputedStyle(top).columnGap) || 0;
+      top.style.setProperty("--membership-toolbar-min", `${needed}px`);
+      setCompact(top.clientWidth < needed * 2 + gutter);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(top);
+    observer.observe(toolbar);
+    void document.fonts.ready.then(measure);
+    document.fonts.addEventListener("loadingdone", measure);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", measure);
+    };
+  }, [expanded, view]);
+
+  useLayoutEffect(() => {
+    setMoreOpen(false);
+    const active = document.activeElement;
+    if (compact && moreRef.current?.contains(active)) {
+      moreToggleRef.current?.focus();
+    } else if (!compact && active === moreToggleRef.current) {
+      moreRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    }
+  }, [compact]);
+
+  useEffect(() => {
+    if (!compact || !moreOpen) return;
+    const outside = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !moreRef.current?.contains(event.target) &&
+        !moreToggleRef.current?.contains(event.target)
+      )
+        setMoreOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMoreOpen(false);
+        moreToggleRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [compact, moreOpen]);
 
   useLayoutEffect(() => {
     const plans = plansRef.current;
@@ -183,9 +261,34 @@ export function MembershipPage({
       gap={0}
       aria-label="Membership plans"
     >
-      <VStack className="membership-top" xstyle={m.grid} gap={6}>
+      <VStack
+        ref={topRef}
+        className="membership-top"
+        data-compact={compact}
+        xstyle={m.grid}
+        gap={6}
+      >
         <VStack className="membership-intro" gap={4} justify="between">
           {heading}
+          <Button
+            ref={moreToggleRef}
+            className="membership-more-toggle"
+            xstyle={m.moreToggle}
+            hidden={!compact}
+            label="More upgrades"
+            icon={<Sparkles size={16} aria-hidden="true" />}
+            endContent={
+              <ChevronDown
+                className="membership-more-chevron"
+                size={16}
+                aria-hidden="true"
+              />
+            }
+            aria-expanded={compact && moreOpen}
+            aria-controls="membership-more-panel"
+            onClick={() => setMoreOpen(!moreOpen)}
+            size="sm"
+          />
           <HStack
             className="membership-control-row"
             justify="between"
@@ -195,6 +298,7 @@ export function MembershipPage({
           >
             <HStack
               className="membership-toolbar"
+              ref={toolbarRef}
               padding={2}
               gap={3}
               vAlign="center"
@@ -247,7 +351,10 @@ export function MembershipPage({
         </VStack>
         <VStack
           as="aside"
+          ref={moreRef}
+          id="membership-more-panel"
           className="membership-more"
+          hidden={compact && !moreOpen}
           gap={3}
           aria-labelledby="membership-more-title"
         >
@@ -257,8 +364,9 @@ export function MembershipPage({
             vAlign="center"
             wrap="wrap"
           >
-            <Heading level={2} color="accent" id="membership-more-title">
-              More plans
+            <Heading level={2} xstyle={m.moreLabel} id="membership-more-title">
+              <Sparkles size={16} aria-hidden="true" />
+              More upgrades
             </Heading>
             <Text className="membership-more-note" size="xsm" color="secondary">
               Optional paid services for companies

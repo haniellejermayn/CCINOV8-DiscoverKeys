@@ -1,16 +1,17 @@
 // Partner-specific content for the shared Discover cards.
 import { useId } from "react";
-import { BadgeCheck, Handshake, Star } from "lucide-react";
+import { BadgeCheck, MessageCircle, Star } from "lucide-react";
 import type { Partner } from "./data";
 import {
   DiscoverCompactCard,
   DiscoverFeedCard,
+  KindTag,
   SaveButton,
   type CompactVariant,
 } from "./DiscoverCards";
 import { mediaThumbnail } from "./discoverLogic";
 import { mediaFor, partnerCoverKind } from "./partnerDiscoveryLogic";
-import { PartnerFallbackCover } from "./PartnerFallbackCover";
+import { PartnerFallbackCover } from "./DiscoverFallbackCover";
 
 const partnerNoun = ["partner", "partners"] as const;
 
@@ -46,14 +47,18 @@ export function FeedCard({
   saved,
   onToggleSave,
   onOpen,
-  onCollaborate,
+  onContact,
+  showKind = false,
   mediaFit,
 }: {
   partner: Partner;
   saved: boolean;
   onToggleSave: () => void;
   onOpen: () => void;
-  onCollaborate: () => void;
+  /** Opens a conversation with this partner in Messages. */
+  onContact: () => void;
+  /** Label the card as a partner (when mixed with opportunities). */
+  showKind?: boolean;
   mediaFit?: string;
 }) {
   const titleId = useId();
@@ -61,6 +66,7 @@ export function FeedCard({
     <DiscoverFeedCard
       titleId={titleId}
       initials={partner.initials}
+      kindTag={showKind ? <KindTag kind="partner" /> : undefined}
       title={
         <>
           <button type="button" className="pd-namebtn" onClick={onOpen}>
@@ -101,10 +107,11 @@ export function FeedCard({
           <button
             type="button"
             className="pd-btn pd-btn--primary pd-collab"
-            onClick={onCollaborate}
+            aria-label={`Contact ${partner.name}`}
+            onClick={onContact}
           >
-            <Handshake size={17} aria-hidden="true" />
-            Collaborate
+            <MessageCircle size={17} aria-hidden="true" />
+            Contact
           </button>
         </>
       }
@@ -118,6 +125,7 @@ export function CompactCard({
   onToggleSave,
   onOpen,
   sponsored = false,
+  showKind = false,
   variant = "grid",
 }: {
   partner: Partner;
@@ -125,6 +133,7 @@ export function CompactCard({
   onToggleSave: () => void;
   onOpen: () => void;
   sponsored?: boolean;
+  showKind?: boolean;
   variant?: CompactVariant;
 }) {
   return (
@@ -133,11 +142,17 @@ export function CompactCard({
       coverKind={partnerCoverKind(partner)}
       variant={variant}
       sponsored={sponsored}
+      kindTag={
+        showKind ? (
+          <KindTag kind="partner" iconOnly={variant === "rail"} />
+        ) : undefined
+      }
       label={sponsored ? "Sponsored" : undefined}
       thumbnail={mediaThumbnail(mediaFor(partner))}
       initials={partner.initials}
       openLabel={[
         `View ${partner.name}`,
+        showKind && "partner",
         sponsored && "sponsored",
         partner.industry,
         partner.verified && "verified",
