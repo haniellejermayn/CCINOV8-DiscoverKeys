@@ -102,6 +102,22 @@ export const cs = stylex.create({
     opacity: 0.75,
     fontVariantNumeric: "tabular-nums",
   },
+  // Sort control row (same Selector as the Documents page).
+  tools: {
+    justifyContent: "flex-end",
+    alignItems: "center",
+    marginBottom: "var(--spacing-2)",
+  },
+  // Next step for the signed-in account; the status badge stays unchanged.
+  nextAction: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "var(--spacing-1)",
+    fontSize: "0.75rem",
+    fontWeight: 600,
+    lineHeight: 1.35,
+    color: "var(--dk-pending-ink)",
+  },
   records: {
     gap: "var(--spacing-2)",
     padding: 0,

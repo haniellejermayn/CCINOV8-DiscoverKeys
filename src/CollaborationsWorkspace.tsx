@@ -2,6 +2,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
@@ -12,6 +13,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import {
   ArrowDownLeft,
+  ArrowRight,
   ArrowUpRight,
   Check,
   CheckCircle2,
@@ -32,8 +34,11 @@ import {
   collaborationStatuses,
   matchesCollabView,
   needsMyReview,
-  prioritiseCollaborations,
+  collaborationSorts,
+  collaborationUrgency,
   reviewDocumentsFor,
+  sortCollaborations,
+  type CollaborationSort,
   type CollaborationView,
 } from "./collaborationLogic";
 import { cs } from "./collaborationStyles";
@@ -297,9 +302,12 @@ export function CollaborationsWorkspace({
   onReview: (collab: Collab) => void;
   hasReview: (collab: Collab) => boolean;
 }) {
-  const visible = prioritiseCollaborations(
+  const [sort, setSort] = useState<CollaborationSort>("Priority");
+  const visible = sortCollaborations(
     data.collabs.filter((c) => matchesCollabView(c, view)),
     data.docs,
+    sort,
+    hasReview,
   );
   const selected = visible.find((c) => c.id === selectedId) ?? visible[0];
   const detail = useRef<HTMLElement>(null);
@@ -347,6 +355,16 @@ export function CollaborationsWorkspace({
         xstyle={[cs.panel, cs.list]}
         aria-label="Collaboration requests"
       >
+        <HStack xstyle={cs.tools}>
+          <Selector
+            label="Sort collaborations"
+            isLabelHidden
+            variant="secondary"
+            value={sort}
+            onChange={(value) => setSort(value as CollaborationSort)}
+            options={collaborationSorts.map((value) => ({ value, label: value }))}
+          />
+        </HStack>
         <StatusTabs data={data} view={view} onView={onView} />
         <VStack
           id="collab-results"
@@ -358,6 +376,7 @@ export function CollaborationsWorkspace({
             <VStack as="ul" xstyle={cs.records} aria-label="Collaborations">
               {visible.map((c) => {
                 const state = statusUI[c.status];
+                const next = collaborationUrgency(c, data.docs, hasReview).action;
                 return (
                   <li key={c.id}>
                     <button
@@ -383,6 +402,12 @@ export function CollaborationsWorkspace({
                         <Text xstyle={cs.partner}>
                           {byId(c.partnerId)?.name ?? "Unknown partner"}
                         </Text>
+                        {next && (
+                          <Text xstyle={cs.nextAction}>
+                            <ArrowRight size={12} aria-hidden="true" />
+                            {next}
+                          </Text>
+                        )}
                       </VStack>
                       <Text xstyle={cs.tag}>
                         <state.Icon size={13} aria-hidden="true" />

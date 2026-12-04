@@ -779,6 +779,7 @@ export default function App() {
       key={persona}
       data={data}
       roleLabel={personas[persona].label}
+      isStudent={persona === "student"}
       onDiscover={() => openDiscover("Opportunities")}
       onOpenCollab={(id) => {
         go("Collaborations");

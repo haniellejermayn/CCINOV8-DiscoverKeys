@@ -5,6 +5,8 @@ import {
   matchesCollabView,
   prioritiseCollaborations,
   reviewDocumentsFor,
+  collaborationUrgency,
+  sortCollaborations,
 } from "../src/collaborationLogic.ts";
 import { loadState, startingState } from "../src/data.ts";
 
@@ -30,7 +32,7 @@ const document = (id, collaborationId, extra = {}) => ({
 });
 const ids = (list) => list.map(({ id }) => id);
 
-test("incoming review and linked document actions precede waiting and settled records", () => {
+test("document reviews, then received requests, precede waiting and settled records", () => {
   const list = [
     collaboration("done", "Completed"),
     collaboration("ongoing", "Accepted"),
@@ -42,7 +44,7 @@ test("incoming review and linked document actions precede waiting and settled re
   const before = structuredClone(list);
   assert.deepEqual(
     ids(prioritiseCollaborations(list, [document("d", "agreement")])),
-    ["received", "agreement", "sent", "partner", "ongoing", "done"],
+    ["agreement", "received", "sent", "partner", "ongoing", "done"],
   );
   assert.deepEqual(list, before, "sorting must not mutate workspace records");
   assert.equal(
@@ -146,4 +148,38 @@ test("legacy workspace migration links only original sample documents and preser
       else Object.defineProperty(globalThis, "localStorage", originalStorage);
     }
   }
+});
+
+test("our own outstanding tasks (drafts, missing reviews) rank after requests, before waiting", () => {
+  const list = [
+    collaboration("waiting", "Under Partner Review"),
+    collaboration("accepted", "Accepted"),
+    collaboration("reviewed", "Completed"),
+    collaboration("needs-review", "Completed", { completedAt: "2026-11-25" }),
+    collaboration("drafting", "Accepted"),
+  ];
+  const hasReview = (c) => c.id === "reviewed";
+  const docs = [document("draft", "drafting", { status: "Draft" })];
+  assert.deepEqual(ids(prioritiseCollaborations(list, docs, hasReview)), [
+    "drafting",
+    "needs-review",
+    "waiting",
+    "accepted",
+    "reviewed",
+  ]);
+  assert.equal(collaborationUrgency(list[4], docs).action, "Finish draft document");
+  assert.equal(collaborationUrgency(list[3], docs, hasReview).action, "Write a review");
+  assert.equal(collaborationUrgency(list[0], docs).action, undefined);
+});
+
+test("date sorts use creation and latest linked activity; missing dates go last", () => {
+  const list = [
+    collaboration("old", "Accepted", { createdAt: "2026-01-01" }),
+    collaboration("new", "Accepted", { createdAt: "2026-06-01" }),
+    collaboration("none", "Accepted", { createdAt: "" }),
+  ];
+  const docs = [document("late", "old", { status: "Signed", date: "2026-11-30" })];
+  assert.deepEqual(ids(sortCollaborations(list, docs, "Newest")), ["new", "old", "none"]);
+  assert.deepEqual(ids(sortCollaborations(list, docs, "Oldest")), ["old", "new", "none"]);
+  assert.deepEqual(ids(sortCollaborations(list, docs, "Recently updated")), ["old", "new", "none"]);
 });

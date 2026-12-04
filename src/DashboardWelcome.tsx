@@ -1,16 +1,24 @@
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Avatar } from "@astryxdesign/core/Avatar";
-import { ArrowRight, ChartNoAxesCombined, UsersRound } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  ChartNoAxesCombined,
+  UsersRound,
+} from "lucide-react";
 import type { DemoState } from "./data";
 import { dashboardUpgrade } from "./dashboardMembership";
 
 export function DashboardWelcome({
   data,
   roleLabel,
+  isStudent = false,
 }: {
   data: DemoState;
   roleLabel: string;
+  /** Paid plans stay visible to students, labelled as company offerings (PRO-02). */
+  isStudent?: boolean;
 }) {
   const promotedTier = dashboardUpgrade(data.preferredTier);
   return (
@@ -73,6 +81,12 @@ export function DashboardWelcome({
               {promotedTier === "Pro"
                 ? "Coming to Pro"
                 : "Coming to Team"}
+              {isStudent && (
+                <span className="dk-upgrade__audience">
+                  <Building2 size={12} aria-hidden="true" />
+                  For companies
+                </span>
+              )}
             </Text>
           </VStack>
           <ArrowRight
